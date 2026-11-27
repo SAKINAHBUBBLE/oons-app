@@ -1,17 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthUser } from "@/lib/useAuthUser";
+import { usePurchaseStatus } from "@/lib/purchase";
 import styles from "./page.module.css";
 
 export default function PaiementPage() {
+  const router = useRouter();
+  const user = useAuthUser();
+  const hasPurchased = usePurchaseStatus(user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (user === null) {
+      router.replace("/connexion");
+    } else if (hasPurchased === true) {
+      // Déjà payé : rien à refaire, direction la roue.
+      router.replace("/app");
+    }
+  }, [user, hasPurchased, router]);
+
   async function handlePay() {
+    if (!user) return;
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/checkout", { method: "POST" });
+      const idToken = await user.getIdToken();
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
       if (!response.ok) {
         throw new Error("La création de la session de paiement a échoué.");
       }
@@ -21,6 +41,10 @@ export default function PaiementPage() {
       setError("Une erreur est survenue. Réessaie dans un instant.");
       setLoading(false);
     }
+  }
+
+  if (!user || hasPurchased === true) {
+    return null;
   }
 
   return (

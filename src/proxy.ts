@@ -31,5 +31,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Tout /api exclu : Stripe (webhook) ne peut pas fournir l'identifiant
+  // Basic Auth du site, et le navigateur n'ajoute pas ses identifiants Basic
+  // Auth mis en cache à une requête fetch() qui pose déjà son propre en-tête
+  // Authorization (le jeton Firebase envoyé à /api/checkout) — chaque route
+  // API vérifie de toute façon sa propre authentification (jeton ou signature).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/).*)"],
 };

@@ -13,6 +13,7 @@ import { QUESTION_SCREENS } from "@/data/question-screens";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { pickRandomQuestion, type NormalizedQuestion } from "@/lib/roulette";
 import { useAuthUser } from "@/lib/useAuthUser";
+import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
 import styles from "./QuestionScreen.module.css";
 
@@ -23,6 +24,7 @@ interface QuestionScreenProps {
 export function QuestionScreen({ categoryId }: QuestionScreenProps) {
   const router = useRouter();
   const user = useAuthUser();
+  const hasPurchased = usePurchaseStatus(user);
   const config = QUESTION_SCREENS[categoryId];
   const { isFavorite, toggleFavorite } = useFavorites();
   // Tirée uniquement côté client (Math.random + localStorage) : impossible à
@@ -51,10 +53,12 @@ export function QuestionScreen({ categoryId }: QuestionScreenProps) {
   useEffect(() => {
     if (user === null) {
       router.replace("/connexion");
+    } else if (user && hasPurchased === false) {
+      router.replace("/paiement");
     }
-  }, [user, router]);
+  }, [user, hasPurchased, router]);
 
-  if (!user || question === null) {
+  if (!user || hasPurchased !== true || question === null) {
     return null;
   }
 

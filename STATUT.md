@@ -1,6 +1,6 @@
 # Statut du projet Oons
 
-_Dernière mise à jour : 11 octobre 2026_
+_Dernière mise à jour : 27 novembre 2026_
 
 > Ce fichier se mémorise où en est le projet, pour reprendre facilement après une pause.
 > À mettre à jour à la fin de chaque séance de travail.
@@ -15,10 +15,11 @@ _Dernière mise à jour : 11 octobre 2026_
 - Icône de l'app, splash screen, manifest PWA.
 - Statistiques (Vercel Analytics) : suivi des clics CTA, inscriptions, paiements.
 - Protection temporaire du site par mot de passe (en attendant la fin du projet) — codée, à activer côté Vercel.
+- **Le paiement débloque maintenant réellement l'accès** : une fois payé, un webhook Stripe pose un accès sur le compte, et la roue + les questions vérifient cet accès avant de s'afficher (sinon, renvoi vers la page de paiement). Code fait et testé automatiquement ; **nécessite une configuration manuelle sur Stripe et Firebase avant d'être actif en vrai** (voir section ci-dessous).
 
 ## 🟡 Commencé mais pas fini
 
-- **Paiement Stripe** : la page de paiement et le bouton fonctionnent (crée une session Stripe à 19,90 €), mais rien ne relie encore ce paiement à un accès réel dans l'app (voir bug critique ci-dessous).
+- **Paiement Stripe → accès** : le code est en place (voir ci-dessus), mais tant que le webhook Stripe et les identifiants Firebase Admin ne sont pas configurés sur Vercel, ça ne fonctionnera pas en ligne. Étapes à faire listées dans la section "Configuration à faire".
 - **Page "Paramètres" / "Mon compte"** : structure présente, mais la plupart des réglages (langue, mode sombre, modifier infos, supprimer compte, aide & contact) affichent juste "Bientôt disponible".
 - **Autres packs** ("En Famille", "En Couple", "Solo", "Pré-mariage") : visibles sur l'écran de sélection mais marqués "Bientôt disponible" — contenu non créé.
 
@@ -30,10 +31,18 @@ _Dernière mise à jour : 11 octobre 2026_
 
 ## 🔴 Bloqué / bug connu
 
-1. **Le paiement ne débloque rien (le plus important).**
-   Aujourd'hui, n'importe qui qui crée un compte gratuit peut utiliser toute l'app (la roue, les questions) sans jamais payer. La page de paiement existe à part, mais rien ne vérifie "cette personne a-t-elle payé ?" avant de donner accès. Tant que ce n'est pas corrigé, l'app ne peut pas réellement faire payer les utilisatrices.
-2. **Pas de pages légales** (CGV, confidentialité) — risque juridique si de vrais paiements commencent.
-3. Les favoris ne sont sauvegardés que sur l'appareil utilisé (pas sur le compte) — pas un bug à proprement parler, mais une limite à connaître : si l'utilisatrice change de téléphone, elle perd ses favoris.
+1. **Pas de pages légales** (CGV, confidentialité) — risque juridique si de vrais paiements commencent. C'est maintenant le point le plus important.
+2. Les favoris ne sont sauvegardés que sur l'appareil utilisé (pas sur le compte) — pas un bug à proprement parler, mais une limite à connaître : si l'utilisatrice change de téléphone, elle perd ses favoris.
+
+## 🔧 Configuration à faire (pour activer le lien paiement → accès)
+
+Le code est prêt, mais il faut deux réglages manuels pour qu'il fonctionne vraiment en ligne — aucun des deux ne peut être fait depuis ce fil de discussion :
+
+1. **Stripe** : Dashboard Stripe → Developers → Webhooks → Add endpoint → URL `https://oons.fr/api/stripe-webhook`, événement `checkout.session.completed`. Copier le "Signing secret" affiché, l'ajouter dans Vercel comme variable `STRIPE_WEBHOOK_SECRET`.
+2. **Firebase** : Console Firebase → Paramètres du projet → Comptes de service → Générer une nouvelle clé privée (télécharge un fichier JSON). Ajouter dans Vercel trois variables : `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL`, `FIREBASE_ADMIN_PRIVATE_KEY` (copier la valeur `private_key` du JSON telle quelle).
+3. Redéployer après avoir ajouté ces variables.
+
+Tant que ce n'est pas fait, le paiement Stripe fonctionnera (prend bien l'argent) mais l'accès ne se débloquera jamais automatiquement — à surveiller en priorité avant toute vraie vente.
 
 ## 💳 Stripe et le prix
 
@@ -43,4 +52,4 @@ _Dernière mise à jour : 11 octobre 2026_
 
 ## ➡️ Prochaine action recommandée (une seule)
 
-**Relier le paiement Stripe à un vrai accès dans l'app**, pour qu'un compte non payant ne puisse plus utiliser la roue librement. C'est le seul point qui empêche aujourd'hui de lancer réellement les ventes.
+**Faire les deux réglages manuels listés dans "Configuration à faire"** (webhook Stripe + compte de service Firebase), pour que le lien paiement → accès fonctionne vraiment en ligne. Sans ça, le code est prêt mais inactif.
