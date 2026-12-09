@@ -4,9 +4,9 @@
   min-height: calc(100dvh - 72px);
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 16px;
-  padding: 40px 24px 48px;
+  padding: 8px 24px 48px;
   text-align: center;
   overflow: hidden;
 }
@@ -31,6 +31,7 @@
   padding: 14px 40px;
   border-radius: 999px;
   border: none;
+  font-family: var(--font-nunito), inherit;
   font-size: 17px;
   font-weight: 700;
   cursor: pointer;
@@ -73,7 +74,7 @@
 }
 
 .loaderBar:nth-child(3) {
-  background: var(--color-defi);
+  background: var(--color-v2-icon-decale-b);
   animation-delay: 0.3s;
 }
 
@@ -116,24 +117,24 @@
   position: absolute;
   top: -10%;
   left: 50%;
-  width: 9px;
-  height: 14px;
+  width: 11px;
+  height: 17px;
   border-radius: 3px;
-  background: var(--color-douce);
+  background: var(--color-accent-gold);
   opacity: 0;
   animation: confettiFall 2.4s ease-in 1 both;
 }
 
 .confettiPiece:nth-child(3n + 1) {
-  background: var(--color-douce);
+  background: var(--color-accent-gold);
 }
 
 .confettiPiece:nth-child(3n + 2) {
-  background: var(--color-profonde);
+  background: var(--color-v2-icon-profond-b);
 }
 
 .confettiPiece:nth-child(3n) {
-  background: var(--color-defi);
+  background: var(--color-v2-icon-decale-b);
 }
 
 .confettiPiece:nth-child(1) {

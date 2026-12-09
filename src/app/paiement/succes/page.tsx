@@ -64,16 +64,16 @@ export default function PaiementSuccesPage() {
         </div>
 
         <svg className={styles.wheel} viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="46" fill="var(--color-douce)" />
-          <path d="M50 50 L50 4 A46 46 0 0 1 89.8 27 Z" fill="var(--color-profonde)" />
-          <path d="M50 50 L89.8 27 A46 46 0 0 1 89.8 73 Z" fill="var(--color-spirituelle)" />
-          <path d="M50 50 L89.8 73 A46 46 0 0 1 50 96 Z" fill="var(--color-defi)" />
-          <path d="M50 50 L50 96 A46 46 0 0 1 10.2 73 Z" fill="var(--color-ludique)" />
-          <path d="M50 50 L10.2 73 A46 46 0 0 1 10.2 27 Z" fill="var(--color-mint)" />
-          <path d="M50 50 L10.2 27 A46 46 0 0 1 50 4 Z" fill="var(--color-douce)" />
+          <circle cx="50" cy="50" r="46" fill="var(--color-accent-gold)" />
+          <path d="M50 50 L50 4 A46 46 0 0 1 89.8 27 Z" fill="var(--color-v2-icon-profond-b)" />
+          <path d="M50 50 L89.8 27 A46 46 0 0 1 89.8 73 Z" fill="var(--color-v2-icon-defi-b)" />
+          <path d="M50 50 L89.8 73 A46 46 0 0 1 50 96 Z" fill="var(--color-v2-icon-decale-b)" />
+          <path d="M50 50 L50 96 A46 46 0 0 1 10.2 73 Z" fill="var(--color-v2-icon-spirituel)" />
+          <path d="M50 50 L10.2 73 A46 46 0 0 1 10.2 27 Z" fill="var(--color-accent-gold)" />
+          <path d="M50 50 L10.2 27 A46 46 0 0 1 50 4 Z" fill="var(--color-v2-icon-profond-b)" />
         </svg>
 
-        <h1 className={styles.title}>Bienvenue chez Oons 🤍</h1>
+        <h1 className={styles.title}>Bienvenue chez Oons 🧡</h1>
         <p className={styles.text}>
           Ton paiement est confirmé et ton accès est activé. Installez-vous sans réserve : vous
           êtes en noble compagnie.
