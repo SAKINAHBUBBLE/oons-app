@@ -17,14 +17,6 @@ function resolveCssColor(value: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim() || "#ffffff";
 }
 
-const WHEEL_VIVID_VARS = [
-  "--color-douce-vivid",
-  "--color-profonde-vivid",
-  "--color-spirituelle-vivid",
-  "--color-defi-vivid",
-  "--color-ludique-vivid",
-];
-
 // Fonds aquarelle fournis par l'utilisatrice : un pool commun, piochée au
 // hasard sans lien avec la catégorie de la carte (son choix explicite —
 // elle en a donné "quelques-uns", pas 4 par catégorie comme prévu au
@@ -93,21 +85,6 @@ function drawImageCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, wi
   ctx.drawImage(img, dx, dy, drawWidth, drawHeight);
 }
 
-function drawWheel(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
-  const colors = WHEEL_VIVID_VARS.map((name) =>
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
-  );
-  const slice = (Math.PI * 2) / colors.length;
-  colors.forEach((color, index) => {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, radius, -Math.PI / 2 + index * slice, -Math.PI / 2 + (index + 1) * slice);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-  });
-}
-
 interface GenerateShareImageOptions {
   categoryId: EntreNousCategoryId;
   questionText: string;
@@ -158,10 +135,6 @@ export async function generateShareImage({
     ctx.fillStyle = resolveCssColor(config.auraBg);
     ctx.fillRect(0, 0, width, height);
   }
-
-  const wheelRadius = width * 0.14;
-  const wheelCy = format === "story" ? height * 0.22 : height * 0.26;
-  drawWheel(ctx, width / 2, wheelCy, wheelRadius);
 
   // Texte final : sans les *astérisques* de mise en forme (italique à
   // l'écran), inutiles sur une image.
