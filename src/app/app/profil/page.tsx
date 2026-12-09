@@ -129,8 +129,9 @@ export default function ProfilPage() {
 
   const helpRows: AccountRow[] = [
     { icon: HelpIcon, label: "Aide & contact" },
-    { icon: DocIcon, label: "CGV et mentions légales" },
-    { icon: ShieldIcon, label: "Politique de confidentialité" },
+    { icon: DocIcon, label: "CGV", href: "/cgv" },
+    { icon: DocIcon, label: "Mentions légales", href: "/mentions-legales" },
+    { icon: ShieldIcon, label: "Politique de confidentialité", href: "/confidentialite" },
   ];
 
   return (

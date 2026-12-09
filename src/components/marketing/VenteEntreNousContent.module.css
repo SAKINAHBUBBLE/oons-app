@@ -536,6 +536,11 @@
   opacity: 0.55;
 }
 
+.footerLegalLink {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* ---------- Barre sticky mobile ---------- */
 
 .stickyBar {

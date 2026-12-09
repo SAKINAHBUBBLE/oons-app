@@ -21,6 +21,52 @@
   opacity: 0.7;
 }
 
+.terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 320px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-navy);
+  cursor: pointer;
+}
+
+.terms input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 5px;
+  border: 1.5px solid var(--color-navy);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.terms input:checked + .checkbox {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+}
+
+.terms input:checked + .checkbox::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
 .payButton {
   display: inline-block;
   padding: 12px 28px;
