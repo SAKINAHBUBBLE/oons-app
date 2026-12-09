@@ -178,7 +178,7 @@ export default function ConnexionPage() {
         return;
       }
       if (!acceptedTerms) {
-        setError("Merci d'accepter les Conditions Générales d'Utilisation.");
+        setError("Merci d'accepter les CGV et la politique de confidentialité.");
         return;
       }
     }
@@ -392,8 +392,15 @@ export default function ConnexionPage() {
                     />
                     <span className={styles.checkbox} aria-hidden="true" />
                     <span>
-                      J&apos;accepte les <span className={styles.termsLink}>Conditions Générales d&apos;Utilisation</span>{" "}
-                      et la <span className={styles.termsLink}>Politique de confidentialité.</span>
+                      J&apos;accepte les{" "}
+                      <Link href="/cgv" target="_blank" className={styles.termsLink}>
+                        CGV
+                      </Link>{" "}
+                      et la{" "}
+                      <Link href="/confidentialite" target="_blank" className={styles.termsLink}>
+                        politique de confidentialité
+                      </Link>
+                      .
                     </span>
                   </label>
                 ) : (

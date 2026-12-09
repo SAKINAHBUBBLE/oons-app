@@ -192,8 +192,21 @@ export default function ParametresPage() {
         <div className={styles.card}>
           <h2 className={styles.sectionTitle}>Aide &amp; informations</h2>
           <LockedRow icon={HelpIcon} label="Aide & contact" onClick={showToast} />
-          <LockedRow icon={DocIcon} label="Conditions générales de vente" onClick={showToast} />
-          <LockedRow icon={ShieldIcon} label="Politique de confidentialité" onClick={showToast} />
+          <Link href="/cgv" className={styles.row}>
+            <DocIcon />
+            <span className={styles.rowLabel}>Conditions générales de vente</span>
+            <ChevronIcon />
+          </Link>
+          <Link href="/mentions-legales" className={styles.row}>
+            <DocIcon />
+            <span className={styles.rowLabel}>Mentions légales</span>
+            <ChevronIcon />
+          </Link>
+          <Link href="/confidentialite" className={styles.row}>
+            <ShieldIcon />
+            <span className={styles.rowLabel}>Politique de confidentialité</span>
+            <ChevronIcon />
+          </Link>
         </div>
 
         <button type="button" className={styles.signOutButton} onClick={() => signOut(getFirebaseAuth())}>

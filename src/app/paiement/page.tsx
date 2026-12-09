@@ -12,6 +12,10 @@ export default function PaiementPage() {
   const hasPurchased = usePurchaseStatus(user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Obligation légale distincte de l'acceptation des CGV à l'inscription :
+  // case dédiée, juste avant le paiement, pour la renonciation expresse au
+  // droit de rétractation sur un contenu numérique (voir CGV §7).
+  const [withdrawalAccepted, setWithdrawalAccepted] = useState(false);
 
   useEffect(() => {
     if (user === null) {
@@ -23,7 +27,7 @@ export default function PaiementPage() {
   }, [user, hasPurchased, router]);
 
   async function handlePay() {
-    if (!user) return;
+    if (!user || !withdrawalAccepted) return;
     setLoading(true);
     setError(null);
     try {
@@ -51,11 +55,25 @@ export default function PaiementPage() {
     <main className={styles.page}>
       <h1 className={styles.title}>Entre Nous</h1>
       <p className={styles.price}>19,90 €</p>
+
+      <label className={styles.terms}>
+        <input
+          type="checkbox"
+          checked={withdrawalAccepted}
+          onChange={(event) => setWithdrawalAccepted(event.target.checked)}
+        />
+        <span className={styles.checkbox} aria-hidden="true" />
+        <span>
+          Je demande l&apos;accès immédiat au contenu numérique et je renonce à mon droit de
+          rétractation.
+        </span>
+      </label>
+
       <button
         type="button"
         className={styles.payButton}
         onClick={handlePay}
-        disabled={loading}
+        disabled={loading || !withdrawalAccepted}
       >
         {loading ? "Redirection..." : "Payer"}
       </button>

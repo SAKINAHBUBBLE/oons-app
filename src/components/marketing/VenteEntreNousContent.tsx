@@ -345,7 +345,15 @@ export function VenteEntreNousContent() {
         {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique ; version claire obtenue par filtre CSS (voir .footerLogo), pas de redessin */}
         <img className={styles.footerLogo} src="/brand/oons-logo-primary.svg" alt="Oons" />
         <p className={styles.footerSignature}>Vous êtes en noble compagnie.</p>
-        <p className={styles.footerLegal}>Mentions légales · CGV · Confidentialité</p>
+        <p className={styles.footerLegal}>
+          <Link href="/mentions-legales" className={styles.footerLegalLink}>
+            Mentions légales
+          </Link>{" "}
+          · <Link href="/cgv" className={styles.footerLegalLink}>CGV</Link> ·{" "}
+          <Link href="/confidentialite" className={styles.footerLegalLink}>
+            Confidentialité
+          </Link>
+        </p>
       </footer>
 
       {/* ---------- BARRE STICKY MOBILE ---------- */}
