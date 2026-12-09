@@ -375,7 +375,7 @@ export const ENTRE_NOUS_QUESTIONS: Record<EntreNousCategoryId, EntreNousQuestion
       defaultTimerSeconds: 45,
     },
     {
-      text: "Les 5 objets : Cite 5 objets {couleur} présents dans la pièce en moins de 10 secondes.",
+      text: "Cite 5 objets de couleur {couleur} présents dans la pièce en moins de 10 secondes.",
       hasTimerSupport: true,
       defaultTimerSeconds: 10,
       randomDraw: "couleurs",
