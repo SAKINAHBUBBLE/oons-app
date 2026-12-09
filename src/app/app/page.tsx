@@ -10,12 +10,14 @@ import { Wheel, type WheelHandle } from "@/components/roulette/Wheel";
 import { WheelOnboardingOverlay } from "@/components/onboarding/WheelOnboardingOverlay";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { useAuthUser } from "@/lib/useAuthUser";
+import { usePurchaseStatus } from "@/lib/purchase";
 import { peekOnboardingNeeded, clearOnboardingNeeded } from "@/lib/onboarding";
 import styles from "./page.module.css";
 
 export default function AppHome() {
   const router = useRouter();
   const user = useAuthUser();
+  const hasPurchased = usePurchaseStatus(user);
   const wheelRef = useRef<WheelHandle>(null);
   const needsOnboardingRef = useRef(false);
   const [onboardingStep, setOnboardingStep] = useState<"poem" | "rules" | null>(null);
@@ -23,8 +25,10 @@ export default function AppHome() {
   useEffect(() => {
     if (user === null) {
       router.replace("/connexion");
+    } else if (user && hasPurchased === false) {
+      router.replace("/paiement");
     }
-  }, [user, router]);
+  }, [user, hasPurchased, router]);
 
   useEffect(() => {
     needsOnboardingRef.current = peekOnboardingNeeded();
@@ -70,7 +74,7 @@ export default function AppHome() {
     wheelRef.current?.spin();
   }
 
-  if (!user) {
+  if (!user || hasPurchased !== true) {
     return null;
   }
 
