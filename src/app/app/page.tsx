@@ -35,10 +35,14 @@ export default function AppHome() {
   }, []);
 
   useEffect(() => {
-    // Tant que l'utilisateur n'est pas résolu, la roue n'est pas encore montée
-    // (voir le "if (!user) return null" plus bas) : on ne consomme le drapeau
-    // qu'une fois prêt, pour ne pas le perdre pendant la résolution de l'auth.
-    if (!user) return;
+    // La roue n'est montée (voir "if (!user || hasPurchased !== true) return
+    // null" plus bas) qu'une fois `user` ET `hasPurchased` résolus. `user` se
+    // résout presque toujours avant `hasPurchased` (qui attend un aller-retour
+    // réseau pour relire le claim Firebase) : en ne dépendant que de `user`,
+    // cet effet consommait le drapeau et appelait spin() sur wheelRef.current
+    // encore `null` (roue pas montée), perdant l'auto-spin pour de bon —
+    // c'était le bug derrière "Question suivante" qui ne relançait pas la roue.
+    if (!user || hasPurchased !== true) return;
     let shouldAutospin = false;
     try {
       shouldAutospin = window.sessionStorage.getItem("oons-autospin") === "1";
@@ -49,7 +53,7 @@ export default function AppHome() {
     if (shouldAutospin) {
       wheelRef.current?.spin();
     }
-  }, [user]);
+  }, [user, hasPurchased]);
 
   function handleLand(category: EntreNousCategoryId) {
     router.push(`/app/question/${category}`);

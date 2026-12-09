@@ -31,14 +31,6 @@ function PersonIcon() {
   );
 }
 
-function LockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
-      <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M8 10.5V8a4 4 0 118 0v2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function CardIcon() {
   return (
@@ -179,19 +171,30 @@ export default function ParametresPage() {
 
         <div className={styles.card}>
           <h2 className={styles.sectionTitle}>Mon compte</h2>
-          <LockedRow icon={PersonIcon} label="Informations personnelles" onClick={showToast} />
-          <LockedRow icon={LockIcon} label="Modifier le mot de passe" onClick={showToast} />
+          <Link href="/app/parametres/infos" className={styles.row}>
+            <PersonIcon />
+            <span className={styles.rowLabel}>Informations personnelles</span>
+            <ChevronIcon />
+          </Link>
           <Link href="/paiement" className={styles.row}>
             <CardIcon />
             <span className={styles.rowLabel}>Mes achats et packs</span>
             <ChevronIcon />
           </Link>
-          <LockedRow icon={TrashIcon} label="Supprimer mon compte" onClick={showToast} />
+          <Link href="/app/parametres/supprimer" className={styles.row}>
+            <TrashIcon />
+            <span className={styles.rowLabel}>Supprimer mon compte</span>
+            <ChevronIcon />
+          </Link>
         </div>
 
         <div className={styles.card}>
           <h2 className={styles.sectionTitle}>Aide &amp; informations</h2>
-          <LockedRow icon={HelpIcon} label="Aide & contact" onClick={showToast} />
+          <a href="mailto:contact@oons.fr" className={styles.row}>
+            <HelpIcon />
+            <span className={styles.rowLabel}>Aide &amp; contact</span>
+            <ChevronIcon />
+          </a>
           <Link href="/cgv" className={styles.row}>
             <DocIcon />
             <span className={styles.rowLabel}>Conditions générales de vente</span>
