@@ -36,6 +36,12 @@ _Dernière mise à jour : 9 décembre 2026 (soir)_
 - Les favoris ne sont sauvegardés que sur l'appareil utilisé (pas sur le compte) — pas un bug à proprement parler, mais une limite à connaître : si l'utilisatrice change de téléphone, elle perd ses favoris.
 - Plus aucun point bloquant critique identifié à ce jour.
 
+### 🩹 Bug résolu le 9/12 : paiement reçu mais accès non débloqué
+
+Un vrai paiement n'a pas débloqué l'accès. Cause : le webhook Stripe était enregistré sur `https://oons.fr/...` (sans "www"), alors que Vercel redirige automatiquement `oons.fr` vers `www.oons.fr`. Stripe ne suit pas les redirections pour livrer ses webhooks → 100 % d'échec de livraison, silencieux (aucune erreur visible ailleurs que dans le tableau de bord Stripe). Corrigé en changeant l'URL du webhook pour `https://www.oons.fr/api/stripe-webhook`, puis en renvoyant manuellement l'événement raté (accès débloqué rétroactivement pour la cliente concernée).
+
+**Règle à retenir pour l'avenir** : toute URL externe pointant vers le site (webhook Stripe, redirection OAuth, etc.) doit toujours utiliser `www.oons.fr`, jamais `oons.fr` tout court.
+
 ## 🧪 À tester toi-même (je ne peux pas le vérifier depuis le code)
 
 1. **Connexion Google en conditions réelles** : le code est correct, mais ça dépend de réglages Firebase/Google Cloud (domaines autorisés, écran de consentement) que je ne peux pas inspecter. Teste un vrai compte Google sur oons.fr.
