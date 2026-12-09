@@ -8,6 +8,10 @@
   --color-ludique: #ffd9c7;
   --color-mint: #b7e8c8;
 
+  /* Corail du logo validé (public/brand/oons-logo-primary.svg) */
+  --color-logo-coral: #fe7a56;
+  --color-logo-coral-strong: #f2603c;
+
   /* Nouvelle identité (dossier de référence 9 écrans) */
   --color-petrol: #173b3b;
   --color-petrol-strong: #214d49;

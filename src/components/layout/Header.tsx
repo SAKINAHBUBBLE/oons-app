@@ -20,10 +20,10 @@ export function Header() {
     <header className={styles.header}>
       <Link href="/packs" aria-label="Accueil Oons">
         <Image
-          src="/logo.webp"
+          src="/brand/oons-logo-primary.svg"
           alt="Oons"
-          width={160}
-          height={80}
+          width={212}
+          height={106}
           className={styles.logo}
           priority
         />

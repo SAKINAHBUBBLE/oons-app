@@ -54,7 +54,14 @@ export default function PaiementPage() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>Entre Nous</h1>
-      <p className={styles.price}>19,90 €</p>
+      <p className={styles.subtitle}>
+        Des questions pour se retrouver, se dire les vraies choses et créer des souvenirs.
+      </p>
+
+      <div className={styles.priceCard}>
+        <p className={styles.price}>19,90 €</p>
+        <p className={styles.priceNote}>paiement unique, sans abonnement</p>
+      </div>
 
       <label className={styles.terms}>
         <input
@@ -78,6 +85,8 @@ export default function PaiementPage() {
         {loading ? "Redirection..." : "Payer"}
       </button>
       {error && <p className={styles.error}>{error}</p>}
+
+      <p className={styles.securedBy}>Paiement sécurisé par Stripe</p>
     </main>
   );
 }
