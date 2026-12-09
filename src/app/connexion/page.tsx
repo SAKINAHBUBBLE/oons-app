@@ -13,7 +13,6 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
   getAdditionalUserInfo,
-  updateProfile,
   GoogleAuthProvider,
 } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
@@ -21,6 +20,8 @@ import { track } from "@vercel/analytics";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { markOnboardingNeeded } from "@/lib/onboarding";
+import { setPseudo as savePseudo } from "@/lib/pseudo";
+import { isValidPseudoFormat } from "@/lib/pseudoValidation";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { PackIconV2 } from "@/components/packs/PackIconV2";
 import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
@@ -123,7 +124,7 @@ export default function ConnexionPage() {
   const user = useAuthUser();
   const [isSignUp, setIsSignUp] = useState(false);
   const [mode, setMode] = useState<"form" | "forgot">("form");
-  const [firstName, setFirstName] = useState("");
+  const [pseudoValue, setPseudoValue] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -170,6 +171,12 @@ export default function ConnexionPage() {
     setError(null);
 
     if (isSignUp) {
+      if (!isValidPseudoFormat(pseudoValue.trim())) {
+        setError(
+          "Le pseudo doit contenir entre 3 et 20 caractères (lettres, chiffres, espaces, - ou _) et ne peut pas être une adresse e-mail.",
+        );
+        return;
+      }
       if (!PASSWORD_PATTERN.test(password)) {
         setError("Le mot de passe doit contenir au moins 8 caractères, avec une lettre et un chiffre.");
         return;
@@ -190,8 +197,13 @@ export default function ConnexionPage() {
       await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
       if (isSignUp) {
         const credential = await createUserWithEmailAndPassword(auth, email, password);
-        if (firstName.trim()) {
-          await updateProfile(credential.user, { displayName: firstName.trim() });
+        try {
+          await savePseudo(credential.user, pseudoValue.trim());
+        } catch (err) {
+          // Échec non bloquant ici (ex. pseudo pris entre-temps) : le compte
+          // existe déjà, et /packs la renverra directement vers /pseudo pour
+          // réessayer, plutôt que de la laisser bloquée sur ce formulaire.
+          console.error(err);
         }
         try {
           await sendEmailVerification(credential.user);
@@ -318,11 +330,13 @@ export default function ConnexionPage() {
                     <input
                       type="text"
                       required
-                      placeholder="Prénom"
+                      minLength={3}
+                      maxLength={20}
+                      placeholder="Pseudo (3 à 20 caractères)"
                       className={styles.input}
-                      value={firstName}
-                      onChange={(event) => setFirstName(event.target.value)}
-                      autoComplete="given-name"
+                      value={pseudoValue}
+                      onChange={(event) => setPseudoValue(event.target.value)}
+                      autoComplete="nickname"
                     />
                   </div>
                 )}

@@ -147,3 +147,13 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.endGameLink {
+  margin-top: 14px;
+  font-family: var(--font-nunito), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-v2-navy);
+  opacity: 0.55;
+  text-decoration: underline;
+}

@@ -7,6 +7,7 @@ import { PackCardV2 } from "@/components/packs/PackCardV2";
 import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
+import { usePseudoStatus } from "@/lib/pseudo";
 import styles from "./page.module.css";
 
 const TOAST_DURATION_MS = 2200;
@@ -14,14 +15,19 @@ const TOAST_DURATION_MS = 2200;
 export default function PacksPage() {
   const router = useRouter();
   const user = useAuthUser();
+  const pseudoSet = usePseudoStatus(user);
   const [toast, setToast] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (user === null) {
       router.replace("/");
+    } else if (user && pseudoSet === false) {
+      // Comptes sans pseudo (créés avant cette fonctionnalité, ou connexion
+      // Google) : on le demande une fois, avant d'entrer dans l'app.
+      router.replace("/pseudo");
     }
-  }, [user, router]);
+  }, [user, pseudoSet, router]);
 
   function handleLocked() {
     setToast(true);
@@ -29,7 +35,7 @@ export default function PacksPage() {
     timeoutRef.current = setTimeout(() => setToast(false), TOAST_DURATION_MS);
   }
 
-  if (!user) {
+  if (!user || pseudoSet === false) {
     return null;
   }
 

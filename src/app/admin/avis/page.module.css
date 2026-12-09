@@ -1,0 +1,90 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+  font-family: var(--font-nunito), sans-serif;
+  color: var(--color-navy);
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.error {
+  color: #c0392b;
+  margin-bottom: 16px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid rgba(30, 42, 73, 0.12);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: var(--color-cream);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pseudo {
+  font-weight: 700;
+}
+
+.rating {
+  color: var(--color-logo-coral);
+  letter-spacing: 1px;
+}
+
+.field {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.meta {
+  font-size: 12px;
+  opacity: 0.65;
+  margin-bottom: 10px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.approve,
+.reject {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.approve {
+  background: var(--color-mint);
+  color: var(--color-navy);
+}
+
+.reject {
+  background: rgba(192, 57, 43, 0.12);
+  color: #c0392b;
+}
+
+.approve:disabled,
+.reject:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -155,9 +155,9 @@ export default function ProfilPage() {
             <span className={styles.name}>{firstName}</span>
             {user.email && <span className={styles.email}>{user.email}</span>}
           </div>
-          <button type="button" className={styles.editButton} onClick={showToast}>
+          <Link href="/pseudo?next=/app/profil" className={styles.editButton}>
             Modifier
-          </button>
+          </Link>
         </div>
 
         <h2 className={styles.sectionTitle}>Mon Oons</h2>
@@ -172,14 +172,6 @@ export default function ProfilPage() {
               />
             </svg>
             <span>Mes favoris{favorites.length > 0 ? ` (${favorites.length})` : ""}</span>
-          </Link>
-          <Link href="/app/historique" className={styles.shortcut} style={{ background: "var(--color-v2-pack-violet-bg)" }}>
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
-              <path d="M12 7v5l3.5 2" stroke="var(--color-v2-icon-decale-b)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M4.5 9A7.5 7.5 0 1112 19.5" stroke="var(--color-v2-icon-decale-b)" strokeWidth="1.7" strokeLinecap="round" />
-              <path d="M4.5 9V4.5M4.5 9H9" stroke="var(--color-v2-icon-decale-b)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span>Mon historique</span>
           </Link>
           <Link href="/packs" className={styles.shortcut} style={{ background: "var(--color-v2-pack-yellow-bg)" }}>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
@@ -215,7 +207,7 @@ export default function ProfilPage() {
 
       {toastVisible && <div className={styles.toast}>Bientôt disponible</div>}
 
-      <BottomNav variant="compact" />
+      <BottomNav />
     </main>
   );
 }
