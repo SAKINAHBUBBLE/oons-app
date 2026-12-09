@@ -11,7 +11,6 @@ export default function MentionsLegalesPage() {
         Le site oons.fr est édité par sakinah.bubble, entreprise individuelle (auto-entrepreneuse),
         exerçant sous la marque OONS.
       </p>
-      <p>Adresse : 12 avenue Maurice Benhamou, 93140 Bondy, France</p>
       <p>
         Adresse e-mail : <a href="mailto:contact@oons.fr">contact@oons.fr</a>
       </p>

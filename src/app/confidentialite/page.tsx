@@ -8,10 +8,9 @@ export default function ConfidentialitePage() {
     <LegalPage title="Politique de confidentialité" lastUpdated="23 septembre 2026">
       <h2>1. Responsable du traitement</h2>
       <p>
-        sakinah.bubble, entreprise individuelle (marque OONS), 12 avenue Maurice Benhamou, 93140
-        Bondy — SIRET 104 412 408 00015 — <a href="mailto:contact@oons.fr">contact@oons.fr</a>, est
-        responsable du traitement des données personnelles collectées via le site et
-        l&apos;application OONS.
+        sakinah.bubble, entreprise individuelle (marque OONS) — SIRET 104 412 408 00015 —{" "}
+        <a href="mailto:contact@oons.fr">contact@oons.fr</a>, est responsable du traitement des
+        données personnelles collectées via le site et l&apos;application OONS.
       </p>
 
       <h2>2. Données collectées</h2>

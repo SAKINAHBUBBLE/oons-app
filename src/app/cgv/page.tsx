@@ -17,7 +17,7 @@ export default function CgvPage() {
 
       <h2>2. Vendeur</h2>
       <p>sakinah.bubble, entreprise individuelle, exerçant sous la marque OONS.</p>
-      <p>Adresse : 12 avenue Maurice Benhamou, 93140 Bondy — SIRET : 104 412 408 00015</p>
+      <p>SIRET : 104 412 408 00015</p>
       <p>
         Contact : <a href="mailto:contact@oons.fr">contact@oons.fr</a>
       </p>
