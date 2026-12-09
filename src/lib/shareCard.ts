@@ -25,6 +25,17 @@ const WHEEL_VIVID_VARS = [
   "--color-ludique-vivid",
 ];
 
+// Fonds aquarelle fournis par l'utilisatrice : un pool commun, piochée au
+// hasard sans lien avec la catégorie de la carte (son choix explicite —
+// elle en a donné "quelques-uns", pas 4 par catégorie comme prévu au
+// départ). Si aucun ne charge (réseau...), on retombe sur la couleur unie
+// de la catégorie, comme prévu initialement.
+const BACKGROUND_COUNT = 13;
+function pickRandomBackground(): string {
+  const index = Math.floor(Math.random() * BACKGROUND_COUNT) + 1;
+  return `/share-backgrounds/bg-${String(index).padStart(2, "0")}.webp`;
+}
+
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -71,6 +82,17 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
   return lines;
 }
 
+// Dessine `img` en mode "cover" (remplit tout le cadre, recadré au centre),
+// comme un object-fit: cover CSS.
+function drawImageCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, width: number, height: number) {
+  const scale = Math.max(width / img.width, height / img.height);
+  const drawWidth = img.width * scale;
+  const drawHeight = img.height * scale;
+  const dx = (width - drawWidth) / 2;
+  const dy = (height - drawHeight) / 2;
+  ctx.drawImage(img, dx, dy, drawWidth, drawHeight);
+}
+
 function drawWheel(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number) {
   const colors = WHEEL_VIVID_VARS.map((name) =>
     getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
@@ -101,8 +123,6 @@ export async function generateShareImage({
 }: GenerateShareImageOptions): Promise<Blob> {
   const { width, height } = SIZES[format];
   const config = QUESTION_SCREENS[categoryId];
-  const bg = resolveCssColor(config.auraBg);
-  const textColor = resolveCssColor(config.color);
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -110,8 +130,34 @@ export async function generateShareImage({
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D non disponible.");
 
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
+  // Fond aquarelle piochée au hasard, avec un voile clair derrière le texte
+  // pour la lisibilité ; repli sur la couleur unie de la catégorie si le
+  // fond ne charge pas.
+  let textColor = resolveCssColor(config.color);
+  try {
+    const background = await loadImage(pickRandomBackground());
+    drawImageCover(ctx, background, width, height);
+    textColor = resolveCssColor("var(--color-ink)");
+    const veilGradient = ctx.createLinearGradient(0, height * 0.3, 0, height * 0.75);
+    veilGradient.addColorStop(0, "rgba(253, 248, 243, 0)");
+    veilGradient.addColorStop(0.3, "rgba(253, 248, 243, 0.82)");
+    veilGradient.addColorStop(0.7, "rgba(253, 248, 243, 0.82)");
+    veilGradient.addColorStop(1, "rgba(253, 248, 243, 0)");
+    ctx.fillStyle = veilGradient;
+    ctx.fillRect(0, height * 0.3, width, height * 0.45);
+
+    // Second voile, plus discret, derrière le logo/oons.fr en bas (hors de
+    // la zone du premier), pour qu'ils restent lisibles sur un fond
+    // aquarelle coloré jusqu'au bord.
+    const footerVeil = ctx.createLinearGradient(0, height * 0.86, 0, height);
+    footerVeil.addColorStop(0, "rgba(253, 248, 243, 0)");
+    footerVeil.addColorStop(0.3, "rgba(253, 248, 243, 0.75)");
+    ctx.fillStyle = footerVeil;
+    ctx.fillRect(0, height * 0.86, width, height * 0.14);
+  } catch {
+    ctx.fillStyle = resolveCssColor(config.auraBg);
+    ctx.fillRect(0, 0, width, height);
+  }
 
   const wheelRadius = width * 0.14;
   const wheelCy = format === "story" ? height * 0.22 : height * 0.26;
