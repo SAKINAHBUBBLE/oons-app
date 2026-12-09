@@ -20,8 +20,11 @@ export async function POST(request: Request) {
   const adminAuth = getFirebaseAdminAuth();
 
   let uid: string;
+  let email: string | undefined;
   try {
-    uid = (await adminAuth.verifyIdToken(idToken)).uid;
+    const decoded = await adminAuth.verifyIdToken(idToken);
+    uid = decoded.uid;
+    email = decoded.email;
   } catch {
     return NextResponse.json({ error: "Session invalide, reconnecte-toi." }, { status: 401 });
   }
@@ -31,6 +34,10 @@ export async function POST(request: Request) {
     // Identifie l'acheteuse pour le webhook (checkout.session.completed) :
     // c'est ce qui permet de savoir QUI débloquer après le paiement.
     client_reference_id: uid,
+    // Force l'envoi d'un reçu par Stripe quel que soit le réglage du compte
+    // (Dashboard > Emails clients) : avec receipt_email, Stripe l'envoie
+    // toujours, contrairement à l'e-mail saisi sur la page de paiement seul.
+    payment_intent_data: email ? { receipt_email: email } : undefined,
     line_items: [
       {
         price_data: {

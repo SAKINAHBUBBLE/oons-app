@@ -7,6 +7,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
+  sendEmailVerification,
   sendPasswordResetEmail,
   setPersistence,
   browserLocalPersistence,
@@ -191,6 +192,12 @@ export default function ConnexionPage() {
         const credential = await createUserWithEmailAndPassword(auth, email, password);
         if (firstName.trim()) {
           await updateProfile(credential.user, { displayName: firstName.trim() });
+        }
+        try {
+          await sendEmailVerification(credential.user);
+        } catch {
+          // Échec non bloquant : l'inscription reste valide même si cet
+          // e-mail ne part pas (ex. quota Firebase atteint).
         }
         // Le poème + les règles du jeu ne sont plus des pages séparées : ils
         // s'afficheront en overlay au tout premier "Lancer la roue".
