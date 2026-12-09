@@ -15,6 +15,7 @@ import { pickRandomQuestion, type NormalizedQuestion } from "@/lib/roulette";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
+import { renderQuestionText } from "@/lib/formatQuestionText";
 import styles from "./QuestionScreen.module.css";
 
 interface QuestionScreenProps {
@@ -118,7 +119,7 @@ export function QuestionScreen({ categoryId }: QuestionScreenProps) {
           >
             <HeartIcon filled={isFavorite(categoryId, question.text)} />
           </button>
-          <p className={styles.question}>{question.text}</p>
+          <p className={styles.question}>{renderQuestionText(question.text)}</p>
           {question.hasTimerSupport && (
             <QuestionTimer key={question.text} seconds={question.defaultTimerSeconds ?? 45} />
           )}

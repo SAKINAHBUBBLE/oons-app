@@ -11,6 +11,7 @@ import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { ENTRE_NOUS_CATEGORIES, type EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { useFavorites } from "@/lib/favorites";
 import { useAuthUser } from "@/lib/useAuthUser";
+import { renderQuestionText } from "@/lib/formatQuestionText";
 import styles from "./page.module.css";
 
 type FilterId = "all" | EntreNousCategoryId;
@@ -124,7 +125,7 @@ export default function FavorisPage() {
                       <span className={styles.badge} style={{ background: category.wheelColor, color: category.textColor }}>
                         {category.label}
                       </span>
-                      <p className={styles.question}>{favorite.text}</p>
+                      <p className={styles.question}>{renderQuestionText(favorite.text)}</p>
                     </div>
                     <button
                       type="button"

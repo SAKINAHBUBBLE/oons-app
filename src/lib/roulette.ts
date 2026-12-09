@@ -3,7 +3,9 @@ import {
   ENTRE_NOUS_QUESTIONS,
   type EntreNousCategoryId,
   type EntreNousQuestionEntry,
+  type RandomDrawKind,
 } from "@/data/entre-nous-questions";
+import { RANDOM_DRAW_LISTS } from "@/data/aleatoire-defi";
 
 export interface NormalizedQuestion {
   text: string;
@@ -11,13 +13,44 @@ export interface NormalizedQuestion {
   defaultTimerSeconds?: number;
 }
 
+// Tire des valeurs distinctes (sans remise) dans une liste, pour ne jamais
+// obtenir {mot1} == {mot2} sur une même carte.
+function pickDistinct(list: string[], count: number): string[] {
+  const pool = [...list];
+  const picked: string[] = [];
+  for (let i = 0; i < count && pool.length > 0; i += 1) {
+    const index = Math.floor(Math.random() * pool.length);
+    picked.push(pool.splice(index, 1)[0]);
+  }
+  return picked;
+}
+
+// Résolu à chaque appel (jamais mémorisé) : voir pickRandomQuestion, qui
+// rappelle normalizeQuestion à chaque affichage, donc un nouveau tirage à
+// chaque fois que la carte revient, même si c'est la même carte.
+function resolveRandomDraw(text: string, kind: RandomDrawKind): string {
+  const list = RANDOM_DRAW_LISTS[kind];
+  if (list.length === 0) return text;
+
+  if (kind === "mots") {
+    const [mot1, mot2] = pickDistinct(list, 2);
+    return text.replace("{mot1}", mot1 ?? "").replace("{mot2}", mot2 ?? "");
+  }
+  if (kind === "couleurs") {
+    const [couleur] = pickDistinct(list, 1);
+    return text.replace("{couleur}", couleur ?? "");
+  }
+  const [phrase] = pickDistinct(list, 1);
+  return text.replace("{phrase}", phrase ?? "");
+}
+
 function normalizeQuestion(entry: EntreNousQuestionEntry): NormalizedQuestion {
   if (typeof entry === "string") {
     return { text: entry, hasTimerSupport: false };
   }
   return {
-    text: entry.text,
-    hasTimerSupport: entry.hasTimerSupport,
+    text: entry.randomDraw ? resolveRandomDraw(entry.text, entry.randomDraw) : entry.text,
+    hasTimerSupport: entry.hasTimerSupport ?? false,
     defaultTimerSeconds: entry.defaultTimerSeconds,
   };
 }
