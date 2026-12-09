@@ -22,8 +22,8 @@ export function Header() {
         <Image
           src="/brand/oons-logo-primary.svg"
           alt="Oons"
-          width={640}
-          height={320}
+          width={384}
+          height={192}
           className={styles.logo}
           priority
         />

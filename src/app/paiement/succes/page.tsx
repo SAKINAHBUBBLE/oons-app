@@ -57,31 +57,31 @@ export default function PaiementSuccesPage() {
   if (status === "confirmed") {
     return (
       <main className={styles.page}>
-        <div className={styles.confetti} aria-hidden="true">
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span key={i} className={styles.confettiPiece} />
-          ))}
-        </div>
-
         <svg className={styles.wheel} viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="46" fill="var(--color-accent-gold)" />
-          <path d="M50 50 L50 4 A46 46 0 0 1 89.8 27 Z" fill="var(--color-v2-icon-profond-b)" />
-          <path d="M50 50 L89.8 27 A46 46 0 0 1 89.8 73 Z" fill="var(--color-v2-icon-defi-b)" />
-          <path d="M50 50 L89.8 73 A46 46 0 0 1 50 96 Z" fill="var(--color-v2-icon-decale-b)" />
-          <path d="M50 50 L50 96 A46 46 0 0 1 10.2 73 Z" fill="var(--color-v2-icon-spirituel)" />
-          <path d="M50 50 L10.2 73 A46 46 0 0 1 10.2 27 Z" fill="var(--color-accent-gold)" />
-          <path d="M50 50 L10.2 27 A46 46 0 0 1 50 4 Z" fill="var(--color-v2-icon-profond-b)" />
+          <path d="M50 50 L50 4 A46 46 0 0 1 93.75 35.79 Z" fill="var(--color-douce-vivid)" />
+          <path d="M50 50 L93.75 35.79 A46 46 0 0 1 77.04 87.21 Z" fill="var(--color-profonde-vivid)" />
+          <path d="M50 50 L77.04 87.21 A46 46 0 0 1 22.96 87.21 Z" fill="var(--color-spirituelle-vivid)" />
+          <path d="M50 50 L22.96 87.21 A46 46 0 0 1 6.25 35.79 Z" fill="var(--color-defi-vivid)" />
+          <path d="M50 50 L6.25 35.79 A46 46 0 0 1 50 4 Z" fill="var(--color-ludique-vivid)" />
         </svg>
 
-        <h1 className={styles.title}>Bienvenue chez Oons 🧡</h1>
-        <p className={styles.text}>
-          Ton paiement est confirmé et ton accès est activé. Installez-vous sans réserve : vous
-          êtes en noble compagnie.
-        </p>
+        <div className={styles.revealCard}>
+          <div className={styles.revealInner}>
+            <h1 className={styles.title}>Bienvenue chez Oons 🧡</h1>
+            <p className={styles.text}>
+              Ton paiement est confirmé et ton accès est activé. Installez-vous sans réserve : vous
+              êtes en noble compagnie.
+            </p>
 
-        <button type="button" className={styles.payButton} onClick={() => router.replace("/app")}>
-          Lancer la roue
-        </button>
+            <button
+              type="button"
+              className={styles.payButton}
+              onClick={() => router.replace("/app")}
+            >
+              Lancer la roue
+            </button>
+          </div>
+        </div>
       </main>
     );
   }

@@ -74,7 +74,7 @@
 }
 
 .loaderBar:nth-child(3) {
-  background: var(--color-v2-icon-decale-b);
+  background: var(--color-defi-vivid);
   animation-delay: 0.3s;
 }
 
@@ -88,139 +88,63 @@
   }
 }
 
-/* Écran 2 : bienvenue */
+/* Écran 2 : bienvenue — la roue tourne et s'arrête, puis une carte se
+   retourne en 3D pour révéler le message (voir PaiementSuccesPage). */
 
 .wheel {
-  width: 72px;
-  height: 72px;
-  margin-bottom: 4px;
-  animation: wheelSpinOnce 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) 1;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 12px;
+  animation: wheelSpinSettle 1.3s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
 }
 
-@keyframes wheelSpinOnce {
-  from {
-    transform: rotate(-24deg);
+@keyframes wheelSpinSettle {
+  0% {
+    transform: rotate(0deg);
   }
-  to {
-    transform: rotate(324deg);
+  65% {
+    transform: rotate(980deg);
+  }
+  82% {
+    transform: rotate(1054deg);
+  }
+  92% {
+    transform: rotate(1032deg);
+  }
+  100% {
+    transform: rotate(1044deg);
   }
 }
 
-.confetti {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
+.revealCard {
+  perspective: 700px;
 }
 
-.confettiPiece {
-  position: absolute;
-  top: -10%;
-  left: 50%;
-  width: 11px;
-  height: 17px;
-  border-radius: 3px;
-  background: var(--color-accent-gold);
+.revealInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: var(--color-card-cream);
+  box-shadow: 0 12px 30px rgba(30, 42, 73, 0.1);
   opacity: 0;
-  animation: confettiFall 2.4s ease-in 1 both;
+  transform: rotateY(-90deg);
+  animation: cardFlip 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.3s 1 both;
 }
 
-.confettiPiece:nth-child(3n + 1) {
-  background: var(--color-accent-gold);
-}
-
-.confettiPiece:nth-child(3n + 2) {
-  background: var(--color-v2-icon-profond-b);
-}
-
-.confettiPiece:nth-child(3n) {
-  background: var(--color-v2-icon-decale-b);
-}
-
-.confettiPiece:nth-child(1) {
-  left: 6%;
-  animation-delay: 0s;
-}
-.confettiPiece:nth-child(2) {
-  left: 14%;
-  animation-delay: 0.25s;
-}
-.confettiPiece:nth-child(3) {
-  left: 22%;
-  animation-delay: 0.1s;
-}
-.confettiPiece:nth-child(4) {
-  left: 30%;
-  animation-delay: 0.4s;
-}
-.confettiPiece:nth-child(5) {
-  left: 38%;
-  animation-delay: 0.05s;
-}
-.confettiPiece:nth-child(6) {
-  left: 46%;
-  animation-delay: 0.3s;
-}
-.confettiPiece:nth-child(7) {
-  left: 54%;
-  animation-delay: 0.2s;
-}
-.confettiPiece:nth-child(8) {
-  left: 62%;
-  animation-delay: 0.45s;
-}
-.confettiPiece:nth-child(9) {
-  left: 70%;
-  animation-delay: 0.15s;
-}
-.confettiPiece:nth-child(10) {
-  left: 78%;
-  animation-delay: 0.35s;
-}
-.confettiPiece:nth-child(11) {
-  left: 86%;
-  animation-delay: 0s;
-}
-.confettiPiece:nth-child(12) {
-  left: 94%;
-  animation-delay: 0.5s;
-}
-.confettiPiece:nth-child(13) {
-  left: 10%;
-  animation-delay: 0.55s;
-}
-.confettiPiece:nth-child(14) {
-  left: 25%;
-  animation-delay: 0.6s;
-}
-.confettiPiece:nth-child(15) {
-  left: 42%;
-  animation-delay: 0.1s;
-}
-.confettiPiece:nth-child(16) {
-  left: 58%;
-  animation-delay: 0.5s;
-}
-.confettiPiece:nth-child(17) {
-  left: 74%;
-  animation-delay: 0.2s;
-}
-.confettiPiece:nth-child(18) {
-  left: 90%;
-  animation-delay: 0.3s;
-}
-
-@keyframes confettiFall {
+@keyframes cardFlip {
   0% {
     opacity: 0;
-    transform: translateY(0) rotate(0deg);
+    transform: rotateY(-90deg);
   }
-  8% {
+  55% {
     opacity: 1;
   }
   100% {
-    opacity: 0;
-    transform: translateY(110vh) rotate(260deg);
+    opacity: 1;
+    transform: rotateY(0deg);
   }
 }
 
@@ -232,7 +156,9 @@
   .wheel {
     animation: none;
   }
-  .confettiPiece {
-    display: none;
+  .revealInner {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

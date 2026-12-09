@@ -12,6 +12,15 @@
   --color-logo-coral: #fe7a56;
   --color-logo-coral-strong: #f2603c;
 
+  /* Versions un peu plus saturées des 5 couleurs de catégorie ci-dessus,
+     pour rester visibles sur fond crème (roue et loader de l'écran de
+     paiement) sans perdre leur douceur pastel. */
+  --color-douce-vivid: #fbe08a;
+  --color-profonde-vivid: #f5b9c7;
+  --color-spirituelle-vivid: #a9d9f5;
+  --color-defi-vivid: #c6b3f5;
+  --color-ludique-vivid: #f7b48f;
+
   /* Nouvelle identité (dossier de référence 9 écrans) */
   --color-petrol: #173b3b;
   --color-petrol-strong: #214d49;
