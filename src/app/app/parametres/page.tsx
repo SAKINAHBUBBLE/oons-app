@@ -8,6 +8,7 @@ import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { useLockedToast } from "@/lib/useLockedToast";
+import { readTheme, applyTheme, type Theme } from "@/lib/theme";
 import styles from "./page.module.css";
 
 const NOTIFICATIONS_STORAGE_KEY = "oons-pref-notifications";
@@ -30,7 +31,6 @@ function PersonIcon() {
     </svg>
   );
 }
-
 
 function CardIcon() {
   return (
@@ -91,10 +91,12 @@ export default function ParametresPage() {
   const user = useAuthUser();
   const { visible: toastVisible, show: showToast } = useLockedToast();
   const [notifications, setNotifications] = useState(true);
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture localStorage, indisponible au rendu serveur
     setNotifications(readNotificationsPref());
+    setTheme(readTheme());
   }, []);
 
   useEffect(() => {
@@ -115,6 +117,14 @@ export default function ParametresPage() {
       } catch {
         // localStorage indisponible : la préférence ne sera simplement pas mémorisée.
       }
+      return next;
+    });
+  }
+
+  function toggleTheme() {
+    setTheme((previous) => {
+      const next: Theme = previous === "dark" ? "light" : "dark";
+      applyTheme(next);
       return next;
     });
   }
@@ -158,11 +168,11 @@ export default function ParametresPage() {
             <span className={styles.rowLabel}>Mode sombre</span>
             <button
               type="button"
-              className={styles.toggle}
+              className={`${styles.toggle} ${theme === "dark" ? styles.toggleOn : ""}`}
               role="switch"
-              aria-checked={false}
+              aria-checked={theme === "dark"}
               aria-label="Mode sombre"
-              onClick={showToast}
+              onClick={toggleTheme}
             >
               <span className={styles.toggleKnob} />
             </button>
