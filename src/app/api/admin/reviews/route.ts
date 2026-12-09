@@ -22,7 +22,6 @@ export async function GET(request: Request) {
       pseudo: data.pseudo,
       rating: data.rating,
       whatItBrought: data.whatItBrought,
-      memory: data.memory,
       isPublic: data.isPublic,
       createdAt: data.createdAt?.toDate?.().toISOString() ?? null,
     };

@@ -9,7 +9,6 @@ interface Review {
   pseudo: string;
   rating: number;
   whatItBrought: string;
-  memory: string;
   isPublic: boolean;
   createdAt: string | null;
 }
@@ -87,14 +86,7 @@ export default function AdminAvisPage() {
               <span className={styles.pseudo}>{review.pseudo}</span>
               <span className={styles.rating}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
             </div>
-            <p className={styles.field}>
-              <strong>Apporté :</strong> {review.whatItBrought}
-            </p>
-            {review.memory && (
-              <p className={styles.field}>
-                <strong>Souvenir :</strong> {review.memory}
-              </p>
-            )}
+            <p className={styles.field}>{review.whatItBrought}</p>
             <p className={styles.meta}>
               {review.isPublic ? "Accord pour publication" : "Avis privé (pas d'accord de publication)"}
             </p>

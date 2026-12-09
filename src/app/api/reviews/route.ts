@@ -5,7 +5,6 @@ import { FieldValue } from "firebase-admin/firestore";
 interface ReviewBody {
   rating?: unknown;
   whatItBrought?: unknown;
-  memory?: unknown;
   anonymous?: unknown;
   isPublic?: unknown;
 }
@@ -33,18 +32,14 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as ReviewBody | null;
   const rating = typeof body?.rating === "number" ? Math.round(body.rating) : NaN;
   const whatItBrought = typeof body?.whatItBrought === "string" ? body.whatItBrought.trim() : "";
-  const memory = typeof body?.memory === "string" ? body.memory.trim() : "";
   const anonymous = body?.anonymous === true;
   const isPublic = body?.isPublic === true;
 
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return NextResponse.json({ error: "Note invalide." }, { status: 400 });
   }
-  if (whatItBrought.length === 0 || whatItBrought.length > 300) {
+  if (whatItBrought.length === 0 || whatItBrought.length > 500) {
     return NextResponse.json({ error: "Réponse manquante ou trop longue." }, { status: 400 });
-  }
-  if (memory.length > 2000) {
-    return NextResponse.json({ error: "Texte trop long." }, { status: 400 });
   }
 
   await getFirebaseAdminFirestore()
@@ -54,7 +49,6 @@ export async function POST(request: Request) {
       pseudo: anonymous || !pseudo ? "Anonyme" : pseudo,
       rating,
       whatItBrought,
-      memory,
       isPublic,
       status: "pending",
       createdAt: FieldValue.serverTimestamp(),

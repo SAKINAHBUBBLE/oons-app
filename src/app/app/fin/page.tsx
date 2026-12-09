@@ -20,7 +20,6 @@ export default function FinDePartiePage() {
   const [step, setStep] = useState<Step>("checking");
   const [rating, setRating] = useState(0);
   const [whatItBrought, setWhatItBrought] = useState("");
-  const [memory, setMemory] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +49,6 @@ export default function FinDePartiePage() {
         body: JSON.stringify({
           rating,
           whatItBrought: whatItBrought.trim(),
-          memory: memory.trim(),
           anonymous,
           isPublic,
         }),
@@ -102,25 +100,15 @@ export default function FinDePartiePage() {
             </div>
 
             <label className={styles.label}>
-              Qu&apos;est-ce que cette partie t&apos;a apporté ?
-              <input
-                type="text"
-                required
-                maxLength={120}
-                className={styles.input}
-                value={whatItBrought}
-                onChange={(event) => setWhatItBrought(event.target.value)}
-              />
-            </label>
-
-            <label className={styles.label}>
-              Un souvenir, une question qui t&apos;a marquée ? Raconte-nous un peu.
+              Qu&apos;est-ce que cette partie t&apos;a apporté ? Un souvenir, une question qui
+              t&apos;a marquée ?
               <textarea
+                required
                 className={styles.textarea}
                 rows={3}
-                maxLength={2000}
-                value={memory}
-                onChange={(event) => setMemory(event.target.value)}
+                maxLength={500}
+                value={whatItBrought}
+                onChange={(event) => setWhatItBrought(event.target.value)}
               />
             </label>
 

@@ -75,7 +75,6 @@
   color: var(--color-v2-navy);
 }
 
-.input,
 .textarea {
   border: 1.5px solid rgba(22, 38, 74, 0.12);
   border-radius: 14px;
@@ -88,7 +87,6 @@
   resize: vertical;
 }
 
-.input:focus,
 .textarea:focus {
   outline: none;
 }
