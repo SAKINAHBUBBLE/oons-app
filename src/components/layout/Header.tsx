@@ -8,7 +8,7 @@ import styles from "./Header.module.css";
 export function Header() {
   const pathname = usePathname();
 
-  // Seuls les écrans de paiement utilisent encore ce petit logo de nav :
+  // Seuls les écrans de paiement utilisent encore ce logo de nav :
   // toutes les autres pages affichent désormais leur propre grand logo en
   // hero (splash, packs, connexion, roue, questions, bienvenue...), où ce
   // logo ferait doublon.
@@ -20,10 +20,10 @@ export function Header() {
     <header className={styles.header}>
       <Link href="/packs" aria-label="Accueil Oons">
         <Image
-          src="/logo.webp"
+          src="/brand/oons-logo-primary.svg"
           alt="Oons"
-          width={160}
-          height={80}
+          width={384}
+          height={192}
           className={styles.logo}
           priority
         />

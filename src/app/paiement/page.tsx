@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import styles from "./page.module.css";
@@ -53,8 +54,22 @@ export default function PaiementPage() {
 
   return (
     <main className={styles.page}>
+      <svg className={styles.wheel} viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 50 L50 4 A46 46 0 0 1 93.75 35.79 Z" fill="var(--color-douce-vivid)" />
+        <path d="M50 50 L93.75 35.79 A46 46 0 0 1 77.04 87.21 Z" fill="var(--color-profonde-vivid)" />
+        <path d="M50 50 L77.04 87.21 A46 46 0 0 1 22.96 87.21 Z" fill="var(--color-spirituelle-vivid)" />
+        <path d="M50 50 L22.96 87.21 A46 46 0 0 1 6.25 35.79 Z" fill="var(--color-defi-vivid)" />
+        <path d="M50 50 L6.25 35.79 A46 46 0 0 1 50 4 Z" fill="var(--color-ludique-vivid)" />
+      </svg>
       <h1 className={styles.title}>Entre Nous</h1>
-      <p className={styles.price}>19,90 €</p>
+      <p className={styles.subtitle}>
+        Des questions pour se retrouver, se dire les vraies choses et créer des souvenirs.
+      </p>
+
+      <div className={styles.priceCard}>
+        <p className={styles.price}>19,90 €</p>
+        <p className={styles.priceNote}>paiement unique, sans abonnement</p>
+      </div>
 
       <label className={styles.terms}>
         <input
@@ -78,6 +93,15 @@ export default function PaiementPage() {
         {loading ? "Redirection..." : "Payer"}
       </button>
       {error && <p className={styles.error}>{error}</p>}
+
+      <p className={styles.securedBy}>Paiement sécurisé par Stripe</p>
+
+      <p className={styles.legalLinks}>
+        <Link href="/cgv">CGV</Link> · <Link href="/confidentialite">Politique de confidentialité</Link>
+      </p>
+      <p className={styles.contact}>
+        Un souci ? <a href="mailto:contact@oons.fr">contact@oons.fr</a>
+      </p>
     </main>
   );
 }
