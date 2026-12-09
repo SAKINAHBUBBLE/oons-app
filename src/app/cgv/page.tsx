@@ -111,6 +111,14 @@ export default function CgvPage() {
         Les présentes CGV sont soumises au droit français. À défaut de résolution amiable ou par
         voie de médiation, tout litige relève de la compétence des tribunaux français.
       </p>
+
+      <h2>13. Avis</h2>
+      <p>
+        Le Client peut, s&apos;il le souhaite, publier un avis sur son expérience OONS, signé de
+        son pseudo ou laissé anonyme. Cet avis n&apos;est rendu public sur la page de présentation
+        d&apos;OONS qu&apos;après relecture et validation par l&apos;éditeur, et uniquement si le
+        Client a expressément accepté sa publication.
+      </p>
     </LegalPage>
   );
 }

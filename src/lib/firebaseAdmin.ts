@@ -1,5 +1,6 @@
 import { getApps, initializeApp, cert, type App } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
+import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
 const REQUIRED_ENV_VARS = {
   FIREBASE_ADMIN_PROJECT_ID: process.env.FIREBASE_ADMIN_PROJECT_ID,
@@ -9,6 +10,7 @@ const REQUIRED_ENV_VARS = {
 
 let app: App | null = null;
 let auth: Auth | null = null;
+let firestore: Firestore | null = null;
 
 function getMissingEnvVars(): string[] {
   return Object.entries(REQUIRED_ENV_VARS)
@@ -20,8 +22,8 @@ function getMissingEnvVars(): string[] {
 // ne fait échouer `next build` que si une route serveur appelle réellement ces
 // identifiants. La clé privée vient de Vercel avec des "\n" littéraux (pas de
 // vrais retours à la ligne) : on les restitue avant de construire le certificat.
-export function getFirebaseAdminAuth(): Auth {
-  if (!auth) {
+function getAdminApp(): App {
+  if (!app) {
     const missing = getMissingEnvVars();
     if (missing.length > 0) {
       throw new Error(
@@ -39,7 +41,29 @@ export function getFirebaseAdminAuth(): Auth {
           privateKey,
         }),
       });
-    auth = getAuth(app);
+  }
+  return app;
+}
+
+export function getFirebaseAdminAuth(): Auth {
+  if (!auth) {
+    auth = getAuth(getAdminApp());
   }
   return auth;
+}
+
+export function getFirebaseAdminFirestore(): Firestore {
+  if (!firestore) {
+    firestore = getFirestore(getAdminApp());
+  }
+  return firestore;
+}
+
+// setCustomUserClaims REMPLACE tous les claims existants : sans fusion, poser
+// un claim écraserait silencieusement les autres (ex. hasPurchased perdu en
+// posant pseudoSet, ou l'inverse). Centralise donc toute écriture de claim ici.
+export async function mergeCustomClaims(uid: string, patch: Record<string, unknown>): Promise<void> {
+  const adminAuth = getFirebaseAdminAuth();
+  const user = await adminAuth.getUser(uid);
+  await adminAuth.setCustomUserClaims(uid, { ...user.customClaims, ...patch });
 }

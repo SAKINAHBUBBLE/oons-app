@@ -27,9 +27,18 @@ export default function ConfidentialitePage() {
         </li>
         <li>
           Données techniques : adresse IP, type d&apos;appareil, journaux de connexion (à des fins
-          de sécurité).
+          de sécurité) ;
+        </li>
+        <li>
+          Avis et pseudo : si l&apos;utilisatrice choisit de publier un avis sur son expérience
+          OONS, son pseudo, sa note et le contenu de son avis sont enregistrés.
         </li>
       </ul>
+      <p>
+        Avec l&apos;accord exprès de l&apos;utilisatrice (case à cocher dédiée), cet avis peut
+        être affiché publiquement sur la page de présentation d&apos;OONS, après relecture par
+        l&apos;éditeur. Sans cet accord, l&apos;avis reste strictement privé.
+      </p>
 
       <h2>3. Finalités du traitement</h2>
       <p>

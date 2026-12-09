@@ -33,7 +33,7 @@ export const PACKS_V2: PackV2[] = [
     icon: "entre-nous",
     colors: {
       cardBg: "var(--color-v2-pack-rose-bg)",
-      title: "var(--color-v2-navy)",
+      title: "var(--color-ink)",
       iconAccent: "var(--color-v2-coral)",
       iconAccentStrong: "var(--color-v2-coral-strong)",
     },
@@ -47,9 +47,9 @@ export const PACKS_V2: PackV2[] = [
     icon: "en-famille",
     colors: {
       cardBg: "var(--color-v2-pack-green-bg)",
-      title: "var(--color-v2-navy)",
+      title: "var(--color-ink)",
       iconAccent: "var(--color-v2-pack-green-text)",
-      iconAccentStrong: "var(--color-v2-navy)",
+      iconAccentStrong: "var(--color-ink)",
     },
   },
   {
@@ -61,7 +61,7 @@ export const PACKS_V2: PackV2[] = [
     icon: "en-couple",
     colors: {
       cardBg: "var(--color-v2-pack-violet-bg)",
-      title: "var(--color-v2-navy)",
+      title: "var(--color-ink)",
       iconAccent: "var(--color-v2-icon-decale-a)",
       iconAccentStrong: "var(--color-v2-icon-decale-b)",
     },
@@ -75,7 +75,7 @@ export const PACKS_V2: PackV2[] = [
     icon: "solo",
     colors: {
       cardBg: "var(--color-v2-pack-yellow-bg)",
-      title: "var(--color-v2-navy)",
+      title: "var(--color-ink)",
       iconAccent: "var(--color-v2-card-yellow-text)",
       iconAccentStrong: "var(--color-v2-card-yellow-text)",
     },
@@ -90,9 +90,9 @@ export const PACKS_V2: PackV2[] = [
     featured: true,
     colors: {
       cardBg: "var(--color-v2-pack-blue-bg)",
-      title: "var(--color-v2-navy)",
+      title: "var(--color-ink)",
       iconAccent: "var(--color-v2-wheel-defi-text)",
-      iconAccentStrong: "var(--color-v2-navy)",
+      iconAccentStrong: "var(--color-ink)",
     },
   },
 ];

@@ -143,7 +143,7 @@ export default function FavorisPage() {
         )}
       </div>
 
-      <BottomNav variant="compact" />
+      <BottomNav />
     </main>
   );
 }

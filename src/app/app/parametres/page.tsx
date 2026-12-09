@@ -8,6 +8,7 @@ import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { useLockedToast } from "@/lib/useLockedToast";
+import { readTheme, applyTheme, type Theme } from "@/lib/theme";
 import styles from "./page.module.css";
 
 const NOTIFICATIONS_STORAGE_KEY = "oons-pref-notifications";
@@ -27,15 +28,6 @@ function PersonIcon() {
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
       <circle cx="12" cy="8" r="3.4" stroke="currentColor" strokeWidth="1.6" />
       <path d="M5.5 19.5c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
-      <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M8 10.5V8a4 4 0 118 0v2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -99,10 +91,12 @@ export default function ParametresPage() {
   const user = useAuthUser();
   const { visible: toastVisible, show: showToast } = useLockedToast();
   const [notifications, setNotifications] = useState(true);
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture localStorage, indisponible au rendu serveur
     setNotifications(readNotificationsPref());
+    setTheme(readTheme());
   }, []);
 
   useEffect(() => {
@@ -123,6 +117,14 @@ export default function ParametresPage() {
       } catch {
         // localStorage indisponible : la préférence ne sera simplement pas mémorisée.
       }
+      return next;
+    });
+  }
+
+  function toggleTheme() {
+    setTheme((previous) => {
+      const next: Theme = previous === "dark" ? "light" : "dark";
+      applyTheme(next);
       return next;
     });
   }
@@ -166,11 +168,11 @@ export default function ParametresPage() {
             <span className={styles.rowLabel}>Mode sombre</span>
             <button
               type="button"
-              className={styles.toggle}
+              className={`${styles.toggle} ${theme === "dark" ? styles.toggleOn : ""}`}
               role="switch"
-              aria-checked={false}
+              aria-checked={theme === "dark"}
               aria-label="Mode sombre"
-              onClick={showToast}
+              onClick={toggleTheme}
             >
               <span className={styles.toggleKnob} />
             </button>
@@ -179,19 +181,30 @@ export default function ParametresPage() {
 
         <div className={styles.card}>
           <h2 className={styles.sectionTitle}>Mon compte</h2>
-          <LockedRow icon={PersonIcon} label="Informations personnelles" onClick={showToast} />
-          <LockedRow icon={LockIcon} label="Modifier le mot de passe" onClick={showToast} />
+          <Link href="/app/parametres/infos" className={styles.row}>
+            <PersonIcon />
+            <span className={styles.rowLabel}>Informations personnelles</span>
+            <ChevronIcon />
+          </Link>
           <Link href="/paiement" className={styles.row}>
             <CardIcon />
             <span className={styles.rowLabel}>Mes achats et packs</span>
             <ChevronIcon />
           </Link>
-          <LockedRow icon={TrashIcon} label="Supprimer mon compte" onClick={showToast} />
+          <Link href="/app/parametres/supprimer" className={styles.row}>
+            <TrashIcon />
+            <span className={styles.rowLabel}>Supprimer mon compte</span>
+            <ChevronIcon />
+          </Link>
         </div>
 
         <div className={styles.card}>
           <h2 className={styles.sectionTitle}>Aide &amp; informations</h2>
-          <LockedRow icon={HelpIcon} label="Aide & contact" onClick={showToast} />
+          <a href="mailto:contact@oons.fr" className={styles.row}>
+            <HelpIcon />
+            <span className={styles.rowLabel}>Aide &amp; contact</span>
+            <ChevronIcon />
+          </a>
           <Link href="/cgv" className={styles.row}>
             <DocIcon />
             <span className={styles.rowLabel}>Conditions générales de vente</span>

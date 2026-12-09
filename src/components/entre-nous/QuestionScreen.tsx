@@ -9,6 +9,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { CategoryIcon } from "@/components/entre-nous/CategoryIcon";
 import { QuestionTimer } from "@/components/entre-nous/QuestionTimer";
 import { HeartIcon } from "@/components/icons/HeartIcon";
+import { ShareButton } from "@/components/entre-nous/ShareButton";
 import { QUESTION_SCREENS } from "@/data/question-screens";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { pickRandomQuestion, type NormalizedQuestion } from "@/lib/roulette";
@@ -110,6 +111,7 @@ export function QuestionScreen({ categoryId }: QuestionScreenProps) {
         </p>
 
         <div className={styles.card}>
+          <ShareButton categoryId={categoryId} questionText={question.text} />
           <button
             type="button"
             className={styles.favoriteButton}
@@ -143,9 +145,13 @@ export function QuestionScreen({ categoryId }: QuestionScreenProps) {
             />
           </svg>
         </button>
+
+        <Link href="/app/fin" className={styles.endGameLink}>
+          Terminer la partie
+        </Link>
       </div>
 
-      <BottomNav variant="compact" />
+      <BottomNav />
     </main>
   );
 }

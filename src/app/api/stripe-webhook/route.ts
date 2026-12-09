@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
-import { getFirebaseAdminAuth } from "@/lib/firebaseAdmin";
+import { mergeCustomClaims } from "@/lib/firebaseAdmin";
 
 // Appelé par Stripe (pas par le navigateur) à chaque paiement confirmé :
 // c'est le seul endroit qui pose réellement l'accès côté serveur, via un
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const session = event.data.object as Stripe.Checkout.Session;
     const uid = session.client_reference_id;
     if (uid && session.payment_status === "paid") {
-      await getFirebaseAdminAuth().setCustomUserClaims(uid, { hasPurchased: true });
+      await mergeCustomClaims(uid, { hasPurchased: true });
     }
   }
 

@@ -21,22 +21,6 @@ const TABS = [
     ),
   },
   {
-    href: "/app/historique",
-    label: "Historique",
-    icon: () => (
-      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
-        <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        <path
-          d="M4.5 9A7.5 7.5 0 1112 19.5"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-        />
-        <path d="M4.5 9V4.5M4.5 9H9" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
     href: "/app/favoris",
     label: "Favoris",
     icon: () => (
@@ -67,19 +51,12 @@ const TABS = [
   },
 ];
 
-interface BottomNavProps {
-  // Les écrans de question Oons n'affichent que 3 entrées (Accueil, Favoris,
-  // Profil), sans Historique, contrairement au reste de l'app.
-  variant?: "full" | "compact";
-}
-
-export function BottomNav({ variant = "full" }: BottomNavProps) {
+export function BottomNav() {
   const pathname = usePathname();
-  const tabs = variant === "compact" ? TABS.filter((tab) => tab.label !== "Historique") : TABS;
 
   return (
     <nav className={styles.nav}>
-      {tabs.map((tab) => {
+      {TABS.map((tab) => {
         const active =
           tab.href === "/app"
             ? pathname === "/app" || pathname.startsWith("/app/question/")

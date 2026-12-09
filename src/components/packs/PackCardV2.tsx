@@ -25,7 +25,7 @@ function CardContent({ pack }: { pack: PackV2 }) {
         <span className={styles.badge}>Bientôt disponible</span>
       ) : (
         <span className={styles.cta}>
-          Commencer <span aria-hidden="true">→</span>
+          Jouer <span aria-hidden="true">→</span>
         </span>
       )}
     </>
