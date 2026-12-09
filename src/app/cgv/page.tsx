@@ -9,17 +9,14 @@ export default function CgvPage() {
       <h2>1. Objet et champ d&apos;application</h2>
       <p>
         Les présentes Conditions Générales de Vente (CGV) régissent les ventes de packs numériques
-        (contenus digitaux) proposés sur l&apos;application et le site OONS, édités par Asma Selami
-        (EI — SAKINAH bubble), à toute personne physique consommatrice réalisant un achat (ci-après
-        « le Client »). Toute commande implique l&apos;acceptation pleine et entière des présentes
-        CGV.
+        (contenus digitaux) proposés sur l&apos;application et le site OONS, édités par
+        sakinah.bubble (entreprise individuelle), à toute personne physique consommatrice
+        réalisant un achat (ci-après « le Client »). Toute commande implique l&apos;acceptation
+        pleine et entière des présentes CGV.
       </p>
 
       <h2>2. Vendeur</h2>
-      <p>
-        Asma Selami, entrepreneur individuel, exerçant sous le nom commercial SAKINAH bubble et la
-        marque OONS.
-      </p>
+      <p>sakinah.bubble, entreprise individuelle, exerçant sous la marque OONS.</p>
       <p>Adresse : 12 avenue Maurice Benhamou, 93140 Bondy — SIRET : 104 412 408 00015</p>
       <p>
         Contact : <a href="mailto:contact@oons.fr">contact@oons.fr</a>

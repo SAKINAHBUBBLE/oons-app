@@ -8,8 +8,8 @@ export default function MentionsLegalesPage() {
     <LegalPage title="Mentions légales" lastUpdated="23 septembre 2026">
       <h2>1. Éditeur du site</h2>
       <p>
-        Le site oons.fr est édité par Asma Selami, entrepreneur individuel (auto-entrepreneuse),
-        exerçant sous le nom commercial SAKINAH bubble et la marque OONS.
+        Le site oons.fr est édité par sakinah.bubble, entreprise individuelle (auto-entrepreneuse),
+        exerçant sous la marque OONS.
       </p>
       <p>Adresse : 12 avenue Maurice Benhamou, 93140 Bondy, France</p>
       <p>
@@ -22,7 +22,7 @@ export default function MentionsLegalesPage() {
       </p>
 
       <h2>2. Directeur de la publication</h2>
-      <p>Le directeur de la publication est Asma Selami.</p>
+      <p>La direction de la publication est assurée par sakinah.bubble.</p>
 
       <h2>3. Hébergeur</h2>
       <p>Le site est hébergé par Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis.</p>
