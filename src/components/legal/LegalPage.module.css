@@ -55,7 +55,8 @@
   margin: 0 0 12px;
 }
 
-.body ul {
+.body ul,
+.body ol {
   margin: 0 0 12px;
   padding-left: 20px;
 }
