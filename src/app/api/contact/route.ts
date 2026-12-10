@@ -49,10 +49,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        // TODO: repasser à "Oons <contact@oons.fr>" une fois le domaine oons.fr
-        // affiché "Verified" sur resend.com/domains (vérification DNS encore en
-        // cours côté Ionos au moment de ce commit).
-        from: "Oons <onboarding@resend.dev>",
+        from: "Oons <contact@oons.fr>",
         to: [to],
         reply_to: replyEmail,
         subject: "Nouveau message depuis l'app Oons",
