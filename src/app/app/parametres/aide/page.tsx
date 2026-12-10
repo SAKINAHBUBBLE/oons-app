@@ -14,6 +14,8 @@ export default function AideContactPage() {
   const router = useRouter();
   const user = useAuthUser();
   const [message, setMessage] = useState("");
+  const [replyEmail, setReplyEmail] = useState("");
+  const [emailPrefilled, setEmailPrefilled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -24,6 +26,14 @@ export default function AideContactPage() {
     }
   }, [user, router]);
 
+  useEffect(() => {
+    if (user?.email && !emailPrefilled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- pré-remplissage depuis l'utilisateur Firebase, indisponible au rendu serveur
+      setReplyEmail(user.email);
+      setEmailPrefilled(true);
+    }
+  }, [user, emailPrefilled]);
+
   if (!user) {
     return null;
   }
@@ -32,8 +42,13 @@ export default function AideContactPage() {
     event.preventDefault();
     if (!user) return;
     const trimmed = message.trim();
+    const trimmedEmail = replyEmail.trim();
     if (trimmed.length < MIN_LENGTH) {
       setError("Ton message est un peu court, dis-nous en un peu plus.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Indique une adresse e-mail valide pour qu'on puisse te répondre.");
       return;
     }
     setError(null);
@@ -43,7 +58,7 @@ export default function AideContactPage() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({ message: trimmed, replyEmail: trimmedEmail }),
       });
       if (!response.ok) throw new Error();
       setSent(true);
@@ -69,10 +84,7 @@ export default function AideContactPage() {
         </div>
 
         <h1 className={styles.title}>Aide &amp; contact</h1>
-        <p className={styles.subtitle}>
-          Une question, un souci ? Écris-nous, on te répondra directement par e-mail à{" "}
-          {user.email}.
-        </p>
+        <p className={styles.subtitle}>Une question, une remarque ? On te répond rapidement.</p>
 
         <div className={styles.card} style={{ padding: "16px 18px" }}>
           {sent ? (
@@ -84,7 +96,7 @@ export default function AideContactPage() {
               <textarea
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                placeholder="Ton message..."
+                placeholder="Ta question, ta remarque..."
                 maxLength={MAX_LENGTH}
                 rows={6}
                 style={{
@@ -97,6 +109,26 @@ export default function AideContactPage() {
                   fontSize: 14,
                   color: "var(--color-v2-navy)",
                   resize: "vertical",
+                  marginBottom: 12,
+                }}
+              />
+              <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: "var(--color-v2-navy)", marginBottom: 6 }}>
+                Adresse e-mail pour te répondre
+              </label>
+              <input
+                type="email"
+                value={replyEmail}
+                onChange={(event) => setReplyEmail(event.target.value)}
+                placeholder="ton@e-mail.fr"
+                style={{
+                  width: "100%",
+                  border: "1.5px solid rgba(22, 38, 74, 0.12)",
+                  borderRadius: 14,
+                  background: "#fff",
+                  padding: "12px 14px",
+                  fontFamily: "inherit",
+                  fontSize: 14,
+                  color: "var(--color-v2-navy)",
                   marginBottom: 12,
                 }}
               />

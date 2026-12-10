@@ -3,6 +3,7 @@ import { getFirebaseAdminAuth } from "@/lib/firebaseAdmin";
 
 const MIN_LENGTH = 5;
 const MAX_LENGTH = 4000;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   const authHeader = request.headers.get("authorization");
@@ -21,13 +22,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Session invalide, reconnecte-toi." }, { status: 401 });
   }
 
-  const body = (await request.json().catch(() => null)) as { message?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as
+    | { message?: unknown; replyEmail?: unknown }
+    | null;
   const message = typeof body?.message === "string" ? body.message.trim() : "";
+  const replyEmail = typeof body?.replyEmail === "string" ? body.replyEmail.trim() : "";
   if (message.length < MIN_LENGTH || message.length > MAX_LENGTH) {
     return NextResponse.json(
       { error: `Le message doit faire entre ${MIN_LENGTH} et ${MAX_LENGTH} caractères.` },
       { status: 400 },
     );
+  }
+  if (!EMAIL_RE.test(replyEmail)) {
+    return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
   }
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -44,9 +51,9 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from: "Oons <onboarding@resend.dev>",
         to: [to],
-        reply_to: email,
+        reply_to: replyEmail,
         subject: "Nouveau message depuis l'app Oons",
-        text: `Message envoyé depuis l'app Oons par ${email ?? "un compte sans e-mail"} (uid : ${uid}) :\n\n${message}`,
+        text: `Message envoyé depuis l'app Oons, réponse souhaitée à ${replyEmail} (compte : ${email ?? "sans e-mail"}, uid : ${uid}) :\n\n${message}`,
       }),
     });
     if (!response.ok) {
