@@ -41,6 +41,16 @@ function CardIcon() {
   );
 }
 
+function PhoneDownloadIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M9 17.5h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M12 6v6M9.2 9.3 12 12l2.8-2.7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function TrashIcon() {
   return (
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
@@ -229,6 +239,11 @@ export default function ParametresPage() {
           <Link href="/app/parametres/aide" className={styles.row}>
             <HelpIcon />
             <span className={styles.rowLabel}>Aide &amp; contact</span>
+            <ChevronIcon />
+          </Link>
+          <Link href="/installation" className={styles.row}>
+            <PhoneDownloadIcon />
+            <span className={styles.rowLabel}>Installer l&apos;application</span>
             <ChevronIcon />
           </Link>
           <Link href="/cgv" className={styles.row}>
