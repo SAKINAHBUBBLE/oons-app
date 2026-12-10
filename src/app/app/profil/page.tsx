@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
 import { signOut } from "firebase/auth";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
@@ -108,7 +109,7 @@ export default function ProfilPage() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     }
   }, [user, router]);
 

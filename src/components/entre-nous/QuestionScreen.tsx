@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
@@ -80,7 +81,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
     // seule la connexion reste requise (déjà vérifiée en amont par la page).
     if (forcedQuestion) return;
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     } else if (user && hasPurchased === false) {
       router.replace("/paiement");
     }

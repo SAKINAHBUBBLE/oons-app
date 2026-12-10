@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -24,7 +25,7 @@ export default function FavorisPage() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     }
   }, [user, router]);
 

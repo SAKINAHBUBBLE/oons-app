@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePseudoStatus, setPseudo, PseudoError } from "@/lib/pseudo";
@@ -30,7 +31,7 @@ export default function PseudoPage() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     }
   }, [user, router]);
 

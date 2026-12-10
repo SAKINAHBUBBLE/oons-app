@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { RulesContent } from "@/components/onboarding/RulesContent";
 import { useAuthUser } from "@/lib/useAuthUser";
@@ -16,7 +17,7 @@ export default function ReglesDuJeuPage() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     }
   }, [user, router]);
 

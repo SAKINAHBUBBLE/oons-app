@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { ENTRE_NOUS_CATEGORIES, ENTRE_NOUS_QUESTIONS, type EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { normalizeQuestion } from "@/lib/roulette";
@@ -19,7 +20,7 @@ export default function DebugCartePage() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     }
   }, [user, router]);
 

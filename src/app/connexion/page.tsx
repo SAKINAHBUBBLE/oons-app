@@ -19,6 +19,7 @@ import { FirebaseError } from "firebase/app";
 import { track } from "@vercel/analytics";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
+import { isSafeNextPath } from "@/lib/authRedirect";
 import { markOnboardingNeeded } from "@/lib/onboarding";
 import { setPseudo as savePseudo } from "@/lib/pseudo";
 import { sendWelcomeEmail } from "@/lib/welcomeEmail";
@@ -140,19 +141,27 @@ export default function ConnexionPage() {
   const [resetSent, setResetSent] = useState(false);
   const [toast, setToast] = useState(false);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [redirectTarget, setRedirectTarget] = useState("/packs");
 
   useEffect(() => {
     if (user) {
-      router.replace("/packs");
+      router.replace(redirectTarget);
     }
-  }, [user, router]);
+  }, [user, router, redirectTarget]);
 
   useEffect(() => {
     // La page de vente pointe ici avec ?mode=inscription pour ouvrir directement
-    // l'onglet Inscription plutôt que Connexion.
-    if (new URLSearchParams(window.location.search).get("mode") === "inscription") {
+    // l'onglet Inscription plutôt que Connexion. ?next= (posé par les pages
+    // protégées qui renvoient ici, voir lib/authRedirect.ts) mémorise où
+    // revenir après connexion, pour ne pas toujours retomber sur /packs.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "inscription") {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de l'URL, indisponible au rendu serveur
       setIsSignUp(true);
+    }
+    const next = params.get("next");
+    if (next && isSafeNextPath(next)) {
+      setRedirectTarget(next);
     }
   }, []);
 
@@ -221,10 +230,10 @@ export default function ConnexionPage() {
         // s'afficheront en overlay au tout premier "Lancer la roue".
         markOnboardingNeeded();
         track("signup", { method: "email" });
-        router.replace("/packs");
+        router.replace(redirectTarget);
       } else {
         await signInWithEmailAndPassword(auth, email, password);
-        router.replace("/packs");
+        router.replace(redirectTarget);
       }
     } catch (err) {
       console.error(err);
@@ -251,7 +260,7 @@ export default function ConnexionPage() {
           // Échec non bloquant : la connexion reste valide même sans cet e-mail.
         }
       }
-      router.replace("/packs");
+      router.replace(redirectTarget);
     } catch (err) {
       console.error(err);
       setError(getErrorMessage(err));
