@@ -13,6 +13,7 @@ import { ShareButton } from "@/components/entre-nous/ShareButton";
 import { QUESTION_SCREENS } from "@/data/question-screens";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { pickRandomQuestion, type NormalizedQuestion } from "@/lib/roulette";
+import { pickQuestionRemote } from "@/lib/questionProgress";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
@@ -38,13 +39,28 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
   // rend `null` au premier passage puis on tire la question après le montage.
   const [question, setQuestion] = useState<NormalizedQuestion | null>(forcedQuestion ?? null);
   const [questionNumber, setQuestionNumber] = useState(1);
+  const [showAllSeenBanner, setShowAllSeenBanner] = useState(false);
 
   useEffect(() => {
-    if (forcedQuestion) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- valeur non déterministe (aléa + localStorage), volontairement absente du rendu serveur
-    setQuestion(pickRandomQuestion(categoryId));
+    if (forcedQuestion || !user) return;
+    let cancelled = false;
+    pickQuestionRemote(user, categoryId)
+      .then(({ question: picked, bannerToShow }) => {
+        if (cancelled) return;
+        setQuestion(picked);
+        if (bannerToShow) setShowAllSeenBanner(true);
+      })
+      .catch(() => {
+        // Réseau indisponible : on ne bloque pas la partie, tirage local de secours
+        // (le suivi "déjà vues" par compte reprendra normalement au prochain succès).
+        if (!cancelled) setQuestion(pickRandomQuestion(categoryId));
+      });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- compteur de partie en sessionStorage, indisponible au rendu serveur
     setQuestionNumber(getNextQuestionNumber());
-  }, [categoryId, forcedQuestion]);
+    return () => {
+      cancelled = true;
+    };
+  }, [categoryId, forcedQuestion, user]);
 
   function handlePass() {
     // "Passer cette question" relance vraiment la roue (avec son animation),
@@ -98,6 +114,26 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
         </div>
 
         <p className={styles.packLabel}>Entre Nous</p>
+
+        {showAllSeenBanner && (
+          <div className={styles.allSeenBanner} role="status">
+            <button
+              type="button"
+              className={styles.allSeenBannerClose}
+              onClick={() => setShowAllSeenBanner(false)}
+              aria-label="Fermer"
+            >
+              ×
+            </button>
+            <p className={styles.allSeenBannerText}>
+              Quel beau chemin parcouru ensemble 🤍 Vous avez fait vivre toutes les questions
+              d&apos;Oons. Elles vous attendent à nouveau, pour d&apos;autres moments de grâce.
+            </p>
+            <Link href="/app/fin" className={styles.allSeenBannerCta}>
+              Laisser un avis
+            </Link>
+          </div>
+        )}
 
         <div className={styles.heroAura} style={{ background: config.auraBg }}>
           <CategoryIcon
