@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: "Oons <onboarding@resend.dev>",
+        from: "Oons <contact@oons.fr>",
         to: [to],
         reply_to: replyEmail,
         subject: "Nouveau message depuis l'app Oons",
