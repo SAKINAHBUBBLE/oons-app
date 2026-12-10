@@ -212,7 +212,7 @@ export default function ParametresPage() {
             <span className={styles.rowLabel}>Informations personnelles</span>
             <ChevronIcon />
           </Link>
-          <Link href="/paiement" className={styles.row}>
+          <Link href="/packs" className={styles.row}>
             <CardIcon />
             <span className={styles.rowLabel}>Mes achats et packs</span>
             <ChevronIcon />
