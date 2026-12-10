@@ -79,6 +79,74 @@
   width: 100%;
 }
 
+.notifyOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(22, 38, 74, 0.45);
+  padding: 20px;
+}
+
+.notifyPanel {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  background: var(--color-v2-card-bg);
+  border-radius: 24px;
+  padding: 28px 22px 24px;
+  text-align: center;
+}
+
+.notifyClose {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--color-v2-navy);
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.notifyTitle {
+  font-family: var(--font-fraunces), serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-v2-navy);
+  margin-bottom: 10px;
+}
+
+.notifyText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-v2-navy);
+  opacity: 0.85;
+  margin-bottom: 18px;
+}
+
+.notifyButton {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-v2-coral);
+  color: var(--color-v2-cream);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notifyButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .toast {
   position: fixed;
   left: 50%;

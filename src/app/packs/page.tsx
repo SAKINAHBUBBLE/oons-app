@@ -8,6 +8,7 @@ import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePseudoStatus } from "@/lib/pseudo";
+import { fetchNotifiedPackIds, notifyForPack } from "@/lib/packNotify";
 import styles from "./page.module.css";
 
 const TOAST_DURATION_MS = 2200;
@@ -18,6 +19,9 @@ export default function PacksPage() {
   const pseudoSet = usePseudoStatus(user);
   const [toast, setToast] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [openPackId, setOpenPackId] = useState<string | null>(null);
+  const [notifiedPackIds, setNotifiedPackIds] = useState<string[]>([]);
+  const [notifyBusy, setNotifyBusy] = useState(false);
 
   useEffect(() => {
     if (user === null) {
@@ -29,10 +33,28 @@ export default function PacksPage() {
     }
   }, [user, pseudoSet, router]);
 
+  useEffect(() => {
+    if (!user) return;
+    fetchNotifiedPackIds(user).then((ids) => setNotifiedPackIds(ids));
+  }, [user]);
+
   function handleLocked() {
     setToast(true);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => setToast(false), TOAST_DURATION_MS);
+  }
+
+  async function handleNotify(packId: string) {
+    if (!user) return;
+    setNotifyBusy(true);
+    try {
+      await notifyForPack(user, packId);
+      setNotifiedPackIds((previous) => [...previous, packId]);
+    } catch {
+      // Silencieux : la personne peut simplement réessayer en rouvrant le panneau.
+    } finally {
+      setNotifyBusy(false);
+    }
   }
 
   if (!user || pseudoSet === false) {
@@ -61,12 +83,49 @@ export default function PacksPage() {
 
         <div className={styles.grid}>
           {PACKS_V2.map((pack) => (
-            <PackCardV2 key={pack.id} pack={pack} onLocked={handleLocked} />
+            <PackCardV2 key={pack.id} pack={pack} onLocked={() => setOpenPackId(pack.id)} />
           ))}
         </div>
       </div>
 
       {toast && <div className={styles.toast}>Bientôt disponible</div>}
+
+      {openPackId &&
+        (() => {
+          const pack = PACKS_V2.find((item) => item.id === openPackId);
+          if (!pack) return null;
+          const alreadyNotified = notifiedPackIds.includes(pack.id);
+          return (
+            <div className={styles.notifyOverlay} role="dialog" aria-modal="true">
+              <div className={styles.notifyPanel}>
+                <button
+                  type="button"
+                  className={styles.notifyClose}
+                  onClick={() => setOpenPackId(null)}
+                  aria-label="Fermer"
+                >
+                  ×
+                </button>
+                <p className={styles.notifyTitle}>{pack.name}</p>
+                <p className={styles.notifyText}>
+                  {alreadyNotified
+                    ? "C'est noté, tu seras prévenue par e-mail dès que ce pack sera disponible."
+                    : "Ce pack n'est pas encore disponible. Laisse-nous te prévenir par e-mail dès qu'il sera prêt."}
+                </p>
+                {!alreadyNotified && (
+                  <button
+                    type="button"
+                    className={styles.notifyButton}
+                    onClick={() => handleNotify(pack.id)}
+                    disabled={notifyBusy}
+                  >
+                    {notifyBusy ? "Un instant..." : "Me prévenir"}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })()}
     </main>
   );
 }
