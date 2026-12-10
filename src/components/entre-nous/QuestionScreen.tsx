@@ -17,13 +17,17 @@ import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
 import { renderQuestionText } from "@/lib/formatQuestionText";
+import { getNextQuestionNumber } from "@/lib/questionCounter";
 import styles from "./QuestionScreen.module.css";
 
 interface QuestionScreenProps {
   categoryId: EntreNousCategoryId;
+  // Réservé à la page de test /app/debug/carte : affiche cette question précise
+  // au lieu d'un tirage aléatoire, sans toucher à l'historique "déjà vues".
+  forcedQuestion?: NormalizedQuestion;
 }
 
-export function QuestionScreen({ categoryId }: QuestionScreenProps) {
+export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenProps) {
   const router = useRouter();
   const user = useAuthUser();
   const hasPurchased = usePurchaseStatus(user);
@@ -32,12 +36,15 @@ export function QuestionScreen({ categoryId }: QuestionScreenProps) {
   // Tirée uniquement côté client (Math.random + localStorage) : impossible à
   // calculer côté serveur sans provoquer un écart d'hydratation, donc on
   // rend `null` au premier passage puis on tire la question après le montage.
-  const [question, setQuestion] = useState<NormalizedQuestion | null>(null);
+  const [question, setQuestion] = useState<NormalizedQuestion | null>(forcedQuestion ?? null);
+  const [questionNumber, setQuestionNumber] = useState(1);
 
   useEffect(() => {
+    if (forcedQuestion) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- valeur non déterministe (aléa + localStorage), volontairement absente du rendu serveur
     setQuestion(pickRandomQuestion(categoryId));
-  }, [categoryId]);
+    setQuestionNumber(getNextQuestionNumber());
+  }, [categoryId, forcedQuestion]);
 
   function handlePass() {
     // "Passer cette question" relance vraiment la roue (avec son animation),
@@ -53,14 +60,17 @@ export function QuestionScreen({ categoryId }: QuestionScreenProps) {
   }
 
   useEffect(() => {
+    // Carte forcée (page de debug admin) : pas de redirection selon l'achat,
+    // seule la connexion reste requise (déjà vérifiée en amont par la page).
+    if (forcedQuestion) return;
     if (user === null) {
       router.replace("/connexion");
     } else if (user && hasPurchased === false) {
       router.replace("/paiement");
     }
-  }, [user, hasPurchased, router]);
+  }, [user, hasPurchased, router, forcedQuestion]);
 
-  if (!user || hasPurchased !== true || question === null) {
+  if ((!user && !forcedQuestion) || (!forcedQuestion && hasPurchased !== true) || question === null) {
     return null;
   }
 
@@ -110,21 +120,26 @@ export function QuestionScreen({ categoryId }: QuestionScreenProps) {
           ))}
         </p>
 
+        <p className={styles.questionCounter}>Question n° {questionNumber}</p>
+
         <div className={styles.card}>
-          <ShareButton categoryId={categoryId} questionText={question.text} />
-          <button
-            type="button"
-            className={styles.favoriteButton}
-            onClick={() => toggleFavorite(categoryId, question.text)}
-            aria-label={isFavorite(categoryId, question.text) ? "Retirer des favoris" : "Ajouter aux favoris"}
-            aria-pressed={isFavorite(categoryId, question.text)}
-          >
-            <HeartIcon filled={isFavorite(categoryId, question.text)} />
-          </button>
           <p className={styles.question}>{renderQuestionText(question.text)}</p>
           {question.hasTimerSupport && (
             <QuestionTimer key={question.text} seconds={question.defaultTimerSeconds ?? 45} />
           )}
+        </div>
+
+        <div className={styles.cardActionsRow}>
+          <button
+            type="button"
+            className={styles.favoriteActionButton}
+            onClick={() => toggleFavorite(categoryId, question.text)}
+            aria-pressed={isFavorite(categoryId, question.text)}
+          >
+            <HeartIcon filled={isFavorite(categoryId, question.text)} strokeWidth={2.2} />
+            <span>Favori</span>
+          </button>
+          <ShareButton categoryId={categoryId} questionText={question.text} />
         </div>
 
         <button type="button" className={styles.passButton} onClick={handlePass}>

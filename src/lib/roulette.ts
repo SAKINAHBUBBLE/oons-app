@@ -44,7 +44,7 @@ function resolveRandomDraw(text: string, kind: RandomDrawKind): string {
   return text.replace("{phrase}", phrase ?? "");
 }
 
-function normalizeQuestion(entry: EntreNousQuestionEntry): NormalizedQuestion {
+export function normalizeQuestion(entry: EntreNousQuestionEntry): NormalizedQuestion {
   if (typeof entry === "string") {
     return { text: entry, hasTimerSupport: false };
   }
