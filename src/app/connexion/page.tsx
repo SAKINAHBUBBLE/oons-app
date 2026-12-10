@@ -21,6 +21,7 @@ import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { markOnboardingNeeded } from "@/lib/onboarding";
 import { setPseudo as savePseudo } from "@/lib/pseudo";
+import { sendWelcomeEmail } from "@/lib/welcomeEmail";
 import { isValidPseudoFormat } from "@/lib/pseudoValidation";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { PackIconV2 } from "@/components/packs/PackIconV2";
@@ -211,6 +212,11 @@ export default function ConnexionPage() {
           // Échec non bloquant : l'inscription reste valide même si cet
           // e-mail ne part pas (ex. quota Firebase atteint).
         }
+        try {
+          await sendWelcomeEmail(credential.user);
+        } catch {
+          // Échec non bloquant : l'inscription reste valide même sans cet e-mail.
+        }
         // Le poème + les règles du jeu ne sont plus des pages séparées : ils
         // s'afficheront en overlay au tout premier "Lancer la roue".
         markOnboardingNeeded();
@@ -239,6 +245,11 @@ export default function ConnexionPage() {
       if (isNewUser) {
         markOnboardingNeeded();
         track("signup", { method: "google" });
+        try {
+          await sendWelcomeEmail(credential.user);
+        } catch {
+          // Échec non bloquant : la connexion reste valide même sans cet e-mail.
+        }
       }
       router.replace("/packs");
     } catch (err) {
