@@ -55,6 +55,11 @@ export async function POST(request: Request) {
     // c'est ce qui permet de savoir QUI débloquer après le paiement.
     client_reference_id: uid,
     customer_email: email,
+    // Lu par le webhook pour savoir quel pack enregistrer dans l'historique
+    // d'achats (voir src/app/api/stripe-webhook/route.ts) : un seul pack
+    // achetable aujourd'hui, mais ça évite de le deviner côté serveur quand
+    // d'autres packs deviendront payants.
+    metadata: { packId: "entre-nous" },
     // Force l'envoi d'un reçu par Stripe quel que soit le réglage du compte
     // (Dashboard > Emails clients) : avec receipt_email, Stripe l'envoie
     // toujours, contrairement à l'e-mail saisi sur la page de paiement seul.

@@ -45,7 +45,7 @@ const lora = Lora({
 const SITE_URL = "https://oons.fr";
 const SITE_TITLE = "Oons — Des questions pour se retrouver";
 const SITE_DESCRIPTION =
-  "Entre Nous : une roue, une question, et une conversation qui prend son temps. Pensé pour les femmes musulmanes.";
+  "Uns : une roue, une question, et une conversation qui prend son temps. Pensé pour les femmes musulmanes.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
