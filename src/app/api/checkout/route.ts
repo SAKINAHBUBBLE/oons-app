@@ -6,6 +6,14 @@ const AMOUNT_CENTS = 1990;
 const CURRENCY = "eur";
 const PRODUCT_NAME = "Entre Nous";
 
+// Mentions légales obligatoires sur une facture française (voir
+// src/app/mentions-legales/page.tsx) : reprises ici pour que la facture
+// générée par Stripe les contienne toujours, indépendamment du profil
+// d'entreprise renseigné (ou non) côté Dashboard Stripe.
+const INVOICE_FOOTER =
+  "sakinah.bubble — entreprise individuelle, marque OONS — SIRET 104 412 408 00015 — " +
+  "TVA non applicable, article 293 B du Code général des impôts (franchise en base de TVA).";
+
 // L'en-tête "Origin" d'une requête est fourni par l'appelant, donc falsifiable :
 // ne jamais l'utiliser tel quel pour construire une URL de redirection. On ne
 // l'accepte que s'il correspond à un domaine de confiance connu, sinon on
@@ -46,10 +54,21 @@ export async function POST(request: Request) {
     // Identifie l'acheteuse pour le webhook (checkout.session.completed) :
     // c'est ce qui permet de savoir QUI débloquer après le paiement.
     client_reference_id: uid,
+    customer_email: email,
     // Force l'envoi d'un reçu par Stripe quel que soit le réglage du compte
     // (Dashboard > Emails clients) : avec receipt_email, Stripe l'envoie
     // toujours, contrairement à l'e-mail saisi sur la page de paiement seul.
     payment_intent_data: email ? { receipt_email: email } : undefined,
+    // Génère une vraie facture (numérotée, avec mentions légales), envoyée
+    // par Stripe en plus du simple reçu de paiement.
+    invoice_creation: {
+      enabled: true,
+      invoice_data: {
+        description: "Entre Nous — accès à l'application Oons",
+        footer: INVOICE_FOOTER,
+        custom_fields: [{ name: "SIRET", value: "104 412 408 00015" }],
+      },
+    },
     line_items: [
       {
         price_data: {
