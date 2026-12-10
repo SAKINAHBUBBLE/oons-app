@@ -57,8 +57,18 @@
   text-align: center;
 }
 
+.pseudoBadge {
+  margin-top: 8px;
+  padding: 5px 16px;
+  border: 1.5px solid var(--color-v2-coral);
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
 .subtitle {
-  margin-top: 2px;
+  margin-top: 8px;
   margin-bottom: 20px;
   font-size: 13.5px;
   color: var(--color-v2-lavender-text);

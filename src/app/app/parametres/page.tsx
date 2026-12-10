@@ -144,6 +144,7 @@ export default function ParametresPage() {
         </div>
 
         <h1 className={styles.title}>Paramètres</h1>
+        {user.displayName?.trim() && <span className={styles.pseudoBadge}>{user.displayName.trim()}</span>}
         <p className={styles.subtitle}>Personnalisez votre expérience chez Oons.</p>
 
         <div className={styles.card}>
