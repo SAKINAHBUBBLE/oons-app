@@ -28,8 +28,7 @@ function welcomeEmailHtml(): string {
             <tr>
               <td align="center" style="padding:12px 36px 8px;">
                 <p style="margin:0;font-size:15px;line-height:1.6;color:#16264a;">
-                  Ton compte est prêt. Entre Nous t&rsquo;attend&nbsp;: une roue, une question, et une
-                  conversation qui prend son temps.
+                  Ton compte est prêt. Une roue. Une question. Et tout peut arriver.
                 </p>
               </td>
             </tr>
@@ -43,7 +42,7 @@ function welcomeEmailHtml(): string {
             <tr>
               <td align="center" style="padding:24px 32px 36px;">
                 <p style="margin:0;font-size:13.5px;line-height:1.6;color:#16264a;opacity:0.75;">
-                  On est vraiment contentes de t&rsquo;accueillir.<br />À très vite, l&rsquo;équipe Oons
+                  À très vite, l&rsquo;équipe Oons
                 </p>
               </td>
             </tr>
@@ -97,9 +96,7 @@ export async function POST(request: Request) {
         text: [
           "Bienvenue sur Oons,",
           "",
-          "Ton compte est prêt. Entre Nous t'attend : une roue, une question, et une conversation qui prend son temps.",
-          "",
-          "On est vraiment contentes de t'accueillir.",
+          "Ton compte est prêt. Une roue. Une question. Et tout peut arriver.",
           "",
           "À très vite,",
           "L'équipe Oons",
