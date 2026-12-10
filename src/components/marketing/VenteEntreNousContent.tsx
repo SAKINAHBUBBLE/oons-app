@@ -152,7 +152,7 @@ export function VenteEntreNousContent() {
             Découvrir Oons →
           </Link>
           <p className={styles.heroSubtext}>
-            + de 750 questions &amp; défis · 5 univers · Achat unique · Sans abonnement
+            + de 450 questions &amp; défis · 5 univers · Achat unique · Sans abonnement
           </p>
         </div>
       </section>
@@ -316,7 +316,7 @@ export function VenteEntreNousContent() {
       <section className={styles.sectionNarrow}>
         <div className={styles.priceBlock}>
           <p className={styles.priceBlockPack}>Entre Nous</p>
-          <p className={styles.priceBlockTitle}>Plus de 750 occasions d&apos;avoir une conversation différente.</p>
+          <p className={styles.priceBlockTitle}>Plus de 450 occasions d&apos;avoir une conversation différente.</p>
           <p className={styles.priceBlockPrice}>19,90 €</p>
           <Link
             href="/connexion?mode=inscription"
