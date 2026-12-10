@@ -34,27 +34,6 @@
   height: auto;
 }
 
-.settingsButton {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: transparent;
-  color: var(--color-v2-navy);
-  opacity: 0.7;
-  cursor: pointer;
-}
-
-.settingsButton:hover {
-  opacity: 1;
-}
-
 .title {
   margin-top: 8px;
   font-family: var(--font-fraunces), serif;
