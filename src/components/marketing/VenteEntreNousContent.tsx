@@ -119,7 +119,7 @@ export function VenteEntreNousContent() {
 
         <div className={styles.heroContent}>
           <p className={styles.eyebrow}>
-            Pensé pour les femmes musulmanes. Pour la beauté d&apos;un moment partagé.
+            Pensé pour les femmes musulmanes et la beauté d&apos;un moment partagé.
           </p>
 
           <h1 className={styles.heroTitle}>
