@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { CategoryIcon } from "@/components/entre-nous/CategoryIcon";
@@ -15,6 +16,24 @@ import styles from "./VenteEntreNousContent.module.css";
 // dans les statistiques (Vercel Analytics → onglet Events).
 function trackCtaClick(location: string) {
   track("cta_click", { location });
+}
+
+// Met "Oons" en corail partout où le mot apparaît dans un texte (hors
+// boutons pleins coralle, voir appels ci-dessous : un mot corail sur un fond
+// corail serait illisible).
+function highlightBrand(text: string): ReactNode {
+  const parts = text.split("Oons");
+  if (parts.length === 1) return text;
+  return parts.flatMap((part, index) =>
+    index === 0
+      ? [part]
+      : [
+          <span key={index} className={styles.brand}>
+            Oons
+          </span>,
+          part,
+        ],
+  );
 }
 
 const CATEGORY_BY_ID = Object.fromEntries(
@@ -157,7 +176,7 @@ export function VenteEntreNousContent() {
           une question que personne n&apos;aurait pensé à poser.
         </p>
         <p className={styles.sectionIntro} style={{ marginTop: 10 }}>
-          Oons crée simplement l&apos;occasion. La conversation vous appartient.
+          {highlightBrand("Oons crée simplement l'occasion. La conversation vous appartient.")}
         </p>
 
         <div className={styles.steps}>
@@ -248,8 +267,9 @@ export function VenteEntreNousContent() {
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Plus qu&apos;occuper un moment, lui donner de la valeur.</h2>
         <p className={styles.sectionIntro}>
-          Oons est né d&apos;une envie simple : créer un espace où les femmes musulmanes peuvent
-          prendre le temps d&apos;échanger autrement.
+          {highlightBrand(
+            "Oons est né d'une envie simple : créer un espace où les femmes musulmanes peuvent prendre le temps d'échanger autrement.",
+          )}
         </p>
         <p className={styles.sectionIntro} style={{ marginTop: 10 }}>
           Parce que nos conversations peuvent parler de nos relations, de nos rêves, de nos
@@ -257,8 +277,9 @@ export function VenteEntreNousContent() {
           notre cœur.
         </p>
         <p className={styles.sectionIntro} style={{ marginTop: 10 }}>
-          Oons laisse naturellement sa place à la profondeur, à la douceur et à la légèreté,
-          dans un univers pensé pour être en accord avec vos valeurs.
+          {highlightBrand(
+            "Oons laisse naturellement sa place à la profondeur, à la douceur et à la légèreté, dans un univers pensé pour être en accord avec vos valeurs.",
+          )}
         </p>
 
         <div className={styles.calloutBox}>
@@ -272,7 +293,7 @@ export function VenteEntreNousContent() {
       {/* ---------- BIENVEILLANCE ---------- */}
       <section className={styles.section}>
         <p className={styles.eyebrow}>La bienveillance avant tout</p>
-        <h2 className={styles.sectionTitle}>Oons invite. Il n&apos;impose jamais.</h2>
+        <h2 className={styles.sectionTitle}>{highlightBrand("Oons invite. Il n'impose jamais.")}</h2>
 
         <div className={styles.calloutBox}>
           <span className={styles.calloutRule} aria-hidden="true" />
@@ -299,8 +320,8 @@ export function VenteEntreNousContent() {
         <div className={styles.faqList}>
           {FAQ.map((item) => (
             <div key={item.q} className={styles.faqItem}>
-              <p className={styles.faqQuestion}>{item.q}</p>
-              <p className={styles.faqAnswer}>{item.a}</p>
+              <p className={styles.faqQuestion}>{highlightBrand(item.q)}</p>
+              <p className={styles.faqAnswer}>{highlightBrand(item.a)}</p>
             </div>
           ))}
         </div>
@@ -354,7 +375,7 @@ export function VenteEntreNousContent() {
 
       {/* ---------- BARRE STICKY MOBILE ---------- */}
       <div className={styles.stickyBar}>
-        <span className={styles.stickyPrice}>Oons · 19,90 € · achat unique</span>
+        <span className={styles.stickyPrice}>{highlightBrand("Oons · 19,90 € · achat unique")}</span>
         <Link
           href="/connexion?mode=inscription"
           className={styles.stickyButton}
