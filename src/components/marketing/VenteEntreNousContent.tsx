@@ -309,7 +309,9 @@ export function VenteEntreNousContent() {
       {/* ---------- BLOC PRIX FINAL ---------- */}
       <section className={styles.sectionNarrow}>
         <div className={styles.priceBlock}>
-          <p className={styles.priceBlockPack}>Oons</p>
+          <p className={styles.priceBlockPack}>
+            Oons<sup className={styles.priceBlockTrademark}>®</sup>
+          </p>
           <p className={styles.priceBlockTitle}>Plus de 450 occasions d&apos;avoir une conversation différente.</p>
           <p className={styles.priceBlockPrice}>19,90 €</p>
           <Link

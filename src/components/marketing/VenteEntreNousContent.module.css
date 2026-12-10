@@ -447,6 +447,15 @@
   color: var(--sale-coral);
 }
 
+.priceBlockTrademark {
+  font-size: 0.55em;
+  font-weight: 700;
+  vertical-align: top;
+  position: relative;
+  top: -0.3em;
+  margin-left: 1px;
+}
+
 .priceBlockTitle {
   margin-top: 14px;
   font-family: var(--font-fraunces), serif;
