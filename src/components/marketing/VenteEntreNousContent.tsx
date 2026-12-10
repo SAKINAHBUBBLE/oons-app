@@ -126,8 +126,7 @@ export function VenteEntreNousContent() {
             Et si une question ouvrait une conversation que vous n&apos;auriez jamais eue ?
           </h1>
 
-          <p className={styles.heroLead}>Une roue. Une question. Et tout peut arriver.</p>
-          <p className={styles.heroText}>Arrêtez-vous un instant, savourez ce moment hors du temps.</p>
+          <p className={styles.heroLead}>Arrêtez-vous un instant, savourez ce moment hors du temps.</p>
 
           <div className={styles.heroPhone}>
             <PhoneMockup className={styles.heroPhoneFrame}>
