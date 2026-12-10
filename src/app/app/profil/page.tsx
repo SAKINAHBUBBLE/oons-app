@@ -122,7 +122,7 @@ export default function ProfilPage() {
   const accountRows: AccountRow[] = [
     { icon: PersonIcon, label: "Informations personnelles" },
     { icon: LockIcon, label: "Modifier le mot de passe" },
-    { icon: CardIcon, label: "Mes achats et packs", href: "/paiement" },
+    { icon: CardIcon, label: "Mes achats et packs", href: "/app/achats" },
     { icon: BellIcon, label: "Notifications" },
     { icon: GlobeIcon, label: "Langue" },
   ];

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
+import { FieldValue } from "firebase-admin/firestore";
 import { getStripe } from "@/lib/stripe";
-import { mergeCustomClaims } from "@/lib/firebaseAdmin";
+import { mergeCustomClaims, getFirebaseAdminFirestore } from "@/lib/firebaseAdmin";
 
 // Appelé par Stripe (pas par le navigateur) à chaque paiement confirmé :
 // c'est le seul endroit qui pose réellement l'accès côté serveur, via un
@@ -28,6 +29,21 @@ export async function POST(request: Request) {
     const uid = session.client_reference_id;
     if (uid && session.payment_status === "paid") {
       await mergeCustomClaims(uid, { hasPurchased: true });
+      // Historique d'achats affiché sur /app/achats : doc id = id de session,
+      // pour que Stripe puisse réessayer ce webhook sans créer de doublon.
+      await getFirebaseAdminFirestore()
+        .collection("purchases")
+        .doc(session.id)
+        .set(
+          {
+            uid,
+            packId: session.metadata?.packId ?? "entre-nous",
+            amountTotal: session.amount_total,
+            currency: session.currency,
+            createdAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
     }
   }
 

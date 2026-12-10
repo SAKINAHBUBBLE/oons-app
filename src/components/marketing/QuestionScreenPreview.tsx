@@ -52,7 +52,7 @@ export function QuestionScreenPreview({ categoryId, questionText }: QuestionScre
         </span>
       </div>
 
-      <p className={styles.packLabel}>Entre Nous</p>
+      <p className={styles.packLabel}>Oons</p>
 
       <div className={styles.aura} style={{ background: config.auraBg }}>
         <CategoryIcon kind={categoryId} accent={config.iconAccent} accentStrong={config.iconAccentStrong} size={40} />

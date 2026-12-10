@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { PackCardV2 } from "@/components/packs/PackCardV2";
 import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
@@ -11,14 +12,10 @@ import { usePseudoStatus } from "@/lib/pseudo";
 import { fetchNotifiedPackIds, notifyForPack } from "@/lib/packNotify";
 import styles from "./page.module.css";
 
-const TOAST_DURATION_MS = 2200;
-
 export default function PacksPage() {
   const router = useRouter();
   const user = useAuthUser();
   const pseudoSet = usePseudoStatus(user);
-  const [toast, setToast] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [openPackId, setOpenPackId] = useState<string | null>(null);
   const [notifiedPackIds, setNotifiedPackIds] = useState<string[]>([]);
   const [notifyBusy, setNotifyBusy] = useState(false);
@@ -37,12 +34,6 @@ export default function PacksPage() {
     if (!user) return;
     fetchNotifiedPackIds(user).then((ids) => setNotifiedPackIds(ids));
   }, [user]);
-
-  function handleLocked() {
-    setToast(true);
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => setToast(false), TOAST_DURATION_MS);
-  }
 
   async function handleNotify(packId: string) {
     if (!user) return;
@@ -68,14 +59,9 @@ export default function PacksPage() {
         <div className={styles.topBar}>
           {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <button
-            type="button"
-            className={styles.settingsButton}
-            onClick={handleLocked}
-            aria-label="Réglages"
-          >
+          <Link href="/app/parametres" className={styles.settingsButton} aria-label="Réglages">
             <SettingsGearIcon />
-          </button>
+          </Link>
         </div>
 
         <h1 className={styles.title}>On commence par quoi ?</h1>
@@ -87,8 +73,6 @@ export default function PacksPage() {
           ))}
         </div>
       </div>
-
-      {toast && <div className={styles.toast}>Bientôt disponible</div>}
 
       {openPackId &&
         (() => {
