@@ -126,17 +126,8 @@ export function VenteEntreNousContent() {
             Et si une question ouvrait une conversation que vous n&apos;auriez jamais eue ?
           </h1>
 
-          <p className={styles.heroLead}>
-            Une roue. Une question. Puis une conversation qui prend son temps.
-          </p>
-          <p className={styles.heroText}>
-            Entre Nous a été imaginé pour celles qui souhaitent partager un moment de qualité,
-            nourrir leurs liens et laisser davantage de place aux échanges qui ont du sens.
-          </p>
-          <p className={styles.heroText}>
-            Des questions riches, profondes et spirituelles, parfois plus légères, pour parler,
-            écouter, réfléchir… et se retrouver autrement.
-          </p>
+          <p className={styles.heroLead}>Une roue. Une question. Et tout peut arriver.</p>
+          <p className={styles.heroText}>Arrêtez-vous un instant, savourez ce moment hors du temps.</p>
 
           <div className={styles.heroPhone}>
             <PhoneMockup className={styles.heroPhoneFrame}>
