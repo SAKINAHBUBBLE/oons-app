@@ -35,12 +35,16 @@ export default function PseudoPage() {
   }, [user, router]);
 
   useEffect(() => {
-    if (user?.displayName && !prefilled) {
+    // Seulement si un pseudo a déjà été posé (écran de modification) : sinon,
+    // pour un compte Google, displayName est le vrai nom/prénom de la
+    // personne (posé par Firebase lui-même, pas par nous) et le préremplir
+    // inviterait à publier son vrai nom comme "pseudo" par inadvertance.
+    if (pseudoSet === true && user?.displayName && !prefilled) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- pré-remplissage depuis l'utilisateur Firebase, indisponible au rendu serveur
       setValue(user.displayName);
       setPrefilled(true);
     }
-  }, [user, prefilled]);
+  }, [pseudoSet, user, prefilled]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();

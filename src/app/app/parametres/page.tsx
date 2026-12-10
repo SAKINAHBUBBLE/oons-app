@@ -212,7 +212,7 @@ export default function ParametresPage() {
             <span className={styles.rowLabel}>Informations personnelles</span>
             <ChevronIcon />
           </Link>
-          <Link href="/paiement" className={styles.row}>
+          <Link href="/packs" className={styles.row}>
             <CardIcon />
             <span className={styles.rowLabel}>Mes achats et packs</span>
             <ChevronIcon />
@@ -226,11 +226,11 @@ export default function ParametresPage() {
 
         <div className={styles.card}>
           <h2 className={styles.sectionTitle}>Aide &amp; informations</h2>
-          <a href="mailto:contact@oons.fr" className={styles.row}>
+          <Link href="/app/parametres/aide" className={styles.row}>
             <HelpIcon />
             <span className={styles.rowLabel}>Aide &amp; contact</span>
             <ChevronIcon />
-          </a>
+          </Link>
           <Link href="/cgv" className={styles.row}>
             <DocIcon />
             <span className={styles.rowLabel}>Conditions générales de vente</span>
