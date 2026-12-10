@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Collections entièrement verrouillées côté client : seul le serveur
+    // (Admin SDK, qui ignore ces règles) peut lire ou écrire, après avoir
+    // vérifié le jeton de connexion. Voir src/lib/firebaseAdmin.ts et les
+    // routes sous src/app/api/.
+    match /usernames/{pseudoId} {
+      allow read, write: if false;
+    }
+    match /users/{uid} {
+      allow read, write: if false;
+    }
+
+    match /reviews/{reviewId} {
+      // Seuls les avis approuvés par un·e admin ET explicitement rendus
+      // publics par l'auteur·ice (case à cocher au moment de l'avis) sont
+      // lisibles publiquement — jamais en écriture directe (voir
+      // src/app/api/reviews/route.ts et src/app/api/admin/reviews/).
+      allow read: if resource.data.status == "approved" && resource.data.isPublic == true;
+      allow write: if false;
+    }
+
+    // Tout le reste : verrouillé par défaut.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

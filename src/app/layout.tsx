@@ -42,9 +42,15 @@ const lora = Lora({
   style: ["normal", "italic"],
 });
 
+const SITE_URL = "https://oons.fr";
+const SITE_TITLE = "Oons — Des questions pour se retrouver";
+const SITE_DESCRIPTION =
+  "Entre Nous : une roue, une question, et une conversation qui prend son temps. Pensé pour les femmes musulmanes.";
+
 export const metadata: Metadata = {
-  title: "Oons App",
-  description: "Oons App",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   manifest: "/manifest.json",
   icons: {
     icon: [
@@ -56,7 +62,22 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Oons App",
+    title: "Oons",
+  },
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "Oons",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Oons" }],
+    locale: "fr_FR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/og-image.png"],
   },
 };
 
