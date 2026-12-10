@@ -126,17 +126,7 @@ export function VenteEntreNousContent() {
             Et si une question ouvrait une conversation que vous n&apos;auriez jamais eue ?
           </h1>
 
-          <p className={styles.heroLead}>
-            Une roue. Une question. Puis une conversation qui prend son temps.
-          </p>
-          <p className={styles.heroText}>
-            Entre Nous a été imaginé pour celles qui souhaitent partager un moment de qualité,
-            nourrir leurs liens et laisser davantage de place aux échanges qui ont du sens.
-          </p>
-          <p className={styles.heroText}>
-            Des questions riches, profondes et spirituelles, parfois plus légères, pour parler,
-            écouter, réfléchir… et se retrouver autrement.
-          </p>
+          <p className={styles.heroLead}>Arrêtez-vous un instant, savourez ce moment hors du temps.</p>
 
           <div className={styles.heroPhone}>
             <PhoneMockup className={styles.heroPhoneFrame}>
@@ -152,7 +142,7 @@ export function VenteEntreNousContent() {
             Découvrir Oons →
           </Link>
           <p className={styles.heroSubtext}>
-            + de 750 questions &amp; défis · 5 univers · Achat unique · Sans abonnement
+            + de 450 questions &amp; défis · 5 univers · Achat unique · Sans abonnement
           </p>
         </div>
       </section>
@@ -316,7 +306,7 @@ export function VenteEntreNousContent() {
       <section className={styles.sectionNarrow}>
         <div className={styles.priceBlock}>
           <p className={styles.priceBlockPack}>Entre Nous</p>
-          <p className={styles.priceBlockTitle}>Plus de 750 occasions d&apos;avoir une conversation différente.</p>
+          <p className={styles.priceBlockTitle}>Plus de 450 occasions d&apos;avoir une conversation différente.</p>
           <p className={styles.priceBlockPrice}>19,90 €</p>
           <Link
             href="/connexion?mode=inscription"
