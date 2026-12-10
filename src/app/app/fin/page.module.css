@@ -131,8 +131,11 @@
   margin-top: 4px;
 }
 
-.primaryButton {
+.buttonRow .primaryButton {
   flex: 1;
+}
+
+.primaryButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;

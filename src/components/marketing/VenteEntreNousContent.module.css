@@ -44,6 +44,11 @@
   margin-bottom: 28px;
 }
 
+.brand {
+  color: var(--sale-coral-text);
+  font-weight: 700;
+}
+
 .sectionIntro {
   font-size: 15.5px;
   line-height: 1.6;
