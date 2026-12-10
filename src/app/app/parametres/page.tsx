@@ -77,6 +77,20 @@ function ShieldIcon() {
   );
 }
 
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true">
+      <path
+        d="M15.5 4.5l4 4L8 20H4v-4l11.5-11.5z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function LogoutIcon() {
   return (
     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
@@ -144,7 +158,18 @@ export default function ParametresPage() {
         </div>
 
         <h1 className={styles.title}>Paramètres</h1>
-        {user.displayName?.trim() && <span className={styles.pseudoBadge}>{user.displayName.trim()}</span>}
+        {user.displayName?.trim() && (
+          <span className={styles.pseudoBadge}>
+            {user.displayName.trim()}
+            <Link
+              href="/pseudo?next=/app/parametres"
+              className={styles.pseudoEdit}
+              aria-label="Modifier mon pseudo"
+            >
+              <PencilIcon />
+            </Link>
+          </span>
+        )}
         <p className={styles.subtitle}>Personnalisez votre expérience chez Oons.</p>
 
         <div className={styles.card}>
