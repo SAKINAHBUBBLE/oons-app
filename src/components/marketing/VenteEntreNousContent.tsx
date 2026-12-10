@@ -77,16 +77,16 @@ const BIENVEILLANCE_LIST = [
 
 const FAQ = [
   {
-    q: "Uns est-il une application ou un jeu physique ?",
+    q: "Oons est-il une application ou un jeu physique ?",
     a: "Oons est une application web mobile. Aucun jeu physique à recevoir et rien à télécharger depuis un store : vous y accédez directement en ligne.",
   },
   {
     q: "Faut-il payer un abonnement ?",
-    a: "Non. Uns s'achète une seule fois. Il n'y a aucun abonnement mensuel.",
+    a: "Non. Oons s'achète une seule fois. Il n'y a aucun abonnement mensuel.",
   },
   {
     q: "À combien peut-on jouer ?",
-    a: "Uns est fait pour être partagé. Vous pouvez jouer à deux comme à plusieurs.",
+    a: "Oons est fait pour être partagé. Vous pouvez jouer à deux comme à plusieurs.",
   },
   {
     q: "Peut-on passer une question ?",
@@ -257,7 +257,7 @@ export function VenteEntreNousContent() {
           notre cœur.
         </p>
         <p className={styles.sectionIntro} style={{ marginTop: 10 }}>
-          Uns laisse naturellement sa place à la profondeur, à la douceur et à la légèreté,
+          Oons laisse naturellement sa place à la profondeur, à la douceur et à la légèreté,
           dans un univers pensé pour être en accord avec vos valeurs.
         </p>
 
@@ -309,7 +309,7 @@ export function VenteEntreNousContent() {
       {/* ---------- BLOC PRIX FINAL ---------- */}
       <section className={styles.sectionNarrow}>
         <div className={styles.priceBlock}>
-          <p className={styles.priceBlockPack}>Uns</p>
+          <p className={styles.priceBlockPack}>Oons</p>
           <p className={styles.priceBlockTitle}>Plus de 450 occasions d&apos;avoir une conversation différente.</p>
           <p className={styles.priceBlockPrice}>19,90 €</p>
           <Link
@@ -352,7 +352,7 @@ export function VenteEntreNousContent() {
 
       {/* ---------- BARRE STICKY MOBILE ---------- */}
       <div className={styles.stickyBar}>
-        <span className={styles.stickyPrice}>Uns · 19,90 € · achat unique</span>
+        <span className={styles.stickyPrice}>Oons · 19,90 € · achat unique</span>
         <Link
           href="/connexion?mode=inscription"
           className={styles.stickyButton}
