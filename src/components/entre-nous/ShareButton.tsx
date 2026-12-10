@@ -2,18 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
-import { generateShareImage, type ShareFormat } from "@/lib/shareCard";
+import { generateShareImage, getBackgroundsForCategory, type ShareFormat } from "@/lib/shareCard";
 import styles from "./ShareButton.module.css";
 
 const SHARE_TEXT = "Une question pour toi sur Oons 🤍 oons.fr";
 
 function ShareIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-      <circle cx="18" cy="5" r="2.6" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="6" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="18" cy="19" r="2.6" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M8.3 10.7l7.3-4.2M8.3 13.3l7.3 4.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <circle cx="18" cy="5" r="2.6" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="6" cy="12" r="2.6" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="18" cy="19" r="2.6" stroke="currentColor" strokeWidth="2.2" />
+      <path d="M8.3 10.7l7.3-4.2M8.3 13.3l7.3 4.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -26,6 +26,8 @@ interface ShareButtonProps {
 export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<ShareFormat>("story");
+  const backgrounds = getBackgroundsForCategory(categoryId);
+  const [backgroundPath, setBackgroundPath] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -38,11 +40,18 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
 
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tirage aléatoire à l'ouverture, indisponible au rendu serveur
+    setBackgroundPath((current) => current ?? backgrounds[Math.floor(Math.random() * backgrounds.length)]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- un seul tirage par ouverture de panneau
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !backgroundPath) return;
     let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- génération de l'aperçu à l'ouverture ou au changement de format, indisponible au rendu serveur
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- génération de l'aperçu à l'ouverture ou au changement de format/fond, indisponible au rendu serveur
     setGenerating(true);
     setError(null);
-    generateShareImage({ categoryId, questionText, format })
+    generateShareImage({ categoryId, questionText, format, backgroundPath })
       .then((blob) => {
         if (cancelled) return;
         if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
@@ -60,8 +69,8 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- categoryId/questionText fixes pour un bouton donné, seul `format` change vraiment entre deux générations
-  }, [open, format]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- categoryId/questionText fixes pour un bouton donné, seuls format/backgroundPath changent vraiment entre deux générations
+  }, [open, format, backgroundPath]);
 
   useEffect(() => {
     return () => {
@@ -73,6 +82,7 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
     setOpen(false);
     setSavedOrCopied(null);
     setError(null);
+    setBackgroundPath(null);
   }
 
   async function handleNativeShare() {
@@ -115,13 +125,9 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.shareButton}
-        onClick={() => setOpen(true)}
-        aria-label="Partager cette question"
-      >
+      <button type="button" className={styles.shareButton} onClick={() => setOpen(true)}>
         <ShareIcon />
+        <span>Partager</span>
       </button>
 
       {open && (
@@ -147,6 +153,20 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
               >
                 Carré
               </button>
+            </div>
+
+            <div className={styles.backgroundRow}>
+              {backgrounds.map((path) => (
+                // eslint-disable-next-line @next/next/no-img-element -- miniature d'un fond statique (public/), choix volontairement léger sans next/image
+                <img
+                  key={path}
+                  src={path}
+                  alt=""
+                  aria-hidden="true"
+                  onClick={() => setBackgroundPath(path)}
+                  className={`${styles.backgroundThumb} ${backgroundPath === path ? styles.backgroundThumbActive : ""}`}
+                />
+              ))}
             </div>
 
             <div className={`${styles.previewFrame} ${format === "square" ? styles.previewSquare : styles.previewStory}`}>

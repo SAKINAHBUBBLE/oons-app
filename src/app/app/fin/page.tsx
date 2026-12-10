@@ -10,6 +10,7 @@ import {
   recordReviewSkipped,
   recordReviewSubmitted,
 } from "@/lib/reviewPrompt";
+import { resetQuestionCounter } from "@/lib/questionCounter";
 import styles from "./page.module.css";
 
 type Step = "checking" | "thanks-only" | "review-form" | "review-sent";
@@ -27,6 +28,7 @@ export default function FinDePartiePage() {
   const pseudo = user?.displayName ?? "";
 
   useEffect(() => {
+    resetQuestionCounter();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- décision tirée du localStorage, indisponible au rendu serveur
     setStep(recordGameCompletedAndShouldPromptReview() ? "review-form" : "thanks-only");
   }, []);

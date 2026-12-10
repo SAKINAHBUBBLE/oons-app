@@ -17,15 +17,28 @@ function resolveCssColor(value: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim() || "#ffffff";
 }
 
-// Fonds aquarelle fournis par l'utilisatrice : un pool commun, piochée au
-// hasard sans lien avec la catégorie de la carte (son choix explicite —
-// elle en a donné "quelques-uns", pas 4 par catégorie comme prévu au
-// départ). Si aucun ne charge (réseau...), on retombe sur la couleur unie
-// de la catégorie, comme prévu initialement.
-const BACKGROUND_COUNT = 13;
-function pickRandomBackground(): string {
-  const index = Math.floor(Math.random() * BACKGROUND_COUNT) + 1;
-  return `/share-backgrounds/bg-${String(index).padStart(2, "0")}.webp`;
+// Fonds aquarelle fournis par l'utilisatrice, répartis par catégorie selon
+// leur tonalité (ex. teintes sombres/intenses pour "profond", pastel doux
+// pour "doux"...). Choix revenu sur demande explicite après un premier essai
+// en pool unique mélangé. Si aucun ne charge (réseau...), on retombe sur la
+// couleur unie de la catégorie, comme prévu initialement.
+const BACKGROUND_FILE = (n: number) => `/share-backgrounds/bg-${String(n).padStart(2, "0")}.webp`;
+
+export const BACKGROUNDS_BY_CATEGORY: Record<EntreNousCategoryId, string[]> = {
+  doux: [3, 5, 13].map(BACKGROUND_FILE),
+  profond: [1, 11, 7].map(BACKGROUND_FILE),
+  spirituel: [9, 4].map(BACKGROUND_FILE),
+  defi: [2, 8].map(BACKGROUND_FILE),
+  decale: [6, 10, 12].map(BACKGROUND_FILE),
+};
+
+export function getBackgroundsForCategory(categoryId: EntreNousCategoryId): string[] {
+  return BACKGROUNDS_BY_CATEGORY[categoryId];
+}
+
+function pickRandomBackground(categoryId: EntreNousCategoryId): string {
+  const pool = BACKGROUNDS_BY_CATEGORY[categoryId];
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -89,6 +102,9 @@ interface GenerateShareImageOptions {
   categoryId: EntreNousCategoryId;
   questionText: string;
   format: ShareFormat;
+  // Fond choisi explicitement par l'utilisatrice (chemin renvoyé par
+  // getBackgroundsForCategory) ; sinon tirage aléatoire dans la catégorie.
+  backgroundPath?: string;
 }
 
 // Dessine l'image de partage dans un <canvas> hors-DOM et renvoie un Blob PNG.
@@ -97,6 +113,7 @@ export async function generateShareImage({
   categoryId,
   questionText,
   format,
+  backgroundPath,
 }: GenerateShareImageOptions): Promise<Blob> {
   const { width, height } = SIZES[format];
   const config = QUESTION_SCREENS[categoryId];
@@ -112,7 +129,7 @@ export async function generateShareImage({
   // fond ne charge pas.
   let textColor = resolveCssColor(config.color);
   try {
-    const background = await loadImage(pickRandomBackground());
+    const background = await loadImage(backgroundPath ?? pickRandomBackground(categoryId));
     drawImageCover(ctx, background, width, height);
     textColor = resolveCssColor("var(--color-ink)");
     const veilGradient = ctx.createLinearGradient(0, height * 0.3, 0, height * 0.75);
