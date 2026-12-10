@@ -7,6 +7,7 @@ import { PhoneMockup } from "@/components/marketing/PhoneMockup";
 import { HeroWheelPreview } from "@/components/marketing/HeroWheelPreview";
 import { QuestionScreenPreview } from "@/components/marketing/QuestionScreenPreview";
 import { PreviewCarousel } from "@/components/marketing/PreviewCarousel";
+import { Testimonials } from "@/components/marketing/Testimonials";
 import { ENTRE_NOUS_CATEGORIES, type EntreNousCategoryId } from "@/data/entre-nous-questions";
 import styles from "./VenteEntreNousContent.module.css";
 
@@ -288,6 +289,9 @@ export function VenteEntreNousContent() {
           ))}
         </ul>
       </section>
+
+      {/* ---------- TÉMOIGNAGES ---------- */}
+      <Testimonials />
 
       {/* ---------- FAQ ---------- */}
       <section className={styles.section}>
