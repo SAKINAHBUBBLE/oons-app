@@ -6,8 +6,20 @@ const AMOUNT_CENTS = 1990;
 const CURRENCY = "eur";
 const PRODUCT_NAME = "Entre Nous";
 
+// L'en-tête "Origin" d'une requête est fourni par l'appelant, donc falsifiable :
+// ne jamais l'utiliser tel quel pour construire une URL de redirection. On ne
+// l'accepte que s'il correspond à un domaine de confiance connu, sinon on
+// retombe sur le domaine de production.
+const PRODUCTION_ORIGIN = "https://oons.fr";
+const ALLOWED_ORIGINS = [PRODUCTION_ORIGIN, "http://localhost:3000"];
+
+function resolveTrustedOrigin(request: Request): string {
+  const origin = request.headers.get("origin");
+  return origin && ALLOWED_ORIGINS.includes(origin) ? origin : PRODUCTION_ORIGIN;
+}
+
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin") ?? new URL(request.url).origin;
+  const origin = resolveTrustedOrigin(request);
 
   const authHeader = request.headers.get("authorization");
   const idToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
