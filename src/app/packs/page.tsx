@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { PackCardV2 } from "@/components/packs/PackCardV2";
-import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePseudoStatus } from "@/lib/pseudo";
@@ -59,9 +57,6 @@ export default function PacksPage() {
         <div className={styles.topBar}>
           {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label="Réglages">
-            <SettingsGearIcon />
-          </Link>
         </div>
 
         <h1 className={styles.title}>On commence par quoi ?</h1>
