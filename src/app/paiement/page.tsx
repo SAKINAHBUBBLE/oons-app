@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
+import { track } from "@vercel/analytics";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
+import { getStoredUtmParams } from "@/lib/utmTracking";
 import styles from "./page.module.css";
 
 export default function PaiementPage() {
@@ -28,8 +30,17 @@ export default function PaiementPage() {
     }
   }, [user, hasPurchased, router]);
 
+  useEffect(() => {
+    // Seulement quand l'écran de paiement est réellement affiché (pas pour
+    // les visites qui rebondissent aussitôt vers /connexion ou /app).
+    if (user && hasPurchased === false) {
+      track("checkout_page_view", getStoredUtmParams());
+    }
+  }, [user, hasPurchased]);
+
   async function handlePay() {
     if (!user || !withdrawalAccepted) return;
+    track("checkout_click", getStoredUtmParams());
     setLoading(true);
     setError(null);
     try {

@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Politique de confidentialité — Oo
 
 export default function ConfidentialitePage() {
   return (
-    <LegalPage title="Politique de confidentialité" lastUpdated="23 septembre 2026">
+    <LegalPage title="Politique de confidentialité" lastUpdated="11 décembre 2026">
       <h2>1. Responsable du traitement</h2>
       <p>
         sakinah.bubble, entreprise individuelle (marque OONS) — SIRET 104 412 408 00015 —{" "}
@@ -56,7 +56,10 @@ export default function ConfidentialitePage() {
       <ul>
         <li>Firebase (Google) — authentification et base de données ;</li>
         <li>Stripe — traitement sécurisé des paiements ;</li>
-        <li>Vercel Inc. — hébergement du site et de l&apos;application.</li>
+        <li>
+          Vercel Inc. — hébergement du site et de l&apos;application, ainsi que mesure
+          d&apos;audience anonyme (Vercel Analytics, voir §8).
+        </li>
       </ul>
       <p>
         Ces prestataires peuvent être situés hors de l&apos;Union européenne (États-Unis,
@@ -92,11 +95,19 @@ export default function ConfidentialitePage() {
         mots de passe, connexions sécurisées HTTPS, accès restreint aux données).
       </p>
 
-      <h2>8. Cookies</h2>
+      <h2>8. Cookies et mesure d&apos;audience</h2>
       <p>
         Le site et l&apos;application peuvent utiliser des cookies strictement nécessaires au
         fonctionnement du service (session, authentification). Aucun cookie publicitaire tiers
         n&apos;est utilisé à ce jour.
+      </p>
+      <p>
+        Une mesure d&apos;audience anonyme (Vercel Analytics) est utilisée pour comprendre la
+        fréquentation du site : pages consultées, provenance des visites (réseau social, lien
+        direct, campagne). Cette mesure ne dépose aucun cookie, ne permet pas d&apos;identifier une
+        personne et n&apos;est associée à aucune donnée de compte (e-mail, pseudo). Conformément
+        aux recommandations de la CNIL sur les outils de mesure d&apos;audience exemptés de
+        consentement, aucun bandeau cookies n&apos;est donc nécessaire pour cet usage.
       </p>
 
       <h2>9. Contact</h2>
