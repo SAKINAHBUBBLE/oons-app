@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { FieldValue } from "firebase-admin/firestore";
+import { Timestamp } from "firebase-admin/firestore";
 import { getStripe } from "@/lib/stripe";
 import { mergeCustomClaims, getFirebaseAdminFirestore } from "@/lib/firebaseAdmin";
+import { extractPurchaseRecord } from "@/lib/stripePurchaseRecord";
 
 // Appelé par Stripe (pas par le navigateur) à chaque paiement confirmé :
 // c'est le seul endroit qui pose réellement l'accès côté serveur, via un
@@ -25,10 +26,21 @@ export async function POST(request: Request) {
   }
 
   if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const uid = session.client_reference_id;
-    if (uid && session.payment_status === "paid") {
+    const sessionBase = event.data.object as Stripe.Checkout.Session;
+    const uid = sessionBase.client_reference_id;
+    if (uid && sessionBase.payment_status === "paid") {
       await mergeCustomClaims(uid, { hasPurchased: true });
+
+      // L'événement webhook ne contient pas le moyen de paiement ni la
+      // facture : on les récupère via un second appel (voir aussi
+      // src/app/api/admin/achats/backfill/route.ts, qui réutilise exactement
+      // la même logique d'extraction pour les achats antérieurs à cette
+      // fonctionnalité).
+      const session = await getStripe().checkout.sessions.retrieve(sessionBase.id, {
+        expand: ["payment_intent.payment_method", "invoice"],
+      });
+      const record = extractPurchaseRecord(session);
+
       // Historique d'achats affiché sur /app/achats : doc id = id de session,
       // pour que Stripe puisse réessayer ce webhook sans créer de doublon.
       await getFirebaseAdminFirestore()
@@ -37,10 +49,8 @@ export async function POST(request: Request) {
         .set(
           {
             uid,
-            packId: session.metadata?.packId ?? "entre-nous",
-            amountTotal: session.amount_total,
-            currency: session.currency,
-            createdAt: FieldValue.serverTimestamp(),
+            ...record,
+            createdAt: Timestamp.fromMillis(record.createdAtSeconds * 1000),
           },
           { merge: true },
         );

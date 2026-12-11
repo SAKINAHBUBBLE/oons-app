@@ -1,0 +1,141 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  align-items: center;
+  padding: clamp(18px, 4vh, 32px) 20px 32px;
+  overflow: hidden;
+  background: var(--color-v2-cream);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 460px;
+  flex: 1;
+}
+
+.topBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.logo {
+  width: 96px;
+  height: auto;
+}
+
+.backButton {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--color-v2-navy);
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.title {
+  margin-top: 10px;
+  margin-bottom: 20px;
+  font-family: var(--font-fraunces), serif;
+  font-size: clamp(22px, 5.5vw, 26px);
+  font-weight: 700;
+  color: var(--color-v2-navy);
+  text-align: center;
+}
+
+.notFound {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--color-v2-navy);
+  opacity: 0.7;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 28px 22px;
+  border-radius: 28px;
+  box-shadow: 0 10px 24px rgba(22, 38, 74, 0.06);
+}
+
+.iconCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 10px;
+}
+
+.packName {
+  font-family: var(--font-fraunces), serif;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 0;
+  border-top: 1px solid rgba(22, 38, 74, 0.08);
+}
+
+.row:first-child {
+  border-top: none;
+}
+
+.rowLabel {
+  font-size: 13.5px;
+  color: var(--color-v2-navy);
+  opacity: 0.65;
+}
+
+.rowValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-v2-navy);
+  text-align: right;
+}
+
+.receiptButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: var(--color-v2-navy);
+  color: var(--color-v2-cream);
+  font-size: 14px;
+  font-weight: 700;
+}
