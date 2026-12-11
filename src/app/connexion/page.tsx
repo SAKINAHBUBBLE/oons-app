@@ -20,6 +20,7 @@ import { track } from "@vercel/analytics";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { isSafeNextPath } from "@/lib/authRedirect";
+import { getStoredUtmParams } from "@/lib/utmTracking";
 import { markOnboardingNeeded } from "@/lib/onboarding";
 import { setPseudo as savePseudo } from "@/lib/pseudo";
 import { sendWelcomeEmail } from "@/lib/welcomeEmail";
@@ -229,7 +230,7 @@ export default function ConnexionPage() {
         // Le poème + les règles du jeu ne sont plus des pages séparées : ils
         // s'afficheront en overlay au tout premier "Lancer la roue".
         markOnboardingNeeded();
-        track("signup", { method: "email" });
+        track("signup", { method: "email", ...getStoredUtmParams() });
         router.replace(redirectTarget);
       } else {
         await signInWithEmailAndPassword(auth, email, password);
@@ -253,7 +254,7 @@ export default function ConnexionPage() {
       const isNewUser = getAdditionalUserInfo(credential)?.isNewUser ?? false;
       if (isNewUser) {
         markOnboardingNeeded();
-        track("signup", { method: "google" });
+        track("signup", { method: "google", ...getStoredUtmParams() });
         try {
           await sendWelcomeEmail(credential.user);
         } catch {

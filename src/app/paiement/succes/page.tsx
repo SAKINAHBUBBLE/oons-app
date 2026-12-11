@@ -6,6 +6,7 @@ import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import { track } from "@vercel/analytics";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { refreshPurchaseStatus } from "@/lib/purchase";
+import { getStoredUtmParams } from "@/lib/utmTracking";
 import styles from "./page.module.css";
 
 const MAX_ATTEMPTS = 13;
@@ -23,7 +24,7 @@ export default function PaiementSuccesPage() {
   const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    track("purchase", { pack: "entre-nous" });
+    track("purchase", { pack: "entre-nous", ...getStoredUtmParams() });
   }, []);
 
   useEffect(() => {

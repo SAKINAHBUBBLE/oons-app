@@ -3,6 +3,7 @@ import { Nunito, Caveat, Fredoka, Lora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Header } from "@/components/layout/Header";
 import { AppLaunchSplash } from "@/components/splash/AppLaunchSplash";
+import { UtmCapture } from "@/components/analytics/UtmCapture";
 import "./globals.css";
 
 // Pose data-theme avant le premier rendu (script bloquant minimal) pour
@@ -99,6 +100,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <AppLaunchSplash />
+        <UtmCapture />
         <Header />
         {children}
         <Analytics />

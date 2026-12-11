@@ -10,12 +10,14 @@ import { QuestionScreenPreview } from "@/components/marketing/QuestionScreenPrev
 import { PreviewCarousel } from "@/components/marketing/PreviewCarousel";
 import { Testimonials } from "@/components/marketing/Testimonials";
 import { ENTRE_NOUS_CATEGORIES, type EntreNousCategoryId } from "@/data/entre-nous-questions";
+import { getStoredUtmParams } from "@/lib/utmTracking";
 import styles from "./VenteEntreNousContent.module.css";
 
 // Étiquette l'emplacement du bouton d'achat cliqué, pour distinguer les CTA
-// dans les statistiques (Vercel Analytics → onglet Events).
+// dans les statistiques (Vercel Analytics → onglet Events). Rattache aussi la
+// provenance marketing de la visite (utm_source/utm_campaign), si présente.
 function trackCtaClick(location: string) {
-  track("cta_click", { location });
+  track("cta_click", { location, ...getStoredUtmParams() });
 }
 
 // Met "Oons" en corail partout où le mot apparaît dans un texte (hors
