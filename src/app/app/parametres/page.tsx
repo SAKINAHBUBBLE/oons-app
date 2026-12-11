@@ -223,9 +223,9 @@ export default function ParametresPage() {
             <span className={styles.rowLabel}>Informations personnelles</span>
             <ChevronIcon />
           </Link>
-          <Link href="/packs" className={styles.row}>
+          <Link href="/app/achats" className={styles.row}>
             <CardIcon />
-            <span className={styles.rowLabel}>Mes achats et packs</span>
+            <span className={styles.rowLabel}>Mes achats</span>
             <ChevronIcon />
           </Link>
           <Link href="/app/parametres/supprimer" className={styles.row}>

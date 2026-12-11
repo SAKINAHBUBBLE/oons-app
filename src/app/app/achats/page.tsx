@@ -6,26 +6,12 @@ import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { BottomNav } from "@/components/layout/BottomNav";
-import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { PackIconV2 } from "@/components/packs/PackIconV2";
 import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import type { PurchaseRecord } from "@/app/api/achats/route";
+import { formatAmount, formatPurchaseDate } from "@/lib/formatPurchase";
 import styles from "./page.module.css";
-
-function formatAmount(amountTotal: number | null, currency: string | null): string {
-  if (amountTotal === null || !currency) return "";
-  return new Intl.NumberFormat("fr-FR", { style: "currency", currency: currency.toUpperCase() }).format(
-    amountTotal / 100,
-  );
-}
-
-function formatDate(createdAt: string | null): string {
-  if (!createdAt) return "";
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(
-    new Date(createdAt),
-  );
-}
 
 export default function AchatsPage() {
   const router = useRouter();
@@ -65,26 +51,22 @@ export default function AchatsPage() {
       <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/app/profil" className={styles.backButton} aria-label="Retour à mon espace">
+          <Link href="/app/parametres" className={styles.backButton} aria-label="Retour aux paramètres">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
               <path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </Link>
           {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label="Réglages">
-            <SettingsGearIcon />
-          </Link>
         </div>
         <h1 className={styles.title}>Mes achats</h1>
         <p className={styles.subtitle}>Les packs que tu as déjà débloqués.</p>
 
         {purchases === null ? null : purchases.length === 0 ? (
           <div className={styles.empty}>
-            <h2 className={styles.emptyTitle}>Pas encore d&apos;achat</h2>
-            <p className={styles.emptyText}>Tu n&apos;as encore débloqué aucun pack.</p>
-            <Link href="/paiement" className={styles.discoverButton}>
-              Découvrir Entre Nous
+            <h2 className={styles.emptyTitle}>Aucun achat pour le moment</h2>
+            <Link href="/packs" className={styles.discoverButton}>
+              Découvrir les packs
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -92,11 +74,16 @@ export default function AchatsPage() {
           </div>
         ) : (
           <div className={styles.list}>
-            {purchases.map((purchase, index) => {
+            {purchases.map((purchase) => {
               const pack = PACKS_V2.find((item) => item.id === purchase.packId);
               if (!pack) return null;
               return (
-                <div key={index} className={styles.card} style={{ background: pack.colors.cardBg }}>
+                <Link
+                  key={purchase.id}
+                  href={`/app/achats/${purchase.id}`}
+                  className={styles.card}
+                  style={{ background: pack.colors.cardBg }}
+                >
                   <div className={styles.iconCircle}>
                     <PackIconV2
                       kind={pack.icon}
@@ -109,10 +96,13 @@ export default function AchatsPage() {
                     <p className={styles.packName} style={{ color: pack.colors.title }}>
                       {pack.name}
                     </p>
-                    <p className={styles.packDate}>Acheté le {formatDate(purchase.createdAt)}</p>
+                    <p className={styles.packDate}>Acheté le {formatPurchaseDate(purchase.createdAt)}</p>
                   </div>
                   <p className={styles.packPrice}>{formatAmount(purchase.amountTotal, purchase.currency)}</p>
-                </div>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                    <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </Link>
               );
             })}
           </div>
