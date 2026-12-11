@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
@@ -20,7 +21,7 @@ export default function PaiementPage() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     } else if (hasPurchased === true) {
       // Déjà payé : rien à refaire, direction la roue.
       router.replace("/app");

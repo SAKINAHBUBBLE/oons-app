@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
 import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { InfoIcon } from "@/components/icons/InfoIcon";
@@ -24,7 +25,7 @@ export default function AppHome() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     } else if (user && hasPurchased === false) {
       router.replace("/paiement");
     }

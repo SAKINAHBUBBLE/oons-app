@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import { track } from "@vercel/analytics";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { refreshPurchaseStatus } from "@/lib/purchase";
@@ -27,7 +28,7 @@ export default function PaiementSuccesPage() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
       return;
     }
     if (!user) return;

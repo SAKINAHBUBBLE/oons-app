@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
 import { signOut } from "firebase/auth";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
@@ -108,7 +109,7 @@ export default function ProfilPage() {
 
   useEffect(() => {
     if (user === null) {
-      router.replace("/connexion");
+      router.replace(connexionUrlWithReturn());
     }
   }, [user, router]);
 
@@ -122,7 +123,7 @@ export default function ProfilPage() {
   const accountRows: AccountRow[] = [
     { icon: PersonIcon, label: "Informations personnelles" },
     { icon: LockIcon, label: "Modifier le mot de passe" },
-    { icon: CardIcon, label: "Mes achats et packs", href: "/app/achats" },
+    { icon: CardIcon, label: "Mes achats", href: "/app/achats" },
     { icon: BellIcon, label: "Notifications" },
     { icon: GlobeIcon, label: "Langue" },
   ];
@@ -178,7 +179,7 @@ export default function ProfilPage() {
               <rect x="4" y="9" width="16" height="10" rx="2" stroke="var(--color-v2-card-yellow-text)" strokeWidth="1.7" />
               <path d="M4 9l8-5 8 5" stroke="var(--color-v2-card-yellow-text)" strokeWidth="1.7" strokeLinejoin="round" />
             </svg>
-            <span>Mes packs</span>
+            <span>Univers</span>
           </Link>
         </div>
 
