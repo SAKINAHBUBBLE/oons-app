@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette Oons · Piste B « Aplats »</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* MAQUETTE VISUELLE UNIQUEMENT : pas du code final pour l'app. */
+:root{
+  --ink:#111111; --paper:#FFFFFF; --soft:#F4F4F1; --mute:#6B6B6B;
+  --profond:#B9A8FF; --doux:#FFC1A6; --defi:#FF8F6B; --decale:#E8F36A; --spirituel:#9EE6C9;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E7E7E3;font-family:"Space Grotesk",sans-serif;color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.phone{width:390px;height:844px;background:var(--paper);border-radius:48px;border:10px solid var(--ink);overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.18)}
+.view{display:none;flex:1;min-height:0;flex-direction:column;padding:28px 22px 0;overflow:auto;transition:background .3s}
+.view.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:38px}
+.logo{font-weight:700;font-size:26px;letter-spacing:-1px}
+.icons{display:flex;gap:8px}
+.ic{width:38px;height:38px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
+.ic.line{background:transparent;color:var(--ink);border:2.5px solid var(--ink)}
+.ic svg{width:18px;height:18px}
+h1{font-weight:700;font-size:36px;line-height:1.02;letter-spacing:-1.6px;margin-top:22px}
+.sub{font-size:15px;color:var(--mute);margin-top:8px}
+.btn{height:56px;border-radius:var(--r);background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-weight:700;font-size:16px;width:100%}
+.btn svg{width:20px;height:20px}
+.ghost{flex:0 0 56px;height:56px;border-radius:var(--r);border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:22px;height:22px}
+.ghost.fav{--hf:#111}
+.bottom{margin-top:auto;padding:16px 0}
+.nav{background:var(--ink);color:#8a8a8a;margin:0 14px 14px;border-radius:16px;padding:10px 18px;display:flex;justify-content:space-around}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:2px 10px}
+.nav button.on{color:#fff}
+.nav svg{width:22px;height:22px}
+.nav.hide{display:none}
+
+/* Roue */
+.wheelwrap{position:relative;width:286px;height:286px;margin:22px auto 16px}
+.wheel{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.7,.08,1)}
+.pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2}
+.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:15px;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center}
+.legend span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500}
+.legend i{width:11px;height:11px;border-radius:3px;border:1.5px solid var(--ink)}
+
+/* Question */
+.qhead{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
+.pack-label{font-weight:700;font-size:13px}
+.baseline{font-weight:700;font-size:12px;letter-spacing:1px;margin-top:10px}
+.numrow{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
+.numlab{font-weight:700;font-size:13px;line-height:1.1;padding-bottom:12px}
+.ghost.wide{flex:1;gap:8px;font-weight:700;font-size:15px}
+.ghost.wide svg{width:20px;height:20px}
+.tag{background:var(--ink);color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.8px}
+.num{font-weight:700;font-size:84px;line-height:.9;letter-spacing:-5px}
+.q{font-weight:700;font-size:27px;line-height:1.13;letter-spacing:-.9px;margin-top:14px}
+.qhint{margin-top:14px;font-size:14px;font-weight:500}
+.row2{display:flex;gap:10px}
+.link{margin-top:6px;width:100%;text-align:center;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px}
+
+/* Univers */
+.packs{display:flex;flex-direction:column;gap:10px;margin-top:20px;padding-bottom:16px}
+.pack{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:var(--r);border:2.5px solid var(--ink);text-align:left;width:100%}
+.pack b{font-weight:700;font-size:21px;letter-spacing:-.6px;display:block}
+.pack small{font-size:13px}
+.pack .arrow{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.pack .soon{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.pack.off{border-style:dashed;cursor:default}
+.pack.main{background:var(--profond)}
+.stripes{display:flex;height:10px;border-radius:5px;overflow:hidden;border:2px solid var(--ink);margin-top:12px;width:120px}
+.stripes i{flex:1}
+
+/* Favoris */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{height:36px;padding:0 14px;border-radius:9px;border:2px solid var(--ink);font-weight:700;font-size:13px}
+.chip.on{background:var(--ink);color:#fff}
+.favlist{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-bottom:16px}
+.favcard{border-radius:var(--r);padding:16px;border:2.5px solid var(--ink)}
+.favcard .t{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+.favcard p{font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-.4px;margin-top:8px}
+.empty{margin-top:30px;border:2.5px dashed var(--ink);border-radius:var(--r);padding:26px;text-align:center;font-weight:500}
+
+/* Profil */
+.hello{margin-top:20px;display:flex;align-items:center;gap:14px}
+.avatar{width:64px;height:64px;border-radius:16px;background:var(--decale);border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:26px}
+.hello b{font-size:22px;letter-spacing:-.6px;display:block}
+.hello small{font-size:13px;color:var(--mute)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat div{border-radius:var(--r);padding:14px;border:2.5px solid var(--ink)}
+.stat b{font-size:32px;letter-spacing:-1.5px;display:block}
+.stat small{font-size:13px;font-weight:500}
+.section{margin-top:22px}
+.section h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin-bottom:8px}
+.list{border:2.5px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.item{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;font-weight:500;font-size:15px;border-bottom:2px solid var(--ink);width:100%;text-align:left}
+.item:last-child{border-bottom:0}
+.item em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
+.note{position:fixed;left:24px;bottom:20px;max-width:300px;font-size:13px;color:#555;line-height:1.4}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.2-4.4-9.8-8.7C.6 8 1.7 4.2 5 3c2.2-.9 4.4-.2 5.8 1.5C12.2 2.8 14.4 2.1 16.6 3c3.3 1.2 4.4 5 2.8 8.3C16.8 15.6 12 20 12 20z" fill="var(--hf,none)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9 2h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="phone">
+
+ <!-- UNIVERS -->
+ <section class="view" data-view="univers">
+  <div class="top"><div class="logo">oons.</div><div class="icons"><button class="ic" aria-label="Réglages"><svg><use href="#i-gear"/></svg></button></div></div>
+  <h1>Choisis ton univers</h1>
+  <p class="sub">Une roue, une question, une vraie conversation.</p>
+  <div class="packs">
+   <button class="pack main" data-go="accueil"><div><b>Entre Nous</b><small>Des conversations qui font du bien.</small>
+     <div class="stripes"><i style="background:var(--profond)"></i><i style="background:var(--doux)"></i><i style="background:var(--defi)"></i><i style="background:var(--decale)"></i><i style="background:var(--spirituel)"></i></div></div>
+     <span class="arrow"><svg width="18" height="18"><use href="#i-arrow"/></svg></span></button>
+   <div class="pack off"><div><b>En Famille</b><small>Des moments pour se retrouver.</small></div><span class="soon">Bientôt</span></div>
+   <div class="pack off"><div><b>En Couple</b><small>Grandir ensemble au quotidien.</small></div><span class="soon">Bientôt</span></div>
+   <div class="pack off"><div><b>Solo</b><small>Prendre soin de soi pas à pas.</small></div><span class="soon">Bientôt</span></div>
+   <div class="pack off"><div><b>Pré-mariage</b><small>Se préparer sereinement à cette belle étape.</small></div><span class="soon">Bientôt</span></div>
+  </div>
+ </section>
+
+ <!-- ACCUEIL / ROUE -->
+ <section class="view" data-view="accueil">
+  <div class="top"><button class="ic line" data-go="univers" aria-label="Retour aux univers"><svg><use href="#i-back"/></svg></button><div class="icons"><button class="ic" aria-label="Règle du jeu"><svg><use href="#i-info"/></svg></button><button class="ic" aria-label="Réglages"><svg><use href="#i-gear"/></svg></button></div></div>
+  <h1>Et si on laissait la roue choisir ?</h1>
+  <div class="wheelwrap">
+   <svg class="pointer" width="26" height="30" viewBox="0 0 26 30"><path d="M13 30 0 0h26z" fill="#111"/></svg>
+   <svg class="wheel" id="wheel" viewBox="-150 -150 300 300"></svg>
+   <button class="hub" id="hub">GO</button>
+  </div>
+  <div class="legend"><span><i style="background:var(--profond)"></i>Profond</span><span><i style="background:var(--doux)"></i>Douceur</span><span><i style="background:var(--defi)"></i>Défi</span><span><i style="background:var(--decale)"></i>Décalé</span><span><i style="background:var(--spirituel)"></i>Spirituel</span></div>
+  <div class="bottom"><button class="btn" id="spin">Tourner la roue<svg><use href="#i-arrow"/></svg></button></div>
+ </section>
+
+ <!-- QUESTION -->
+ <section class="view" data-view="question">
+  <div class="top"><button class="ic" data-go="accueil" aria-label="Retour à la roue"><svg><use href="#i-back"/></svg></button><div class="logo" style="font-size:22px">oons.</div><button class="ic" aria-label="Réglages"><svg><use href="#i-gear"/></svg></button></div>
+  <div class="qhead"><span class="tag" id="qtag">Douceur</span><span class="pack-label">Entre Nous</span></div>
+  <div class="baseline" id="qbase"></div>
+  <div class="numrow"><span class="num" id="qnum">12</span><span class="numlab">Question<br>n°</span></div>
+  <div class="q" id="qtext"></div>
+  <div class="qhint" id="qhint"></div>
+  <div class="bottom">
+   <div class="row2"><button class="ghost wide" id="fav"><svg><use href="#i-heart"/></svg>Favori</button><button class="ghost wide"><svg><use href="#i-share"/></svg>Partager</button></div>
+   <button class="btn" id="next" style="margin-top:10px">Question suivante<svg><use href="#i-arrow"/></svg></button>
+   <button class="link" data-go="univers">Terminer la partie</button>
+  </div>
+ </section>
+
+ <!-- FAVORIS -->
+ <section class="view" data-view="favoris">
+  <div class="top"><div class="logo">oons.</div></div>
+  <h1>Mes favoris</h1>
+  <div class="chips" id="chips"></div>
+  <div class="favlist" id="favlist"></div>
+ </section>
+
+ <!-- PROFIL -->
+ <section class="view" data-view="profil">
+  <div class="top"><div class="logo">oons.</div><div class="icons"><button class="ic" aria-label="Réglages"><svg><use href="#i-gear"/></svg></button></div></div>
+  <h1>Mon espace</h1>
+  <div class="hello"><div class="avatar">S</div><div><b>Pseudo</b><small>Entre Nous · accès débloqué</small></div></div>
+  <div class="stat"><div style="background:var(--spirituel)"><b id="favcount">0</b><small>favoris</small></div><div style="background:var(--doux)"><b>1</b><small>univers débloqué</small></div></div>
+  <div class="section"><h3>Mon Oons</h3><div class="list"><button class="item" data-go="favoris">Mes favoris<svg width="18" height="18"><use href="#i-arrow"/></svg></button><div class="item">Historique des questions<em>Bientôt</em></div></div></div>
+  <div class="section"><h3>Univers</h3><div class="list"><button class="item" data-go="univers">Tous les univers<svg width="18" height="18"><use href="#i-arrow"/></svg></button><div class="item">Mes achats<svg width="18" height="18"><use href="#i-arrow"/></svg></div></div></div>
+  <div class="section" style="padding-bottom:16px"><h3>Mon compte</h3><div class="list"><div class="item">Paramètres<svg width="18" height="18"><use href="#i-arrow"/></svg></div><div class="item">Aide &amp; contact<svg width="18" height="18"><use href="#i-arrow"/></svg></div></div></div>
+ </section>
+
+ <nav class="nav" id="nav">
+  <button data-go="accueil" data-tab="accueil"><svg><use href="#i-home"/></svg>Accueil</button>
+  <button data-go="favoris" data-tab="favoris"><svg><use href="#i-heart"/></svg>Favoris</button>
+  <button data-go="profil" data-tab="profil"><svg><use href="#i-user"/></svg>Profil</button>
+ </nav>
+</div>
+
+<p class="note">Maquette visuelle de la piste B. Touche la roue, les favoris et le menu pour naviguer. Les questions affichées sont de vraies questions d'Entre Nous.</p>
+
+<script>
+const CATS = {
+  profond:{label:"Profond",base:"DES QUESTIONS POUR ALLER PLUS LOIN",color:"var(--profond)",qs:["Quelle est la vérité sur toi-même que tu as mis le plus de temps à accepter ?","Y a-t-il une émotion (la colère, la tristesse, la peur) que tu refoules systématiquement devant les autres ?","Dans quelle situation précise te sens-tu le plus incompris(e) par ton entourage ?"]},
+  doux:{label:"Douceur",base:"UNE PAUSE BIENVEILLANTE",color:"var(--doux)",qs:["Quelle petite attention du quotidien te touche le plus, même quand elle ne coûte rien ?","Quel est le souvenir le plus apaisant que nous avons partagé jusqu'ici ?","Qu'est-ce qui te donne le sentiment d'être pleinement accepté(e) tel(le) que tu es à mes côtés ?"]},
+  defi:{label:"Défi",base:"UNE PETITE ACTION POUR AVANCER",color:"var(--defi)",timer:true,qs:["Le mime muet : Fais deviner à une personne au choix un objet présent dans la pièce uniquement avec tes gestes, sans sortir aucun son.","Synchronisation : Récitez l'alphabet ensemble en alternant une lettre chacun le plus vite possible sans hésiter.","Le guide touristique : Présente le salon ou la pièce où vous vous trouvez comme s'il s'agissait d'un musée d'art contemporain très célèbre."]},
+  decale:{label:"Décalé",base:"DES QUESTIONS POUR RIRE UN PEU",color:"var(--decale)",qs:["Si on devait monter un projet complètement fou ou une entreprise absurde ensemble demain, ce serait quoi ?","Quelle est la manie ou le petit tic de langage chez moi qui te fait doucement rire à chaque fois ?","Si tu devais échanger ta vie pour 24 heures avec un personnage de fiction, ce serait qui ?"]},
+  spirituel:{label:"Spirituel",base:"DES QUESTIONS POUR NOURRIR MON ÂME",color:"var(--spirituel)",qs:["Quelle invocation ou phrase du quotidien te donne le plus de sérénité quand tu la prononces ?","Quel est le verset ou la parole d'un sage qui a le plus marqué ta manière d'agir avec les autres ?","Quand tu contemples la création ou un paysage, quel est le détail qui te rappelle le plus la grandeur divine ?"]}
+};
+const SEG = ["profond","doux","defi","decale","spirituel","profond","doux","defi","decale","spirituel"];
+const state = { view:"univers", cat:"doux", qi:2, n:12, favs:[{cat:"spirituel",q:CATS.spirituel.qs[0]},{cat:"decale",q:CATS.decale.qs[2]}], filter:"all", rot:0 };
+
+// Dessin de la roue
+const w = document.getElementById("wheel");
+let svg = "";
+SEG.forEach((c,i)=>{
+  const a0=(i*36-90-18)*Math.PI/180, a1=((i+1)*36-90-18)*Math.PI/180, r=146;
+  const x0=r*Math.cos(a0),y0=r*Math.sin(a0),x1=r*Math.cos(a1),y1=r*Math.sin(a1);
+  svg+=`<path d="M0 0L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z" fill="${CATS[c].color}" stroke="#111" stroke-width="2.5"/>`;
+  const am=(i*36-90)*Math.PI/180, tr=98;
+  svg+=`<text x="${tr*Math.cos(am)}" y="${tr*Math.sin(am)}" transform="rotate(${i*36} ${tr*Math.cos(am)} ${tr*Math.sin(am)})" text-anchor="middle" dominant-baseline="middle" font-family="Space Grotesk" font-weight="700" font-size="12" fill="#111">${CATS[c].label.toUpperCase()}</text>`;
+});
+svg+=`<circle r="146" fill="none" stroke="#111" stroke-width="3"/>`;
+w.innerHTML = svg;
+
+function spin(){
+  const idx = Math.floor(Math.random()*10);
+  state.rot += 360*5 + ((360 - idx*36) - (state.rot % 360) + 360) % 360;
+  w.style.transform = `rotate(${state.rot}deg)`;
+  setTimeout(()=>{ state.cat=SEG[idx]; state.qi=Math.floor(Math.random()*3); state.n++; go("question"); }, 4300);
+}
+document.getElementById("spin").onclick = spin;
+document.getElementById("hub").onclick = spin;
+
+document.getElementById("next").onclick = ()=>{ const k=Object.keys(CATS); state.cat=k[Math.floor(Math.random()*5)]; state.qi=Math.floor(Math.random()*3); state.n++; render(); };
+document.getElementById("fav").onclick = ()=>{
+  const q = CATS[state.cat].qs[state.qi];
+  const i = state.favs.findIndex(f=>f.q===q);
+  if (i>=0) state.favs.splice(i,1); else state.favs.unshift({cat:state.cat,q});
+  render();
+};
+document.addEventListener("click", e=>{ const t=e.target.closest("[data-go]"); if(t) go(t.dataset.go); });
+
+function go(v){ state.view=v; render(); }
+function render(){
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on", s.dataset.view===state.view));
+  const nav = document.getElementById("nav");
+    nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.tab===state.view || (state.view==="univers" && b.dataset.tab==="accueil")));
+  // question
+  const c = CATS[state.cat], q = c.qs[state.qi];
+  const qv = document.querySelector('[data-view="question"]');
+  qv.style.background = c.color;
+  document.querySelector(".phone").style.background = state.view==="question" ? c.color : "#fff";
+  document.getElementById("qtag").textContent = c.label;
+  document.getElementById("qnum").textContent = state.n;
+  document.getElementById("qbase").textContent = c.base;
+  document.getElementById("qtext").textContent = q;
+  document.getElementById("qhint").innerHTML = c.timer ? '<span style="display:inline-flex;align-items:center;gap:8px;border:2.5px solid #111;border-radius:10px;padding:8px 12px"><svg width="18" height="18"><use href="#i-timer"/></svg>Lancer le chrono · 0:45</span>' : "";
+  document.getElementById("fav").classList.toggle("fav", state.favs.some(f=>f.q===q));
+  // favoris
+  const chips = [["all","Toutes"],...Object.entries(CATS).map(([k,v])=>[k,v.label])];
+  document.getElementById("chips").innerHTML = chips.map(([k,l])=>`<button class="chip ${state.filter===k?"on":""}" data-f="${k}">${l}</button>`).join("");
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{state.filter=b.dataset.f;render();});
+  const list = state.favs.filter(f=>state.filter==="all"||f.cat===state.filter);
+  document.getElementById("favlist").innerHTML = list.length ? list.map(f=>`<div class="favcard" style="background:${CATS[f.cat].color}"><div class="t">${CATS[f.cat].label}</div><p>${f.q}</p></div>`).join("") : '<div class="empty">Aucun favori ici pour l\'instant.<br>Touche le cœur sur une question pour la garder.</div>';
+  document.getElementById("favcount").textContent = state.favs.length;
+}
+// #vue=... pour ouvrir directement un écran
+const h = new URLSearchParams(location.hash.slice(1));
+if (h.get("vue")) state.view = h.get("vue");
+if (h.get("cat")) state.cat = h.get("cat");
+if (h.get("q")) state.qi = +h.get("q");
+render();
+</script>
+</body>
+</html>
