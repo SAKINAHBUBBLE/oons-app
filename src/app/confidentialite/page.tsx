@@ -105,9 +105,7 @@ export default function ConfidentialitePage() {
         Une mesure d&apos;audience anonyme (Vercel Analytics) est utilisée pour comprendre la
         fréquentation du site : pages consultées, provenance des visites (réseau social, lien
         direct, campagne). Cette mesure ne dépose aucun cookie, ne permet pas d&apos;identifier une
-        personne et n&apos;est associée à aucune donnée de compte (e-mail, pseudo). Conformément
-        aux recommandations de la CNIL sur les outils de mesure d&apos;audience exemptés de
-        consentement, aucun bandeau cookies n&apos;est donc nécessaire pour cet usage.
+        personne et n&apos;est associée à aucune donnée de compte (e-mail, pseudo).
       </p>
 
       <h2>9. Contact</h2>
