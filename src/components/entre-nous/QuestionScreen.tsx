@@ -162,12 +162,12 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
 
         <div className={styles.card}>
           {question ? (
-            <>
+            <div className={styles.questionFadeIn}>
               <p className={styles.question}>{renderQuestionText(question.text)}</p>
               {question.hasTimerSupport && (
                 <QuestionTimer key={question.text} seconds={question.defaultTimerSeconds ?? 45} />
               )}
-            </>
+            </div>
           ) : (
             <div className={styles.questionLoading} aria-hidden="true">
               <span className={styles.questionLoadingBar} />
@@ -179,7 +179,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
 
         {question && (
           <>
-            <div className={styles.cardActionsRow}>
+            <div className={`${styles.cardActionsRow} ${styles.questionFadeIn}`}>
               <button
                 type="button"
                 className={styles.favoriteActionButton}
@@ -192,7 +192,11 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
               <ShareButton categoryId={categoryId} questionText={question.text} />
             </div>
 
-            <button type="button" className={styles.passButton} onClick={handlePass}>
+            <button
+              type="button"
+              className={`${styles.passButton} ${styles.questionFadeIn}`}
+              onClick={handlePass}
+            >
               Question suivante
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
                 <path
@@ -211,7 +215,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
               </svg>
             </button>
 
-            <Link href="/app/fin" className={styles.endGameLink}>
+            <Link href="/app/fin" className={`${styles.endGameLink} ${styles.questionFadeIn}`}>
               Terminer la partie
             </Link>
           </>
