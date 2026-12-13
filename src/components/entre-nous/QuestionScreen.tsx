@@ -14,7 +14,7 @@ import { ShareButton } from "@/components/entre-nous/ShareButton";
 import { QUESTION_SCREENS } from "@/data/question-screens";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { pickRandomQuestion, type NormalizedQuestion } from "@/lib/roulette";
-import { pickQuestionRemote } from "@/lib/questionProgress";
+import { pickQuestionRemote, consumePrefetchedQuestion } from "@/lib/questionProgress";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
@@ -45,7 +45,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
   useEffect(() => {
     if (forcedQuestion || !user) return;
     let cancelled = false;
-    pickQuestionRemote(user, categoryId)
+    (consumePrefetchedQuestion(categoryId) ?? pickQuestionRemote(user, categoryId))
       .then(({ question: picked, bannerToShow }) => {
         if (cancelled) return;
         setQuestion(picked);
@@ -87,7 +87,8 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
     }
   }, [user, hasPurchased, router, forcedQuestion]);
 
-  if ((!user && !forcedQuestion) || (!forcedQuestion && hasPurchased !== true) || question === null) {
+  const accessGranted = forcedQuestion ? true : user && hasPurchased === true;
+  if (!accessGranted) {
     return null;
   }
 
@@ -160,47 +161,61 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
         <p className={styles.questionCounter}>Question n° {questionNumber}</p>
 
         <div className={styles.card}>
-          <p className={styles.question}>{renderQuestionText(question.text)}</p>
-          {question.hasTimerSupport && (
-            <QuestionTimer key={question.text} seconds={question.defaultTimerSeconds ?? 45} />
+          {question ? (
+            <>
+              <p className={styles.question}>{renderQuestionText(question.text)}</p>
+              {question.hasTimerSupport && (
+                <QuestionTimer key={question.text} seconds={question.defaultTimerSeconds ?? 45} />
+              )}
+            </>
+          ) : (
+            <div className={styles.questionLoading} aria-hidden="true">
+              <span className={styles.questionLoadingBar} />
+              <span className={styles.questionLoadingBar} />
+              <span className={styles.questionLoadingBar} />
+            </div>
           )}
         </div>
 
-        <div className={styles.cardActionsRow}>
-          <button
-            type="button"
-            className={styles.favoriteActionButton}
-            onClick={() => toggleFavorite(categoryId, question.text)}
-            aria-pressed={isFavorite(categoryId, question.text)}
-          >
-            <HeartIcon filled={isFavorite(categoryId, question.text)} strokeWidth={2.2} />
-            <span>Favori</span>
-          </button>
-          <ShareButton categoryId={categoryId} questionText={question.text} />
-        </div>
+        {question && (
+          <>
+            <div className={styles.cardActionsRow}>
+              <button
+                type="button"
+                className={styles.favoriteActionButton}
+                onClick={() => toggleFavorite(categoryId, question.text)}
+                aria-pressed={isFavorite(categoryId, question.text)}
+              >
+                <HeartIcon filled={isFavorite(categoryId, question.text)} strokeWidth={2.2} />
+                <span>Favori</span>
+              </button>
+              <ShareButton categoryId={categoryId} questionText={question.text} />
+            </div>
 
-        <button type="button" className={styles.passButton} onClick={handlePass}>
-          Question suivante
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-            <path
-              d="M4 12a8 8 0 0113.66-5.66M20 12a8 8 0 01-13.66 5.66"
-              stroke="var(--color-v2-coral)"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M17 4v3.5h-3.5M7 20v-3.5h3.5"
-              stroke="var(--color-v2-coral)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+            <button type="button" className={styles.passButton} onClick={handlePass}>
+              Question suivante
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                <path
+                  d="M4 12a8 8 0 0113.66-5.66M20 12a8 8 0 01-13.66 5.66"
+                  stroke="var(--color-v2-coral)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M17 4v3.5h-3.5M7 20v-3.5h3.5"
+                  stroke="var(--color-v2-coral)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
 
-        <Link href="/app/fin" className={styles.endGameLink}>
-          Terminer la partie
-        </Link>
+            <Link href="/app/fin" className={styles.endGameLink}>
+              Terminer la partie
+            </Link>
+          </>
+        )}
       </div>
 
       <BottomNav />
