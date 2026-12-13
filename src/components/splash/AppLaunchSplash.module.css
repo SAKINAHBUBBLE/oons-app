@@ -20,41 +20,26 @@
   width: 68vw;
   max-width: 300px;
   height: auto;
+  /* Volontairement statique (pas d'animation d'entrée) : ce logo est déjà
+     affiché à l'identique par l'écran de démarrage généré par l'OS juste
+     avant (même image, voir public/icons/) ; le ré-animer créerait un flash
+     (disparition puis réapparition) plutôt qu'une transition continue. */
+}
+
+.colorFadeIn {
+  position: absolute;
+  inset: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .logo {
+  .colorFadeIn {
     opacity: 0;
-    transform: scale(0.9);
-    animation:
-      splashZoomIn 1s cubic-bezier(0.22, 0.61, 0.36, 1) forwards,
-      splashGentleZoom 1.3s linear 1s forwards;
+    animation: colorFadeIn 0.8s ease-out 0.1s forwards;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .logo {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes splashZoomIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
+@keyframes colorFadeIn {
   to {
     opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes splashGentleZoom {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.015);
   }
 }

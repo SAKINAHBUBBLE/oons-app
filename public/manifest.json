@@ -1,7 +1,7 @@
 {
-  "name": "Oons App",
+  "name": "Oons",
   "short_name": "Oons",
-  "description": "Oons App",
+  "description": "Des questions pour se retrouver",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
