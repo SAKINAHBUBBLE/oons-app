@@ -45,7 +45,14 @@ export function AppLaunchSplash() {
 
   return (
     <div className={styles.overlay} data-fading={phase === "fading"} aria-hidden="true">
-      <SplashBackdropV2 />
+      <div className={styles.colorFadeIn}>
+        <SplashBackdropV2 />
+      </div>
+      {/* Statique, sans ré-animation d'entrée : le logo est déjà visible à
+          l'identique sur l'écran de démarrage généré par l'OS juste avant
+          (même image, voir public/icons/) — le réanimer créerait un flash
+          (disparition puis réapparition) au lieu d'une transition continue.
+          Seul le fond coloré ci-dessus gagne en douceur. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique, préchargé via <link rel="preload"> dans le layout */}
       <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="" />
     </div>
