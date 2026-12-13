@@ -6,6 +6,28 @@ import type { NormalizedQuestion } from "@/lib/roulette";
 
 export class QuestionPickError extends Error {}
 
+type PickResult = { question: NormalizedQuestion; bannerToShow: boolean };
+
+// Lancé dès que la roue s'arrête sur une catégorie (voir app/page.tsx), avant
+// même la transition de page vers /app/question/[category] : par le temps que
+// cet écran soit monté, l'aller-retour réseau a souvent déjà une longueur
+// d'avance, ce qui raccourcit (ou supprime) l'attente visible avant que la
+// question n'apparaisse. Un seul tirage en vol par catégorie à la fois : la
+// navigation ne permet pas d'atterrir deux fois sur la même catégorie avant
+// que l'écran de question précédent n'ait consommé le tirage en cours.
+const pendingPicks = new Map<EntreNousCategoryId, Promise<PickResult>>();
+
+export function prefetchQuestion(user: User, categoryId: EntreNousCategoryId): void {
+  if (pendingPicks.has(categoryId)) return;
+  pendingPicks.set(categoryId, pickQuestionRemote(user, categoryId));
+}
+
+export function consumePrefetchedQuestion(categoryId: EntreNousCategoryId): Promise<PickResult> | null {
+  const pending = pendingPicks.get(categoryId);
+  if (pending) pendingPicks.delete(categoryId);
+  return pending ?? null;
+}
+
 // Tirage suivi par compte (Firestore, via /api/questions/pick) : jamais deux
 // fois la carte précédente, catégorie épuisée remélangée en silence, et
 // détection du moment où les 5 catégories ont chacune bouclé un cycle complet

@@ -12,6 +12,7 @@ import { WheelOnboardingOverlay } from "@/components/onboarding/WheelOnboardingO
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
+import { prefetchQuestion } from "@/lib/questionProgress";
 import { peekOnboardingNeeded, clearOnboardingNeeded } from "@/lib/onboarding";
 import styles from "./page.module.css";
 
@@ -57,6 +58,10 @@ export default function AppHome() {
   }, [user, hasPurchased]);
 
   function handleLand(category: EntreNousCategoryId) {
+    // Lance le tirage réseau avant même la transition de page (voir
+    // lib/questionProgress.ts) : réduit voire supprime l'attente visible sur
+    // l'écran de question qui suit.
+    if (user) prefetchQuestion(user, category);
     router.push(`/app/question/${category}`);
   }
 
