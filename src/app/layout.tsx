@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Header } from "@/components/layout/Header";
 import { AppLaunchSplash } from "@/components/splash/AppLaunchSplash";
 import { UtmCapture } from "@/components/analytics/UtmCapture";
+import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import "./globals.css";
 
 // Pose data-theme avant le premier rendu (script bloquant minimal) pour
@@ -102,7 +103,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppLaunchSplash />
         <UtmCapture />
         <Header />
-        {children}
+        <LocaleProvider>{children}</LocaleProvider>
         <Analytics />
       </body>
     </html>

@@ -13,6 +13,7 @@ import { ENTRE_NOUS_CATEGORIES, type EntreNousCategoryId } from "@/data/entre-no
 import { useFavorites } from "@/lib/favorites";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { renderQuestionText } from "@/lib/formatQuestionText";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
 type FilterId = "all" | EntreNousCategoryId;
@@ -22,6 +23,7 @@ export default function FavorisPage() {
   const user = useAuthUser();
   const { favorites, removeFavorite } = useFavorites();
   const [filter, setFilter] = useState<FilterId>("all");
+  const { t } = useTranslations();
 
   useEffect(() => {
     if (user === null) {
@@ -43,7 +45,7 @@ export default function FavorisPage() {
       <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/app/profil" className={styles.backButton} aria-label="Retour à mon espace">
+          <Link href="/app/profil" className={styles.backButton} aria-label={t.favoris.back}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
               <path
                 d="M15 5 8 12l7 7"
@@ -56,12 +58,12 @@ export default function FavorisPage() {
           </Link>
           {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label="Réglages">
+          <Link href="/app/parametres" className={styles.settingsButton} aria-label={t.favoris.settings}>
             <SettingsGearIcon />
           </Link>
         </div>
-        <h1 className={styles.title}>Mes favoris</h1>
-        <p className={styles.subtitle}>Vos questions préférées, toujours à portée de main.</p>
+        <h1 className={styles.title}>{t.favoris.title}</h1>
+        <p className={styles.subtitle}>{t.favoris.subtitle}</p>
 
         {favorites.length === 0 ? (
           <div className={styles.empty}>
@@ -75,12 +77,10 @@ export default function FavorisPage() {
                 />
               </svg>
             </div>
-            <h2 className={styles.emptyTitle}>Pas encore de favoris</h2>
-            <p className={styles.emptyText}>
-              Les questions que tu souhaites garder précieusement apparaîtront ici.
-            </p>
+            <h2 className={styles.emptyTitle}>{t.favoris.emptyTitle}</h2>
+            <p className={styles.emptyText}>{t.favoris.emptyText}</p>
             <Link href="/app" className={styles.discoverButton}>
-              Découvrir les questions
+              {t.favoris.discover}
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -94,7 +94,7 @@ export default function FavorisPage() {
                 className={`${styles.filterAll} ${filter === "all" ? styles.filterAllActive : ""}`}
                 onClick={() => setFilter("all")}
               >
-                Toutes <span className={styles.filterCount}>{favorites.length}</span>
+                {t.favoris.all} <span className={styles.filterCount}>{favorites.length}</span>
               </button>
               {ENTRE_NOUS_CATEGORIES.map((category) => (
                 <button
@@ -132,7 +132,7 @@ export default function FavorisPage() {
                       type="button"
                       className={styles.removeButton}
                       onClick={() => removeFavorite(favorite.id)}
-                      aria-label="Retirer des favoris"
+                      aria-label={t.favoris.remove}
                     >
                       <HeartIcon filled size={22} />
                     </button>

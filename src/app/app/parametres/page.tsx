@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
@@ -8,8 +8,8 @@ import { signOut } from "firebase/auth";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
-import { useLockedToast } from "@/lib/useLockedToast";
 import { readTheme, applyTheme, type Theme } from "@/lib/theme";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
 const NOTIFICATIONS_STORAGE_KEY = "oons-pref-notifications";
@@ -114,9 +114,9 @@ function LogoutIcon() {
 export default function ParametresPage() {
   const router = useRouter();
   const user = useAuthUser();
-  const { visible: toastVisible, show: showToast } = useLockedToast();
   const [notifications, setNotifications] = useState(true);
   const [theme, setTheme] = useState<Theme>("light");
+  const { t, locale, setLocale } = useTranslations();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture localStorage, indisponible au rendu serveur
@@ -159,7 +159,7 @@ export default function ParametresPage() {
       <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/app/profil" className={styles.backButton} aria-label="Retour au profil">
+          <Link href="/app/profil" className={styles.backButton} aria-label={t.parametres.back}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
               <path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -168,47 +168,61 @@ export default function ParametresPage() {
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
         </div>
 
-        <h1 className={styles.title}>Paramètres</h1>
+        <h1 className={styles.title}>{t.parametres.title}</h1>
         {user.displayName?.trim() && (
           <span className={styles.pseudoBadge}>
             {user.displayName.trim()}
             <Link
               href="/pseudo?next=/app/parametres"
               className={styles.pseudoEdit}
-              aria-label="Modifier mon pseudo"
+              aria-label={t.parametres.editPseudo}
             >
               <PencilIcon />
             </Link>
           </span>
         )}
-        <p className={styles.subtitle}>Personnalisez votre expérience chez Oons.</p>
+        <p className={styles.subtitle}>{t.parametres.subtitle}</p>
 
         <div className={styles.card}>
-          <h2 className={styles.sectionTitle}>Préférences de l&apos;app</h2>
+          <h2 className={styles.sectionTitle}>{t.parametres.appPrefs}</h2>
           <div className={styles.row}>
             <BellIcon />
-            <span className={styles.rowLabel}>Notifications</span>
+            <span className={styles.rowLabel}>{t.parametres.notifications}</span>
             <button
               type="button"
               className={`${styles.toggle} ${notifications ? styles.toggleOn : ""}`}
               role="switch"
               aria-checked={notifications}
-              aria-label="Notifications"
+              aria-label={t.parametres.notifications}
               onClick={toggleNotifications}
             >
               <span className={styles.toggleKnob} />
             </button>
           </div>
-          <LockedRow icon={GlobeIcon} label="Langue" value="Français" onClick={showToast} />
+          <div className={styles.row}>
+            <GlobeIcon />
+            <span className={styles.rowLabel}>{t.parametres.language}</span>
+            <span className={styles.rowValue}>{locale === "fr" ? "FR" : "EN"}</span>
+            <button
+              type="button"
+              className={`${styles.toggle} ${locale === "en" ? styles.toggleOn : ""}`}
+              role="switch"
+              aria-checked={locale === "en"}
+              aria-label={t.parametres.language}
+              onClick={() => setLocale(locale === "fr" ? "en" : "fr")}
+            >
+              <span className={styles.toggleKnob} />
+            </button>
+          </div>
           <div className={styles.row}>
             <MoonIcon />
-            <span className={styles.rowLabel}>Mode sombre</span>
+            <span className={styles.rowLabel}>{t.parametres.darkMode}</span>
             <button
               type="button"
               className={`${styles.toggle} ${theme === "dark" ? styles.toggleOn : ""}`}
               role="switch"
               aria-checked={theme === "dark"}
-              aria-label="Mode sombre"
+              aria-label={t.parametres.darkMode}
               onClick={toggleTheme}
             >
               <span className={styles.toggleKnob} />
@@ -217,60 +231,58 @@ export default function ParametresPage() {
         </div>
 
         <div className={styles.card}>
-          <h2 className={styles.sectionTitle}>Mon compte</h2>
+          <h2 className={styles.sectionTitle}>{t.parametres.myAccount}</h2>
           <Link href="/app/parametres/infos" className={styles.row}>
             <PersonIcon />
-            <span className={styles.rowLabel}>Informations personnelles</span>
+            <span className={styles.rowLabel}>{t.parametres.personalInfo}</span>
             <ChevronIcon />
           </Link>
           <Link href="/app/achats" className={styles.row}>
             <CardIcon />
-            <span className={styles.rowLabel}>Mes achats</span>
+            <span className={styles.rowLabel}>{t.parametres.myPurchases}</span>
             <ChevronIcon />
           </Link>
           <Link href="/app/parametres/supprimer" className={styles.row}>
             <TrashIcon />
-            <span className={styles.rowLabel}>Supprimer mon compte</span>
+            <span className={styles.rowLabel}>{t.parametres.deleteAccount}</span>
             <ChevronIcon />
           </Link>
         </div>
 
         <div className={styles.card}>
-          <h2 className={styles.sectionTitle}>Aide &amp; informations</h2>
+          <h2 className={styles.sectionTitle}>{t.parametres.helpSection}</h2>
           <Link href="/app/parametres/aide" className={styles.row}>
             <HelpIcon />
-            <span className={styles.rowLabel}>Aide &amp; contact</span>
+            <span className={styles.rowLabel}>{t.parametres.help}</span>
             <ChevronIcon />
           </Link>
           <Link href="/installation" className={styles.row}>
             <PhoneDownloadIcon />
-            <span className={styles.rowLabel}>Installer l&apos;application</span>
+            <span className={styles.rowLabel}>{t.parametres.installApp}</span>
             <ChevronIcon />
           </Link>
           <Link href="/cgv" className={styles.row}>
             <DocIcon />
-            <span className={styles.rowLabel}>Conditions générales de vente</span>
+            <span className={styles.rowLabel}>{t.parametres.cgv}</span>
             <ChevronIcon />
           </Link>
           <Link href="/mentions-legales" className={styles.row}>
             <DocIcon />
-            <span className={styles.rowLabel}>Mentions légales</span>
+            <span className={styles.rowLabel}>{t.parametres.legal}</span>
             <ChevronIcon />
           </Link>
           <Link href="/confidentialite" className={styles.row}>
             <ShieldIcon />
-            <span className={styles.rowLabel}>Politique de confidentialité</span>
+            <span className={styles.rowLabel}>{t.parametres.privacy}</span>
             <ChevronIcon />
           </Link>
         </div>
 
         <button type="button" className={styles.signOutButton} onClick={() => signOut(getFirebaseAuth())}>
           <LogoutIcon />
-          Se déconnecter
+          {t.parametres.signOut}
         </button>
       </div>
-
-      {toastVisible && <div className={styles.toast}>Bientôt disponible</div>}
     </main>
   );
 }
@@ -309,23 +321,3 @@ function ChevronIcon() {
   );
 }
 
-function LockedRow({
-  icon: Icon,
-  label,
-  value,
-  onClick,
-}: {
-  icon: () => ReactNode;
-  label: string;
-  value?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button type="button" className={styles.row} onClick={onClick}>
-      <Icon />
-      <span className={styles.rowLabel}>{label}</span>
-      {value && <span className={styles.rowValue}>{value}</span>}
-      <ChevronIcon />
-    </button>
-  );
-}

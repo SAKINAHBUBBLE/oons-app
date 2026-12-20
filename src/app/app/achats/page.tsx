@@ -11,12 +11,14 @@ import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import type { PurchaseRecord } from "@/app/api/achats/route";
 import { formatAmount, formatPurchaseDate } from "@/lib/formatPurchase";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
 export default function AchatsPage() {
   const router = useRouter();
   const user = useAuthUser();
   const [purchases, setPurchases] = useState<PurchaseRecord[] | null>(null);
+  const { t } = useTranslations();
 
   useEffect(() => {
     if (user === null) {
@@ -51,7 +53,7 @@ export default function AchatsPage() {
       <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/app/parametres" className={styles.backButton} aria-label="Retour aux paramètres">
+          <Link href="/app/parametres" className={styles.backButton} aria-label={t.achats.back}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
               <path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -59,14 +61,14 @@ export default function AchatsPage() {
           {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
         </div>
-        <h1 className={styles.title}>Mes achats</h1>
-        <p className={styles.subtitle}>Les packs que tu as déjà débloqués.</p>
+        <h1 className={styles.title}>{t.achats.title}</h1>
+        <p className={styles.subtitle}>{t.achats.subtitle}</p>
 
         {purchases === null ? null : purchases.length === 0 ? (
           <div className={styles.empty}>
-            <h2 className={styles.emptyTitle}>Aucun achat pour le moment</h2>
+            <h2 className={styles.emptyTitle}>{t.achats.emptyTitle}</h2>
             <Link href="/packs" className={styles.discoverButton}>
-              Découvrir les packs
+              {t.achats.discover}
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -96,7 +98,9 @@ export default function AchatsPage() {
                     <p className={styles.packName} style={{ color: pack.colors.title }}>
                       {pack.name}
                     </p>
-                    <p className={styles.packDate}>Acheté le {formatPurchaseDate(purchase.createdAt)}</p>
+                    <p className={styles.packDate}>
+                      {t.achats.purchasedOn} {formatPurchaseDate(purchase.createdAt)}
+                    </p>
                   </div>
                   <p className={styles.packPrice}>{formatAmount(purchase.amountTotal, purchase.currency)}</p>
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">

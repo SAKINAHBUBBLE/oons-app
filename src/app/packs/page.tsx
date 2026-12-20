@@ -8,6 +8,7 @@ import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePseudoStatus } from "@/lib/pseudo";
 import { fetchNotifiedPackIds, notifyForPack } from "@/lib/packNotify";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
 export default function PacksPage() {
@@ -17,6 +18,7 @@ export default function PacksPage() {
   const [openPackId, setOpenPackId] = useState<string | null>(null);
   const [notifiedPackIds, setNotifiedPackIds] = useState<string[]>([]);
   const [notifyBusy, setNotifyBusy] = useState(false);
+  const { t } = useTranslations();
 
   useEffect(() => {
     if (user === null) {
@@ -59,8 +61,8 @@ export default function PacksPage() {
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
         </div>
 
-        <h1 className={styles.title}>On commence par quoi ?</h1>
-        <p className={styles.subtitle}>Des univers pour se rapprocher.</p>
+        <h1 className={styles.title}>{t.packs.title}</h1>
+        <p className={styles.subtitle}>{t.packs.subtitle}</p>
 
         <div className={styles.grid}>
           {PACKS_V2.map((pack) => (
@@ -81,15 +83,13 @@ export default function PacksPage() {
                   type="button"
                   className={styles.notifyClose}
                   onClick={() => setOpenPackId(null)}
-                  aria-label="Fermer"
+                  aria-label={t.packs.notifyClose}
                 >
                   ×
                 </button>
                 <p className={styles.notifyTitle}>{pack.name}</p>
                 <p className={styles.notifyText}>
-                  {alreadyNotified
-                    ? "C'est noté, tu seras prévenue par e-mail dès que ce pack sera disponible."
-                    : "Ce pack n'est pas encore disponible. Laisse-nous te prévenir par e-mail dès qu'il sera prêt."}
+                  {alreadyNotified ? t.packs.notifyAlready : t.packs.notifyNotYet}
                 </p>
                 {!alreadyNotified && (
                   <button
@@ -98,7 +98,7 @@ export default function PacksPage() {
                     onClick={() => handleNotify(pack.id)}
                     disabled={notifyBusy}
                   >
-                    {notifyBusy ? "Un instant..." : "Me prévenir"}
+                    {notifyBusy ? t.packs.notifyButtonBusy : t.packs.notifyButton}
                   </button>
                 )}
               </div>

@@ -11,6 +11,7 @@ import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { useFavorites } from "@/lib/favorites";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
 function PersonIcon() {
@@ -104,6 +105,7 @@ export default function ProfilPage() {
   const router = useRouter();
   const user = useAuthUser();
   const { favorites } = useFavorites();
+  const { t } = useTranslations();
 
   useEffect(() => {
     if (user === null) {
@@ -119,18 +121,18 @@ export default function ProfilPage() {
   const initial = (firstName || "?").charAt(0).toUpperCase();
 
   const accountRows: AccountRow[] = [
-    { icon: PersonIcon, label: "Informations personnelles", href: "/app/parametres/infos" },
-    { icon: LockIcon, label: "Modifier le mot de passe", href: "/app/parametres/infos" },
-    { icon: CardIcon, label: "Mes achats", href: "/app/achats" },
-    { icon: BellIcon, label: "Notifications", href: "/app/parametres" },
-    { icon: GlobeIcon, label: "Langue", href: "/app/parametres" },
+    { icon: PersonIcon, label: t.profil.personalInfo, href: "/app/parametres/infos" },
+    { icon: LockIcon, label: t.profil.changePassword, href: "/app/parametres/infos" },
+    { icon: CardIcon, label: t.profil.myPurchases, href: "/app/achats" },
+    { icon: BellIcon, label: t.profil.notifications, href: "/app/parametres" },
+    { icon: GlobeIcon, label: t.profil.language, href: "/app/parametres" },
   ];
 
   const helpRows: AccountRow[] = [
-    { icon: HelpIcon, label: "Aide & contact", href: "/app/parametres/aide" },
-    { icon: DocIcon, label: "CGV", href: "/cgv" },
-    { icon: DocIcon, label: "Mentions légales", href: "/mentions-legales" },
-    { icon: ShieldIcon, label: "Politique de confidentialité", href: "/confidentialite" },
+    { icon: HelpIcon, label: t.profil.help, href: "/app/parametres/aide" },
+    { icon: DocIcon, label: t.profil.cgv, href: "/cgv" },
+    { icon: DocIcon, label: t.profil.legal, href: "/mentions-legales" },
+    { icon: ShieldIcon, label: t.profil.privacy, href: "/confidentialite" },
   ];
 
   return (
@@ -140,13 +142,15 @@ export default function ProfilPage() {
         <div className={styles.topBar}>
           {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label="Paramètres">
+          <Link href="/app/parametres" className={styles.settingsButton} aria-label={t.profil.settings}>
             <SettingsGearIcon />
           </Link>
         </div>
 
-        <h1 className={styles.title}>Mon espace</h1>
-        <p className={styles.subtitle}>Bienvenue, {firstName}.</p>
+        <h1 className={styles.title}>{t.profil.title}</h1>
+        <p className={styles.subtitle}>
+          {t.profil.welcome} {firstName}.
+        </p>
 
         <div className={styles.identityCard}>
           <div className={styles.avatar}>{initial}</div>
@@ -155,11 +159,11 @@ export default function ProfilPage() {
             {user.email && <span className={styles.email}>{user.email}</span>}
           </div>
           <Link href="/pseudo?next=/app/profil" className={styles.editButton}>
-            Modifier
+            {t.profil.edit}
           </Link>
         </div>
 
-        <h2 className={styles.sectionTitle}>Mon Oons</h2>
+        <h2 className={styles.sectionTitle}>{t.profil.myOons}</h2>
         <div className={styles.shortcuts}>
           <Link href="/app/favoris" className={styles.shortcut} style={{ background: "var(--color-v2-pack-rose-bg)" }}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
@@ -170,19 +174,22 @@ export default function ProfilPage() {
                 strokeLinejoin="round"
               />
             </svg>
-            <span>Mes favoris{favorites.length > 0 ? ` (${favorites.length})` : ""}</span>
+            <span>
+              {t.profil.myFavorites}
+              {favorites.length > 0 ? ` (${favorites.length})` : ""}
+            </span>
           </Link>
           <Link href="/packs" className={styles.shortcut} style={{ background: "var(--color-v2-pack-yellow-bg)" }}>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
               <rect x="4" y="9" width="16" height="10" rx="2" stroke="var(--color-v2-card-yellow-text)" strokeWidth="1.7" />
               <path d="M4 9l8-5 8 5" stroke="var(--color-v2-card-yellow-text)" strokeWidth="1.7" strokeLinejoin="round" />
             </svg>
-            <span>Univers</span>
+            <span>{t.profil.universe}</span>
           </Link>
         </div>
 
         <div className={styles.card}>
-          <h2 className={styles.sectionTitleInCard}>Mon compte</h2>
+          <h2 className={styles.sectionTitleInCard}>{t.profil.myAccount}</h2>
           {accountRows.map((row) => (
             <RowButton key={row.label} row={row} />
           ))}
@@ -200,7 +207,7 @@ export default function ProfilPage() {
           onClick={() => signOut(getFirebaseAuth())}
         >
           <LogoutIcon />
-          Se déconnecter
+          {t.profil.signOut}
         </button>
       </div>
 

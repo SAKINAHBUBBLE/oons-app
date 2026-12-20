@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./BottomNav.module.css";
 
 const TABS = [
   {
     href: "/app",
-    label: "Accueil",
+    labelKey: "home" as const,
     icon: (active: boolean) => (
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
         <path
@@ -22,7 +23,7 @@ const TABS = [
   },
   {
     href: "/app/favoris",
-    label: "Favoris",
+    labelKey: "favorites" as const,
     icon: () => (
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
         <path
@@ -36,7 +37,7 @@ const TABS = [
   },
   {
     href: "/app/profil",
-    label: "Profil",
+    labelKey: "profile" as const,
     icon: () => (
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
         <circle cx="12" cy="8" r="3.6" stroke="currentColor" strokeWidth="1.7" />
@@ -53,6 +54,7 @@ const TABS = [
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { t } = useTranslations();
 
   return (
     <nav className={styles.nav}>
@@ -68,7 +70,7 @@ export function BottomNav() {
             className={`${styles.tab} ${active ? styles.active : ""}`}
           >
             {tab.icon(active)}
-            <span>{tab.label}</span>
+            <span>{t.nav[tab.labelKey]}</span>
           </Link>
         );
       })}
