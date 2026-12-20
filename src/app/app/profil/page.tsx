@@ -11,7 +11,6 @@ import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { useFavorites } from "@/lib/favorites";
-import { useLockedToast } from "@/lib/useLockedToast";
 import styles from "./page.module.css";
 
 function PersonIcon() {
@@ -98,14 +97,13 @@ function LogoutIcon() {
 interface AccountRow {
   icon: () => ReactNode;
   label: string;
-  href?: string;
+  href: string;
 }
 
 export default function ProfilPage() {
   const router = useRouter();
   const user = useAuthUser();
   const { favorites } = useFavorites();
-  const { visible: toastVisible, show: showToast } = useLockedToast();
 
   useEffect(() => {
     if (user === null) {
@@ -121,15 +119,15 @@ export default function ProfilPage() {
   const initial = (firstName || "?").charAt(0).toUpperCase();
 
   const accountRows: AccountRow[] = [
-    { icon: PersonIcon, label: "Informations personnelles" },
-    { icon: LockIcon, label: "Modifier le mot de passe" },
+    { icon: PersonIcon, label: "Informations personnelles", href: "/app/parametres/infos" },
+    { icon: LockIcon, label: "Modifier le mot de passe", href: "/app/parametres/infos" },
     { icon: CardIcon, label: "Mes achats", href: "/app/achats" },
-    { icon: BellIcon, label: "Notifications" },
-    { icon: GlobeIcon, label: "Langue" },
+    { icon: BellIcon, label: "Notifications", href: "/app/parametres" },
+    { icon: GlobeIcon, label: "Langue", href: "/app/parametres" },
   ];
 
   const helpRows: AccountRow[] = [
-    { icon: HelpIcon, label: "Aide & contact" },
+    { icon: HelpIcon, label: "Aide & contact", href: "/app/parametres/aide" },
     { icon: DocIcon, label: "CGV", href: "/cgv" },
     { icon: DocIcon, label: "Mentions légales", href: "/mentions-legales" },
     { icon: ShieldIcon, label: "Politique de confidentialité", href: "/confidentialite" },
@@ -186,13 +184,13 @@ export default function ProfilPage() {
         <div className={styles.card}>
           <h2 className={styles.sectionTitleInCard}>Mon compte</h2>
           {accountRows.map((row) => (
-            <RowButton key={row.label} row={row} onLocked={showToast} />
+            <RowButton key={row.label} row={row} />
           ))}
         </div>
 
         <div className={styles.card}>
           {helpRows.map((row) => (
-            <RowButton key={row.label} row={row} onLocked={showToast} />
+            <RowButton key={row.label} row={row} />
           ))}
         </div>
 
@@ -206,36 +204,20 @@ export default function ProfilPage() {
         </button>
       </div>
 
-      {toastVisible && <div className={styles.toast}>Bientôt disponible</div>}
-
       <BottomNav />
     </main>
   );
 }
 
-function RowButton({ row, onLocked }: { row: AccountRow; onLocked: () => void }) {
+function RowButton({ row }: { row: AccountRow }) {
   const Icon = row.icon;
-  const content = (
-    <>
+  return (
+    <Link href={row.href} className={styles.row}>
       <Icon />
       <span className={styles.rowLabel}>{row.label}</span>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
         <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    </>
-  );
-
-  if (row.href) {
-    return (
-      <Link href={row.href} className={styles.row}>
-        {content}
-      </Link>
-    );
-  }
-
-  return (
-    <button type="button" className={styles.row} onClick={onLocked}>
-      {content}
-    </button>
+    </Link>
   );
 }
