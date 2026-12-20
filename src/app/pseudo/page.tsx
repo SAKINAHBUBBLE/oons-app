@@ -6,6 +6,7 @@ import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePseudoStatus, setPseudo, PseudoError } from "@/lib/pseudo";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
 // Sert à la fois de passage obligé (compte sans pseudo, renvoyé ici depuis
@@ -22,6 +23,7 @@ export default function PseudoPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [nextPath, setNextPath] = useState("/packs");
+  const { t } = useTranslations();
 
   useEffect(() => {
     const next = new URLSearchParams(window.location.search).get("next");
@@ -56,7 +58,7 @@ export default function PseudoPage() {
       await setPseudo(user, value);
       router.replace(nextPath);
     } catch (err) {
-      setError(err instanceof PseudoError ? err.message : "Une erreur est survenue. Réessaie.");
+      setError(err instanceof PseudoError ? err.message : t.connexion.errorGeneric);
       setLoading(false);
     }
   }
@@ -72,11 +74,8 @@ export default function PseudoPage() {
         {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
         <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
 
-        <h1 className={styles.title}>{pseudoSet ? "Modifie ton pseudo" : "Choisis ton pseudo"}</h1>
-        <p className={styles.intro}>
-          C&apos;est le nom affiché si tu publies un avis sur la page de présentation d&apos;Oons.
-          Il ne sera jamais ton e-mail.
-        </p>
+        <h1 className={styles.title}>{pseudoSet ? t.pseudo.titleEdit : t.pseudo.titleCreate}</h1>
+        <p className={styles.intro}>{t.pseudo.intro}</p>
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <input
@@ -84,7 +83,7 @@ export default function PseudoPage() {
             required
             minLength={3}
             maxLength={20}
-            placeholder="Ton pseudo (3 à 20 caractères)"
+            placeholder={t.pseudo.placeholder}
             className={styles.input}
             value={value}
             onChange={(event) => setValue(event.target.value)}
@@ -93,7 +92,7 @@ export default function PseudoPage() {
           />
           {error && <p className={styles.error}>{error}</p>}
           <button type="submit" className={styles.submitButton} disabled={loading}>
-            {loading ? "Un instant..." : "Valider"}
+            {loading ? t.pseudo.submitBusy : t.pseudo.submit}
           </button>
         </form>
       </div>

@@ -11,6 +11,7 @@ import {
   recordReviewSubmitted,
 } from "@/lib/reviewPrompt";
 import { resetQuestionCounter } from "@/lib/questionCounter";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
 type Step = "checking" | "thanks-only" | "review-form" | "review-sent";
@@ -26,6 +27,7 @@ export default function FinDePartiePage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const pseudo = user?.displayName ?? "";
+  const { t, locale } = useTranslations();
 
   useEffect(() => {
     resetQuestionCounter();
@@ -59,7 +61,7 @@ export default function FinDePartiePage() {
       recordReviewSubmitted();
       setStep("review-sent");
     } catch {
-      setError("Une erreur est survenue. Réessaie.");
+      setError(t.fin.error);
     } finally {
       setLoading(false);
     }
@@ -72,15 +74,12 @@ export default function FinDePartiePage() {
         {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
         <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
 
-        <h1 className={styles.title}>Merci d&apos;avoir joué 🧡</h1>
-        <p className={styles.text}>
-          Ce moment compte pour nous. Qu&apos;est-ce que cette partie a changé dans ta journée ou
-          entre vous ?
-        </p>
+        <h1 className={styles.title}>{t.fin.title}</h1>
+        <p className={styles.text}>{t.fin.text}</p>
 
         {step === "thanks-only" && (
           <Link href="/app" className={styles.primaryButton}>
-            Retour à l&apos;accueil
+            {t.fin.backHome}
           </Link>
         )}
 
@@ -92,7 +91,9 @@ export default function FinDePartiePage() {
                   key={value}
                   type="button"
                   className={styles.star}
-                  aria-label={`${value} étoile${value > 1 ? "s" : ""}`}
+                  aria-label={
+                    locale === "fr" ? `${value} étoile${value > 1 ? "s" : ""}` : `${value} star${value > 1 ? "s" : ""}`
+                  }
                   aria-pressed={rating >= value}
                   onClick={() => setRating(value)}
                 >
@@ -102,8 +103,7 @@ export default function FinDePartiePage() {
             </div>
 
             <label className={styles.label}>
-              Qu&apos;est-ce que cette partie t&apos;a apporté ? Un souvenir, une question qui
-              t&apos;a marquée ?
+              {t.fin.reviewQuestion}
               <textarea
                 required
                 className={styles.textarea}
@@ -122,7 +122,7 @@ export default function FinDePartiePage() {
                   checked={!anonymous}
                   onChange={() => setAnonymous(false)}
                 />
-                {pseudo ? `Mon pseudo (${pseudo})` : "Mon pseudo"}
+                {pseudo ? `${t.fin.myPseudo} (${pseudo})` : t.fin.myPseudo}
               </label>
               <label className={styles.radio}>
                 <input
@@ -131,7 +131,7 @@ export default function FinDePartiePage() {
                   checked={anonymous}
                   onChange={() => setAnonymous(true)}
                 />
-                Anonyme
+                {t.fin.anonymous}
               </label>
             </div>
 
@@ -141,24 +141,21 @@ export default function FinDePartiePage() {
                 checked={isPublic}
                 onChange={(event) => setIsPublic(event.target.checked)}
               />
-              <span>
-                J&apos;accepte que mon avis soit affiché publiquement sur la page de présentation
-                d&apos;Oons.
-              </span>
+              <span>{t.fin.consent}</span>
             </label>
 
             {error && <p className={styles.error}>{error}</p>}
 
             <div className={styles.buttonRow}>
               <button type="button" className={styles.secondaryButton} onClick={handleSkip}>
-                Passer
+                {t.fin.skip}
               </button>
               <button
                 type="submit"
                 className={styles.primaryButton}
                 disabled={loading || rating === 0 || whatItBrought.trim().length === 0}
               >
-                {loading ? "Envoi..." : "Envoyer mon avis"}
+                {loading ? t.fin.sending : t.fin.send}
               </button>
             </div>
           </form>
@@ -166,9 +163,9 @@ export default function FinDePartiePage() {
 
         {step === "review-sent" && (
           <>
-            <p className={styles.text}>Merci beaucoup pour ton avis 🧡</p>
+            <p className={styles.text}>{t.fin.sentThanks}</p>
             <Link href="/app" className={styles.primaryButton}>
-              Retour à l&apos;accueil
+              {t.fin.backHome}
             </Link>
           </>
         )}

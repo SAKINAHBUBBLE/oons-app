@@ -20,6 +20,7 @@ import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
 import { renderQuestionText } from "@/lib/formatQuestionText";
 import { getNextQuestionNumber } from "@/lib/questionCounter";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./QuestionScreen.module.css";
 
 interface QuestionScreenProps {
@@ -41,6 +42,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
   const [question, setQuestion] = useState<NormalizedQuestion | null>(forcedQuestion ?? null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [showAllSeenBanner, setShowAllSeenBanner] = useState(false);
+  const { t } = useTranslations();
 
   useEffect(() => {
     if (forcedQuestion || !user) return;
@@ -97,7 +99,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
       <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/app" className={styles.backButton} aria-label="Retour à la roue">
+          <Link href="/app" className={styles.backButton} aria-label={t.question.back}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
               <path
                 d="M15 5 8 12l7 7"
@@ -110,7 +112,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
           </Link>
           {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
           <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label="Réglages">
+          <Link href="/app/parametres" className={styles.settingsButton} aria-label={t.question.settings}>
             <SettingsGearIcon />
           </Link>
         </div>
@@ -123,16 +125,13 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
               type="button"
               className={styles.allSeenBannerClose}
               onClick={() => setShowAllSeenBanner(false)}
-              aria-label="Fermer"
+              aria-label={t.question.close}
             >
               ×
             </button>
-            <p className={styles.allSeenBannerText}>
-              Quel beau chemin parcouru ensemble 🤍 Vous avez fait vivre toutes les questions
-              d&apos;Oons. Elles vous attendent à nouveau, pour d&apos;autres moments de grâce.
-            </p>
+            <p className={styles.allSeenBannerText}>{t.question.allSeenText}</p>
             <Link href="/app/fin" className={styles.allSeenBannerCta}>
-              Laisser un avis
+              {t.question.allSeenCta}
             </Link>
           </div>
         )}
@@ -158,7 +157,9 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
           ))}
         </p>
 
-        <p className={styles.questionCounter}>Question n° {questionNumber}</p>
+        <p className={styles.questionCounter}>
+          {t.question.counter} {questionNumber}
+        </p>
 
         <div className={styles.card}>
           {question ? (
@@ -187,7 +188,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
                 aria-pressed={isFavorite(categoryId, question.text)}
               >
                 <HeartIcon filled={isFavorite(categoryId, question.text)} strokeWidth={2.2} />
-                <span>Favori</span>
+                <span>{t.question.favorite}</span>
               </button>
               <ShareButton categoryId={categoryId} questionText={question.text} />
             </div>
@@ -197,7 +198,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
               className={`${styles.passButton} ${styles.questionFadeIn}`}
               onClick={handlePass}
             >
-              Question suivante
+              {t.question.next}
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
                 <path
                   d="M4 12a8 8 0 0113.66-5.66M20 12a8 8 0 01-13.66 5.66"
@@ -216,7 +217,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
             </button>
 
             <Link href="/app/fin" className={`${styles.endGameLink} ${styles.questionFadeIn}`}>
-              Terminer la partie
+              {t.question.endGame}
             </Link>
           </>
         )}

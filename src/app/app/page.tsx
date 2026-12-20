@@ -14,6 +14,7 @@ import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { prefetchQuestion } from "@/lib/questionProgress";
 import { peekOnboardingNeeded, clearOnboardingNeeded } from "@/lib/onboarding";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
 export default function AppHome() {
@@ -23,6 +24,7 @@ export default function AppHome() {
   const wheelRef = useRef<WheelHandle>(null);
   const needsOnboardingRef = useRef(false);
   const [onboardingStep, setOnboardingStep] = useState<"poem" | "rules" | null>(null);
+  const { t } = useTranslations();
 
   useEffect(() => {
     if (user === null) {
@@ -96,7 +98,7 @@ export default function AppHome() {
       <div className={styles.v2Blob} data-position="bottom-right" />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/packs" className={styles.backButton} aria-label="Retour aux packs">
+          <Link href="/packs" className={styles.backButton} aria-label={t.appHome.back}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
               <path
                 d="M15 5 8 12l7 7"
@@ -109,18 +111,18 @@ export default function AppHome() {
           </Link>
           {/* eslint-disable-next-line @next/next/no-img-element -- asset recadré depuis l'image de référence, pas d'optimisation Next nécessaire pour un petit logo statique */}
           <img className={styles.headerLogo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/bienvenue/joker" className={styles.infoButton} aria-label="Revoir la règle du jeu">
+          <Link href="/bienvenue/joker" className={styles.infoButton} aria-label={t.appHome.rules}>
             <InfoIcon />
           </Link>
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label="Réglages">
+          <Link href="/app/parametres" className={styles.settingsButton} aria-label={t.appHome.settings}>
             <SettingsGearIcon />
           </Link>
         </div>
 
         <h1 className={styles.title}>
-          Et si on laissait
+          {t.appHome.title1}
           <br />
-          la roue choisir ?
+          {t.appHome.title2}
         </h1>
 
         <Wheel ref={wheelRef} onLand={handleLand} onSpinAttempt={handleSpinAttempt} />

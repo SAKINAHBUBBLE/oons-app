@@ -30,40 +30,46 @@ import { PackIconV2 } from "@/components/packs/PackIconV2";
 import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
 import { GoogleIcon } from "@/components/icons/GoogleIcon";
 import { PACKS_V2 } from "@/data/packs-v2";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
+import type { Dictionary } from "@/lib/i18n/translations";
 import styles from "./page.module.css";
 
 const ENTRE_NOUS = PACKS_V2.find((pack) => pack.id === "entre-nous")!;
 const TOAST_DURATION_MS = 2200;
 const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
-const ERROR_MESSAGES: Record<string, string> = {
-  "auth/email-already-in-use": "Cet email est déjà utilisé.",
-  "auth/weak-password": "Le mot de passe doit contenir au moins 8 caractères, avec une lettre et un chiffre.",
-  "auth/invalid-email": "Adresse email invalide.",
-  "auth/invalid-credential": "Email ou mot de passe incorrect.",
-  "auth/wrong-password": "Email ou mot de passe incorrect.",
-  "auth/user-not-found": "Email ou mot de passe incorrect.",
-  "auth/too-many-requests": "Trop de tentatives. Réessaie dans un instant.",
+// Erreurs de configuration Firebase (domaine non autorisé, Google désactivé) :
+// destinées à nous (devs), jamais vues par une vraie utilisatrice, pas traduites.
+const DEV_ONLY_ERROR_MESSAGES: Record<string, string> = {
   "auth/unauthorized-domain":
     "Ce domaine n'est pas autorisé côté Firebase. Ajoute-le dans Firebase Console → Authentication → Settings → Authorized domains.",
-  "auth/popup-closed-by-user": "Connexion annulée.",
-  "auth/cancelled-popup-request": "Connexion annulée.",
-  "auth/popup-blocked":
-    "La fenêtre de connexion Google a été bloquée par le navigateur. Autorise les popups pour ce site.",
   "auth/operation-not-allowed":
     "La connexion Google n'est pas encore activée côté Firebase. Active-la dans Firebase Console → Authentication → Sign-in method → Google.",
 };
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(error: unknown, t: Dictionary): string {
   if (error instanceof FirebaseError) {
-    return ERROR_MESSAGES[error.code] ?? "Une erreur est survenue. Réessaie.";
+    const messages: Record<string, string> = {
+      "auth/email-already-in-use": t.connexion.errorEmailInUse,
+      "auth/weak-password": t.connexion.errorWeakPassword,
+      "auth/invalid-email": t.connexion.errorInvalidEmail,
+      "auth/invalid-credential": t.connexion.errorInvalidCredential,
+      "auth/wrong-password": t.connexion.errorInvalidCredential,
+      "auth/user-not-found": t.connexion.errorInvalidCredential,
+      "auth/too-many-requests": t.connexion.errorTooManyRequests,
+      "auth/popup-closed-by-user": t.connexion.errorPopupClosed,
+      "auth/cancelled-popup-request": t.connexion.errorPopupClosed,
+      "auth/popup-blocked": t.connexion.errorPopupBlocked,
+      ...DEV_ONLY_ERROR_MESSAGES,
+    };
+    return messages[error.code] ?? t.connexion.errorGeneric;
   }
   if (error instanceof Error) {
     // Nos propres erreurs (ex. configuration Firebase manquante) portent déjà
     // un message clair et actionnable : on l'affiche tel quel.
     return error.message;
   }
-  return "Une erreur est survenue. Réessaie.";
+  return t.connexion.errorGeneric;
 }
 
 function PersonFieldIcon() {
@@ -143,6 +149,7 @@ export default function ConnexionPage() {
   const [toast, setToast] = useState(false);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [redirectTarget, setRedirectTarget] = useState("/packs");
+  const { t } = useTranslations();
 
   useEffect(() => {
     if (user) {
@@ -183,21 +190,19 @@ export default function ConnexionPage() {
 
     if (isSignUp) {
       if (!isValidPseudoFormat(pseudoValue.trim())) {
-        setError(
-          "Le pseudo doit contenir entre 3 et 20 caractères (lettres, chiffres, espaces, - ou _) et ne peut pas être une adresse e-mail.",
-        );
+        setError(t.connexion.errorPseudoFormat);
         return;
       }
       if (!PASSWORD_PATTERN.test(password)) {
-        setError("Le mot de passe doit contenir au moins 8 caractères, avec une lettre et un chiffre.");
+        setError(t.connexion.errorPasswordFormat);
         return;
       }
       if (password !== confirmPassword) {
-        setError("Les mots de passe ne correspondent pas.");
+        setError(t.connexion.errorPasswordMismatch);
         return;
       }
       if (!acceptedTerms) {
-        setError("Merci d'accepter les CGV et la politique de confidentialité.");
+        setError(t.connexion.errorAcceptTerms);
         return;
       }
     }
@@ -238,7 +243,7 @@ export default function ConnexionPage() {
       }
     } catch (err) {
       console.error(err);
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t));
       setLoading(false);
     }
   }
@@ -264,7 +269,7 @@ export default function ConnexionPage() {
       router.replace(redirectTarget);
     } catch (err) {
       console.error(err);
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t));
       setGoogleLoading(false);
     }
   }
@@ -279,7 +284,7 @@ export default function ConnexionPage() {
       setResetSent(true);
     } catch (err) {
       console.error(err);
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t));
     } finally {
       setResetLoading(false);
     }
@@ -290,7 +295,7 @@ export default function ConnexionPage() {
       <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/" className={styles.backButton} aria-label="Retour à l'accueil">
+          <Link href="/" className={styles.backButton} aria-label={t.connexion.back}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
               <path
                 d="M15 5 8 12l7 7"
@@ -307,7 +312,7 @@ export default function ConnexionPage() {
             type="button"
             className={styles.settingsButton}
             onClick={handleLocked}
-            aria-label="Réglages"
+            aria-label={t.connexion.settings}
           >
             <SettingsGearIcon />
           </button>
@@ -322,9 +327,7 @@ export default function ConnexionPage() {
               size={64}
             />
             <h1 className={styles.title}>{ENTRE_NOUS.name}</h1>
-            <p className={styles.intro}>
-              {isSignUp ? "Crée ton espace pour commencer." : "Connecte-toi pour accéder à ton espace."}
-            </p>
+            <p className={styles.intro}>{isSignUp ? t.connexion.introSignUp : t.connexion.introSignIn}</p>
 
             <div className={styles.card}>
               <div className={styles.tabs}>
@@ -333,14 +336,14 @@ export default function ConnexionPage() {
                   className={`${styles.tab} ${!isSignUp ? styles.tabActive : ""}`}
                   onClick={() => switchMode(false)}
                 >
-                  Connexion
+                  {t.connexion.tabSignIn}
                 </button>
                 <button
                   type="button"
                   className={`${styles.tab} ${isSignUp ? styles.tabActive : ""}`}
                   onClick={() => switchMode(true)}
                 >
-                  Inscription
+                  {t.connexion.tabSignUp}
                 </button>
               </div>
 
@@ -353,7 +356,7 @@ export default function ConnexionPage() {
                       required
                       minLength={3}
                       maxLength={20}
-                      placeholder="Pseudo (3 à 20 caractères)"
+                      placeholder={t.connexion.placeholderPseudo}
                       className={styles.input}
                       value={pseudoValue}
                       onChange={(event) => setPseudoValue(event.target.value)}
@@ -367,7 +370,7 @@ export default function ConnexionPage() {
                   <input
                     type="email"
                     required
-                    placeholder="Adresse e-mail"
+                    placeholder={t.connexion.placeholderEmail}
                     className={styles.input}
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
@@ -381,7 +384,7 @@ export default function ConnexionPage() {
                     type={showPassword ? "text" : "password"}
                     required
                     minLength={isSignUp ? 8 : 6}
-                    placeholder="Mot de passe"
+                    placeholder={t.connexion.placeholderPassword}
                     className={styles.input}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
@@ -391,13 +394,13 @@ export default function ConnexionPage() {
                     type="button"
                     className={styles.eyeToggle}
                     onClick={() => setShowPassword((previous) => !previous)}
-                    aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                    aria-label={showPassword ? t.connexion.hidePassword : t.connexion.showPassword}
                     aria-pressed={showPassword}
                   >
                     <EyeToggleIcon visible={showPassword} />
                   </button>
                 </div>
-                {isSignUp && <p className={styles.hint}>8 caractères minimum, avec une lettre et un chiffre.</p>}
+                {isSignUp && <p className={styles.hint}>{t.connexion.passwordHint}</p>}
 
                 {isSignUp && (
                   <div className={styles.field}>
@@ -406,7 +409,7 @@ export default function ConnexionPage() {
                       type={showConfirmPassword ? "text" : "password"}
                       required
                       minLength={8}
-                      placeholder="Confirmer le mot de passe"
+                      placeholder={t.connexion.placeholderConfirmPassword}
                       className={styles.input}
                       value={confirmPassword}
                       onChange={(event) => setConfirmPassword(event.target.value)}
@@ -416,7 +419,7 @@ export default function ConnexionPage() {
                       type="button"
                       className={styles.eyeToggle}
                       onClick={() => setShowConfirmPassword((previous) => !previous)}
-                      aria-label={showConfirmPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                      aria-label={showConfirmPassword ? t.connexion.hidePassword : t.connexion.showPassword}
                       aria-pressed={showConfirmPassword}
                     >
                       <EyeToggleIcon visible={showConfirmPassword} />
@@ -434,13 +437,13 @@ export default function ConnexionPage() {
                     />
                     <span className={styles.checkbox} aria-hidden="true" />
                     <span>
-                      J&apos;accepte les{" "}
+                      {t.connexion.acceptTerms}{" "}
                       <Link href="/cgv" target="_blank" className={styles.termsLink}>
-                        CGV
+                        {t.connexion.cgv}
                       </Link>{" "}
-                      et la{" "}
+                      {t.connexion.and}{" "}
                       <Link href="/confidentialite" target="_blank" className={styles.termsLink}>
-                        politique de confidentialité
+                        {t.connexion.privacy}
                       </Link>
                       .
                     </span>
@@ -454,7 +457,7 @@ export default function ConnexionPage() {
                         onChange={(event) => setRememberMe(event.target.checked)}
                       />
                       <span className={styles.checkbox} aria-hidden="true" />
-                      Se souvenir de moi
+                      {t.connexion.rememberMe}
                     </label>
                     <button
                       type="button"
@@ -465,13 +468,13 @@ export default function ConnexionPage() {
                         setMode("forgot");
                       }}
                     >
-                      Mot de passe oublié ?
+                      {t.connexion.forgotPassword}
                     </button>
                   </div>
                 )}
 
                 <button type="submit" className={styles.submitButton} disabled={loading}>
-                  {loading ? "Un instant..." : isSignUp ? "Créer mon compte" : "Se connecter"}
+                  {loading ? t.connexion.submitBusy : isSignUp ? t.connexion.submitSignUp : t.connexion.submitSignIn}
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -481,7 +484,7 @@ export default function ConnexionPage() {
               {error && <p className={styles.error}>{error}</p>}
 
               <div className={styles.divider}>
-                <span>ou</span>
+                <span>{t.connexion.or}</span>
               </div>
 
               <button
@@ -491,14 +494,14 @@ export default function ConnexionPage() {
                 disabled={googleLoading}
               >
                 <GoogleIcon />
-                {googleLoading ? "Un instant..." : "Continuer avec Google"}
+                {googleLoading ? t.connexion.submitBusy : t.connexion.continueWithGoogle}
               </button>
 
               {isSignUp && (
                 <p className={styles.switchLink}>
-                  Déjà un compte ?{" "}
+                  {t.connexion.alreadyAccount}{" "}
                   <button type="button" className={styles.switchLinkButton} onClick={() => switchMode(false)}>
-                    Se connecter
+                    {t.connexion.signIn}
                   </button>
                 </p>
               )}
@@ -518,11 +521,8 @@ export default function ConnexionPage() {
                     <path d="M3 7l9 6 9-6" stroke="var(--color-v2-navy)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <h2 className={styles.forgotTitle}>C&apos;est envoyé !</h2>
-                <p className={styles.forgotText}>
-                  Si un compte correspond à cette adresse, vous recevrez un e-mail contenant les
-                  instructions pour réinitialiser votre mot de passe.
-                </p>
+                <h2 className={styles.forgotTitle}>{t.connexion.sentTitle}</h2>
+                <p className={styles.forgotText}>{t.connexion.sentText}</p>
                 <button
                   type="button"
                   className={styles.submitButton}
@@ -531,23 +531,20 @@ export default function ConnexionPage() {
                     setResetSent(false);
                   }}
                 >
-                  Retour à la connexion
+                  {t.connexion.backToSignIn}
                 </button>
               </div>
             ) : (
               <div className={styles.forgotPanel}>
-                <h2 className={styles.forgotTitle}>Mot de passe oublié ?</h2>
-                <p className={styles.forgotText}>
-                  Pas de souci. Indiquez votre adresse e-mail et nous vous enverrons un lien pour
-                  réinitialiser votre mot de passe.
-                </p>
+                <h2 className={styles.forgotTitle}>{t.connexion.forgotTitle}</h2>
+                <p className={styles.forgotText}>{t.connexion.forgotText}</p>
                 <form className={styles.form} onSubmit={handleForgotPassword}>
                   <div className={styles.field}>
                     <EnvelopeFieldIcon />
                     <input
                       type="email"
                       required
-                      placeholder="Adresse e-mail"
+                      placeholder={t.connexion.placeholderEmail}
                       className={styles.input}
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
@@ -556,7 +553,7 @@ export default function ConnexionPage() {
                   </div>
                   {error && <p className={styles.error}>{error}</p>}
                   <button type="submit" className={styles.submitButton} disabled={resetLoading}>
-                    {resetLoading ? "Un instant..." : "Envoyer le lien"}
+                    {resetLoading ? t.connexion.submitBusy : t.connexion.sendLink}
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
                       <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -570,7 +567,7 @@ export default function ConnexionPage() {
                     setMode("form");
                   }}
                 >
-                  ← Retour à la connexion
+                  ← {t.connexion.backToSignIn}
                 </button>
               </div>
             )}
