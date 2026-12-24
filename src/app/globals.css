@@ -1,4 +1,25 @@
 :root {
+  /* Nouvelle identité ("refonte design", décembre 2026 — préfixe rd- pour ne
+     jamais entrer en collision avec les tokens existants ci-dessous, dont les
+     noms --color-ink/--color-paper sont déjà pris par l'ancien système avec
+     des valeurs différentes). Style affiche : fond blanc fixe, pas de mode
+     sombre. À mesure que chaque écran bascule vers ce système (phase 2), ses
+     anciens tokens devenus inutiles sont supprimés — jamais une 4e couche
+     ajoutée par-dessus les précédentes. */
+  --rd-paper: #ffffff;
+  --rd-ink: #2a0a1e;
+  --rd-fuchsia: #e4006c;
+  --rd-text-secondary: #6b5260;
+  --rd-field-placeholder: #9b8590;
+
+  /* Catégories : texte toujours en --rd-ink, sauf Spirituelle et Défi (texte
+     blanc --rd-paper) — jamais de blanc sur Douce/Profonde/Décalée. */
+  --rd-spirituelle: #7a3fb0;
+  --rd-douce: #f7b6d2;
+  --rd-profonde: #e86aa6;
+  --rd-defi: #e4006c;
+  --rd-decalee: #c9a7f0;
+
   /* Fixes, jamais inversées par le mode sombre : pour le texte qui doit
      rester lisible sur un fond pastel/vif qui, lui, ne change pas de teinte
      en sombre (badges et boutons sur fond de catégorie ou de pack...). */

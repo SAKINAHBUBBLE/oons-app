@@ -1,5 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Caveat, Fredoka, Lora } from "next/font/google";
+import {
+  Nunito,
+  Caveat,
+  Fredoka,
+  Lora,
+  Anton,
+  DM_Sans,
+  Caveat_Brush,
+  Reenie_Beanie,
+  Nanum_Pen_Script,
+} from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Header } from "@/components/layout/Header";
 import { AppLaunchSplash } from "@/components/splash/AppLaunchSplash";
@@ -42,6 +52,43 @@ const lora = Lora({
   subsets: ["latin"],
   weight: "variable",
   style: ["normal", "italic"],
+});
+
+// Nouvelle identité ("refonte design", préfixe rd-) : chargées en plus des
+// polices existantes, pas à leur place — tant que tous les écrans n'ont pas
+// basculé (phase 2), les deux systèmes coexistent. Anton pour les titres en
+// capitales et les chiffres géants, DM Sans pour le reste de l'interface.
+const anton = Anton({
+  variable: "--font-rd-anton",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-rd-dm-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "700", "800"],
+});
+
+// Trois candidates pour l'annotation manuscrite ("à toi !", "chiche ?"...) :
+// chargées toutes les trois le temps de la comparaison en phase 0, une seule
+// restera une fois le choix fait.
+const caveatBrush = Caveat_Brush({
+  variable: "--font-rd-hand-caveat-brush",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const reenieBeanie = Reenie_Beanie({
+  variable: "--font-rd-hand-reenie-beanie",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const nanumPenScript = Nanum_Pen_Script({
+  variable: "--font-rd-hand-nanum-pen-script",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const SITE_URL = "https://oons.fr";
@@ -93,7 +140,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${nunito.variable} ${caveat.variable} ${fredoka.variable} ${lora.variable}`}
+      className={`${nunito.variable} ${caveat.variable} ${fredoka.variable} ${lora.variable} ${anton.variable} ${dmSans.variable} ${caveatBrush.variable} ${reenieBeanie.variable} ${nanumPenScript.variable}`}
     >
       <head>
         <link rel="preload" as="image" href="/brand/oons-logo-primary.svg" type="image/svg+xml" />
