@@ -1,0 +1,33 @@
+.nav {
+  display: flex;
+  height: 70px;
+  border-top: 1.5px solid var(--rd-ink);
+  background: var(--rd-paper);
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-right: 1.5px solid var(--rd-ink);
+  background: var(--rd-paper);
+  color: var(--rd-ink);
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tab:last-child {
+  border-right: none;
+}
+
+.tabActive {
+  background: var(--rd-ink);
+  color: var(--rd-paper);
+}
