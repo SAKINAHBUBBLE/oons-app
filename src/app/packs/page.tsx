@@ -2,14 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
-import { PackCardV2 } from "@/components/packs/PackCardV2";
+import Link from "next/link";
+import Image from "next/image";
 import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePseudoStatus } from "@/lib/pseudo";
 import { fetchNotifiedPackIds, notifyForPack } from "@/lib/packNotify";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
+import { RdStamp } from "@/components/rd/RdStamp";
+import { RdGiantNumber } from "@/components/rd/RdGiantNumber";
+import { RdSheet } from "@/components/rd/RdSheet";
+import { RdButton } from "@/components/rd/RdButton";
 import styles from "./page.module.css";
+
+function numberFor(index: number): string {
+  return String(index + 1).padStart(2, "0");
+}
 
 export default function PacksPage() {
   const router = useRouter();
@@ -52,59 +60,63 @@ export default function PacksPage() {
     return null;
   }
 
+  const openPack = PACKS_V2.find((item) => item.id === openPackId);
+  const alreadyNotified = openPack ? notifiedPackIds.includes(openPack.id) : false;
+
   return (
     <main className={styles.page}>
-      <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
-          <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
+          <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+          <Link href="/app/parametres" className={styles.menuLink}>
+            {t.packs.menu}
+          </Link>
         </div>
 
-        <h1 className={styles.title}>{t.packs.title}</h1>
-        <p className={styles.subtitle}>{t.packs.subtitle}</p>
+        <p className={styles.sectionLabel}>{t.packs.chooseUniverse}</p>
 
-        <div className={styles.grid}>
-          {PACKS_V2.map((pack) => (
-            <PackCardV2 key={pack.id} pack={pack} onLocked={() => setOpenPackId(pack.id)} />
-          ))}
+        <div className={styles.list}>
+          {PACKS_V2.map((pack, index) =>
+            pack.status === "active" ? (
+              <Link key={pack.id} href={pack.href} className={styles.featuredCard}>
+                <RdStamp variant="outline" className={styles.featuredAvailable}>
+                  {t.packs.available}
+                </RdStamp>
+                <RdGiantNumber variant="filled" fillColor="var(--rd-paper)" className={styles.featuredNumber}>
+                  {numberFor(index)}
+                </RdGiantNumber>
+                <span className={styles.featuredName}>{pack.name}</span>
+                <span className={styles.featuredPlay}>
+                  {t.packs.play}
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </Link>
+            ) : (
+              <button key={pack.id} type="button" className={styles.row} onClick={() => setOpenPackId(pack.id)}>
+                <span className={styles.rowNumber}>{numberFor(index)}</span>
+                <span className={styles.rowName}>{pack.name}</span>
+                <RdStamp variant="outline">{t.packs.comingSoon}</RdStamp>
+              </button>
+            ),
+          )}
         </div>
       </div>
 
-      {openPackId &&
-        (() => {
-          const pack = PACKS_V2.find((item) => item.id === openPackId);
-          if (!pack) return null;
-          const alreadyNotified = notifiedPackIds.includes(pack.id);
-          return (
-            <div className={styles.notifyOverlay} role="dialog" aria-modal="true">
-              <div className={styles.notifyPanel}>
-                <button
-                  type="button"
-                  className={styles.notifyClose}
-                  onClick={() => setOpenPackId(null)}
-                  aria-label={t.packs.notifyClose}
-                >
-                  ×
-                </button>
-                <p className={styles.notifyTitle}>{pack.name}</p>
-                <p className={styles.notifyText}>
-                  {alreadyNotified ? t.packs.notifyAlready : t.packs.notifyNotYet}
-                </p>
-                {!alreadyNotified && (
-                  <button
-                    type="button"
-                    className={styles.notifyButton}
-                    onClick={() => handleNotify(pack.id)}
-                    disabled={notifyBusy}
-                  >
-                    {notifyBusy ? t.packs.notifyButtonBusy : t.packs.notifyButton}
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })()}
+      <RdSheet open={!!openPack} onClose={() => setOpenPackId(null)} title={openPack?.name ?? ""}>
+        {openPack && (
+          <div className={styles.sheetBody}>
+            <p className={styles.sheetTitle}>{openPack.name}</p>
+            <p className={styles.sheetText}>{alreadyNotified ? t.packs.notifyAlready : t.packs.notifyNotYet}</p>
+            {!alreadyNotified && (
+              <RdButton fullWidth disabled={notifyBusy} onClick={() => handleNotify(openPack.id)}>
+                {notifyBusy ? t.packs.notifyButtonBusy : t.packs.notifyButton}
+              </RdButton>
+            )}
+          </div>
+        )}
+      </RdSheet>
     </main>
   );
 }

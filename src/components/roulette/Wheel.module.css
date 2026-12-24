@@ -6,29 +6,6 @@
   gap: clamp(16px, 4vh, 28px);
 }
 
-.soundToggle {
-  position: absolute;
-  top: 0;
-  right: 6%;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: 50%;
-  background: var(--color-v2-cream);
-  color: var(--color-v2-navy);
-  opacity: 0.75;
-  box-shadow: 0 4px 10px rgba(22, 38, 74, 0.1);
-  cursor: pointer;
-}
-
-.soundToggle:hover {
-  opacity: 1;
-}
-
 .pointer {
   width: 0;
   height: 0;
@@ -114,22 +91,5 @@
 }
 
 .spinButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 32px;
-  border-radius: 999px;
-  border: none;
-  font-family: var(--font-fraunces), serif;
-  font-size: 17px;
-  font-weight: 600;
-  cursor: pointer;
-  background: linear-gradient(135deg, var(--color-v2-coral), var(--color-v2-coral-strong));
-  color: #fff;
-  box-shadow: 0 10px 22px rgba(249, 126, 104, 0.35);
-}
-
-.spinButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  margin-top: 8px;
 }

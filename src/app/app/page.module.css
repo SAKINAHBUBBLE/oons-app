@@ -3,116 +3,72 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  align-items: center;
-  padding: clamp(18px, 4vh, 32px) 20px 12px;
-  overflow: hidden;
-  background: var(--color-v2-cream);
-}
-
-/* Fond minimal "Minimal Premium" : uniquement de grandes formes très
-   diffuses dans les angles, rendu vaporeux via un flou important. Aucun
-   petit motif décoratif (pas de feuille, étoile, cœur, trait, confetti). */
-.v2Blob {
-  position: absolute;
-  z-index: 0;
-  width: 55vw;
-  height: 55vw;
-  max-width: 380px;
-  max-height: 380px;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.85;
-  pointer-events: none;
-}
-
-.v2Blob[data-position="top-left"] {
-  top: -22%;
-  left: -22%;
-  background: radial-gradient(circle, var(--color-v2-blob-pink), transparent 70%);
-}
-
-.v2Blob[data-position="top-right"] {
-  top: -18%;
-  right: -22%;
-  background: radial-gradient(circle, var(--color-v2-blob-butter), transparent 70%);
-}
-
-.v2Blob[data-position="bottom-left"] {
-  bottom: -20%;
-  left: -20%;
-  background: radial-gradient(circle, var(--color-v2-blob-peach), transparent 70%);
-}
-
-.v2Blob[data-position="bottom-right"] {
-  bottom: -22%;
-  right: -20%;
-  background: radial-gradient(circle, var(--color-v2-blob-lavender), transparent 70%);
+  background: var(--rd-paper);
 }
 
 .content {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
   width: 100%;
-  max-width: 420px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 20px 12px;
   flex: 1;
 }
 
 .topBar {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-bottom: 4px;
-}
-
-.backButton,
-.infoButton,
-.settingsButton {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: transparent;
-  color: var(--color-v2-navy);
-  opacity: 0.8;
-  cursor: pointer;
-}
-
-.backButton {
-  left: 0;
-}
-
-.infoButton {
-  right: 44px;
-  opacity: 0.7;
-}
-
-.settingsButton {
-  right: 0;
-  opacity: 0.7;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
 .headerLogo {
-  height: 90px;
+  height: 34px;
   width: auto;
 }
 
-.title {
-  margin-top: 22px;
-  margin-bottom: 28px;
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(26px, 7vw, 34px);
+.packLabel {
+  margin-left: auto;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 1.25;
-  color: var(--color-v2-navy);
-  text-align: center;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rd-text-secondary);
+}
+
+.title {
+  font-family: var(--font-rd-anton), sans-serif;
+  text-transform: uppercase;
+  font-size: 38px;
+  line-height: 1.05;
+  color: var(--rd-ink);
+  margin-bottom: 8px;
+}
+
+.wheelHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.handLabel {
+  font-family: var(--font-rd-hand), cursive;
+  font-size: 22px;
+  color: var(--rd-fuchsia);
+}
+
+.soundToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  color: var(--rd-text-secondary);
+  cursor: pointer;
 }

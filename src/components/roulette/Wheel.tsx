@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import {
   ENTRE_NOUS_CATEGORIES,
   WHEEL_SEGMENTS,
@@ -8,7 +8,9 @@ import {
 } from "@/data/entre-nous-questions";
 import { CategoryIcon } from "@/components/entre-nous/CategoryIcon";
 import { computeTickDelaysMs } from "./wheelTickSchedule";
-import { isSoundEnabled, setSoundEnabled, scheduleWheelTicks, scheduleWheelStop } from "@/lib/wheelSound";
+import { scheduleWheelTicks, scheduleWheelStop } from "@/lib/wheelSound";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
+import { RdButton } from "@/components/rd/RdButton";
 import styles from "./Wheel.module.css";
 
 const CATEGORY_BY_ID = Object.fromEntries(
@@ -72,13 +74,7 @@ export const Wheel = forwardRef<WheelHandle, WheelProps>(function Wheel(
 ) {
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
-  // Valeur par défaut alignée sur le rendu serveur ; corrigée juste après le
-  // montage (localStorage n'existe pas côté serveur).
-  const [soundEnabled, setSoundEnabledState] = useState(true);
-
-  useEffect(() => {
-    setSoundEnabledState(isSoundEnabled());
-  }, []);
+  const { t } = useTranslations();
 
   function handleSpin() {
     if (spinning || disabled) return;
@@ -115,12 +111,6 @@ export const Wheel = forwardRef<WheelHandle, WheelProps>(function Wheel(
     }, SPIN_DURATION_MS);
   }
 
-  function toggleSound() {
-    const next = !soundEnabled;
-    setSoundEnabledState(next);
-    setSoundEnabled(next);
-  }
-
   useImperativeHandle(ref, () => ({
     spin: () => {
       // Déclenché juste après une navigation (retour depuis une question, ou
@@ -141,42 +131,6 @@ export const Wheel = forwardRef<WheelHandle, WheelProps>(function Wheel(
 
   return (
     <div className={styles.wrapper}>
-      <button
-        type="button"
-        className={styles.soundToggle}
-        onClick={toggleSound}
-        aria-label={soundEnabled ? "Couper le son de la roue" : "Activer le son de la roue"}
-        aria-pressed={!soundEnabled}
-      >
-        {soundEnabled ? (
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
-            <path
-              d="M16.5 8.5a5 5 0 010 7"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-            <path
-              d="M19 6a8.5 8.5 0 010 12"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              opacity="0.6"
-            />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
-            <path
-              d="M16 9l5 6M21 9l-5 6"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
-      </button>
       <div className={styles.pointer} />
       <div className={styles.wheelContainer}>
         <div
@@ -218,29 +172,15 @@ export const Wheel = forwardRef<WheelHandle, WheelProps>(function Wheel(
           className={styles.hub}
           onClick={handleSpin}
           disabled={spinning || disabled}
-          aria-label="Lancer la roue"
+          aria-label={t.wheel.spin}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- asset recadré depuis l'image de référence, pas d'optimisation Next nécessaire pour un petit logo statique */}
           <img className={styles.hubLogo} src="/brand/oons-logo-primary.svg" alt="" />
         </button>
       </div>
-      <button
-        type="button"
-        className={styles.spinButton}
-        onClick={handleSpin}
-        disabled={spinning || disabled}
-      >
-        {spinning ? "La roue tourne..." : "Lancer la roue"}
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-          <path
-            d="M4 12a8 8 0 0113.66-5.66M20 12a8 8 0 01-13.66 5.66"
-            stroke="#fff"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path d="M17 4v3.5h-3.5M7 20v-3.5h3.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <RdButton className={styles.spinButton} fullWidth onClick={handleSpin} disabled={spinning || disabled}>
+        {spinning ? t.wheel.spinning : t.wheel.spin}
+      </RdButton>
     </div>
   );
 });

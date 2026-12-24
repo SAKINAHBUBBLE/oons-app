@@ -9,8 +9,11 @@ import type { Locale } from "@/lib/locale";
 const fr = {
     nav: { home: "Accueil", favorites: "Favoris", profile: "Profil" },
     packs: {
-      title: "On commence par quoi ?",
-      subtitle: "Des univers pour se rapprocher.",
+      menu: "Menu",
+      chooseUniverse: "Choisis ton univers",
+      available: "Disponible",
+      play: "Jouer",
+      comingSoon: "Bientôt",
       notifyClose: "Fermer",
       notifyNotYet: "Ce pack n'est pas encore disponible. Laisse-nous te prévenir par e-mail dès qu'il sera prêt.",
       notifyAlready: "C'est noté, tu seras prévenue par e-mail dès que ce pack sera disponible.",
@@ -97,11 +100,14 @@ const fr = {
       close: "Fermer",
     },
     appHome: {
-      back: "Retour aux packs",
-      rules: "Revoir la règle du jeu",
-      settings: "Réglages",
-      title1: "Et si on laissait",
-      title2: "la roue choisir ?",
+      title1: "On se laisse",
+      title2: "surprendre ?",
+    },
+    wheel: {
+      spin: "Lancer le tirage",
+      spinning: "Ça tourne…",
+      muteLabel: "Couper le son",
+      unmuteLabel: "Remettre le son",
     },
     fin: {
       title: "Merci d'avoir joué 🧡",
@@ -180,9 +186,13 @@ export type Dictionary = typeof fr;
 
 const en: Dictionary = {
     nav: { home: "Home", favorites: "Favorites", profile: "Profile" },
+    // EN provisoire, à relire : menu, chooseUniverse, available, play.
     packs: {
-      title: "Where shall we start?",
-      subtitle: "Worlds to bring you closer.",
+      menu: "Menu",
+      chooseUniverse: "Choose your universe",
+      available: "Available",
+      play: "Play",
+      comingSoon: "Coming soon",
       notifyClose: "Close",
       notifyNotYet: "This pack isn't available yet. Let us notify you by email as soon as it's ready.",
       notifyAlready: "Noted — you'll be notified by email as soon as this pack is available.",
@@ -271,11 +281,16 @@ const en: Dictionary = {
       close: "Close",
     },
     appHome: {
-      back: "Back to packs",
-      rules: "Review the rules",
-      settings: "Settings",
-      title1: "What if we let",
-      title2: "the wheel decide?",
+      title1: "Let's be",
+      title2: "surprised?",
+    },
+    // EN provisoire, à relire : wheel.spin, wheel.spinning, wheel.muteLabel,
+    // wheel.unmuteLabel.
+    wheel: {
+      spin: "Spin the wheel",
+      spinning: "Spinning…",
+      muteLabel: "Mute sound",
+      unmuteLabel: "Unmute sound",
     },
     fin: {
       title: "Thanks for playing 🧡",

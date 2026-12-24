@@ -3,19 +3,42 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
-import Link from "next/link";
-import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
-import { InfoIcon } from "@/components/icons/InfoIcon";
-import { BottomNav } from "@/components/layout/BottomNav";
+import Image from "next/image";
+import { RdBottomNav } from "@/components/rd/RdBottomNav";
 import { Wheel, type WheelHandle } from "@/components/roulette/Wheel";
 import { WheelOnboardingOverlay } from "@/components/onboarding/WheelOnboardingOverlay";
+import { PACKS_V2 } from "@/data/packs-v2";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { prefetchQuestion } from "@/lib/questionProgress";
 import { peekOnboardingNeeded, clearOnboardingNeeded } from "@/lib/onboarding";
+import { isSoundEnabled, setSoundEnabled } from "@/lib/wheelSound";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
+import { RdHighlight } from "@/components/rd/RdHighlight";
 import styles from "./page.module.css";
+
+const ENTRE_NOUS_INDEX = PACKS_V2.findIndex((pack) => pack.id === "entre-nous");
+const ENTRE_NOUS = PACKS_V2[ENTRE_NOUS_INDEX];
+
+function SoundOnIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+      <path d="M16.5 8.5a5 5 0 010 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M19 6a8.5 8.5 0 010 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.6" />
+    </svg>
+  );
+}
+
+function SoundOffIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+      <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export default function AppHome() {
   const router = useRouter();
@@ -24,6 +47,9 @@ export default function AppHome() {
   const wheelRef = useRef<WheelHandle>(null);
   const needsOnboardingRef = useRef(false);
   const [onboardingStep, setOnboardingStep] = useState<"poem" | "rules" | null>(null);
+  // Valeur par défaut alignée sur le rendu serveur ; corrigée juste après le
+  // montage (localStorage n'existe pas côté serveur).
+  const [soundOn, setSoundOn] = useState(true);
   const { t } = useTranslations();
 
   useEffect(() => {
@@ -36,6 +62,8 @@ export default function AppHome() {
 
   useEffect(() => {
     needsOnboardingRef.current = peekOnboardingNeeded();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture localStorage, indisponible au rendu serveur
+    setSoundOn(isSoundEnabled());
   }, []);
 
   useEffect(() => {
@@ -86,56 +114,52 @@ export default function AppHome() {
     wheelRef.current?.spin();
   }
 
+  function toggleSound() {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+  }
+
   if (!user || hasPurchased !== true) {
     return null;
   }
 
   return (
     <main className={styles.page}>
-      <div className={styles.v2Blob} data-position="top-left" />
-      <div className={styles.v2Blob} data-position="top-right" />
-      <div className={styles.v2Blob} data-position="bottom-left" />
-      <div className={styles.v2Blob} data-position="bottom-right" />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/packs" className={styles.backButton} aria-label={t.appHome.back}>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
-              <path
-                d="M15 5 8 12l7 7"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset recadré depuis l'image de référence, pas d'optimisation Next nécessaire pour un petit logo statique */}
-          <img className={styles.headerLogo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/bienvenue/joker" className={styles.infoButton} aria-label={t.appHome.rules}>
-            <InfoIcon />
-          </Link>
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label={t.appHome.settings}>
-            <SettingsGearIcon />
-          </Link>
+          <Image className={styles.headerLogo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+          <span className={styles.packLabel}>
+            {ENTRE_NOUS.name} · N°{ENTRE_NOUS_INDEX + 1}
+          </span>
         </div>
 
         <h1 className={styles.title}>
           {t.appHome.title1}
           <br />
-          {t.appHome.title2}
+          <RdHighlight>{t.appHome.title2}</RdHighlight>
         </h1>
+
+        <div className={styles.wheelHeader}>
+          <span className={styles.handLabel}>à toi !</span>
+          <button
+            type="button"
+            className={styles.soundToggle}
+            onClick={toggleSound}
+            aria-label={soundOn ? t.wheel.muteLabel : t.wheel.unmuteLabel}
+            aria-pressed={!soundOn}
+          >
+            {soundOn ? <SoundOnIcon /> : <SoundOffIcon />}
+          </button>
+        </div>
 
         <Wheel ref={wheelRef} onLand={handleLand} onSpinAttempt={handleSpinAttempt} />
       </div>
 
-      <BottomNav />
+      <RdBottomNav />
 
       {onboardingStep && (
-        <WheelOnboardingOverlay
-          step={onboardingStep}
-          onNext={handlePoemNext}
-          onFinish={handleOnboardingFinish}
-        />
+        <WheelOnboardingOverlay step={onboardingStep} onNext={handlePoemNext} onFinish={handleOnboardingFinish} />
       )}
     </main>
   );
