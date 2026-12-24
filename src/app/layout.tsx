@@ -1,15 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Nunito,
-  Caveat,
-  Fredoka,
-  Lora,
-  Anton,
-  DM_Sans,
-  Caveat_Brush,
-  Reenie_Beanie,
-  Nanum_Pen_Script,
-} from "next/font/google";
+import { Nunito, Caveat, Fredoka, Lora, Anton, DM_Sans, Caveat_Brush } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Header } from "@/components/layout/Header";
 import { AppLaunchSplash } from "@/components/splash/AppLaunchSplash";
@@ -70,23 +60,10 @@ const dmSans = DM_Sans({
   weight: ["400", "500", "700", "800"],
 });
 
-// Trois candidates pour l'annotation manuscrite ("à toi !", "chiche ?"...) :
-// chargées toutes les trois le temps de la comparaison en phase 0, une seule
-// restera une fois le choix fait.
+// Annotation manuscrite ("à toi !", "chiche ?"...) : Caveat Brush retenue
+// après comparaison avec Reenie Beanie et Nanum Pen Script (phase 0).
 const caveatBrush = Caveat_Brush({
-  variable: "--font-rd-hand-caveat-brush",
-  subsets: ["latin"],
-  weight: "400",
-});
-
-const reenieBeanie = Reenie_Beanie({
-  variable: "--font-rd-hand-reenie-beanie",
-  subsets: ["latin"],
-  weight: "400",
-});
-
-const nanumPenScript = Nanum_Pen_Script({
-  variable: "--font-rd-hand-nanum-pen-script",
+  variable: "--font-rd-hand",
   subsets: ["latin"],
   weight: "400",
 });
@@ -140,7 +117,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${nunito.variable} ${caveat.variable} ${fredoka.variable} ${lora.variable} ${anton.variable} ${dmSans.variable} ${caveatBrush.variable} ${reenieBeanie.variable} ${nanumPenScript.variable}`}
+      className={`${nunito.variable} ${caveat.variable} ${fredoka.variable} ${lora.variable} ${anton.variable} ${dmSans.variable} ${caveatBrush.variable}`}
     >
       <head>
         <link rel="preload" as="image" href="/brand/oons-logo-primary.svg" type="image/svg+xml" />

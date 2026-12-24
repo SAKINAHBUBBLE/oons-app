@@ -33,6 +33,9 @@ export const RdButton = forwardRef<HTMLButtonElement, RdButtonProps>(function Rd
       ref={ref}
       type="button"
       className={`${styles.button} ${variantClass} ${fullWidth ? styles.fullWidth : ""} ${className ?? ""}`}
+      // Sans écouteur tactile, Safari iOS n'applique jamais :active (donc
+      // jamais l'effet d'enfoncement) sur un simple tap.
+      onTouchStart={() => {}}
       {...rest}
     >
       {children}
