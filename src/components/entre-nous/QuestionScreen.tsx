@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
-import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
-import { BottomNav } from "@/components/layout/BottomNav";
-import { CategoryIcon } from "@/components/entre-nous/CategoryIcon";
-import { QuestionTimer } from "@/components/entre-nous/QuestionTimer";
+import Image from "next/image";
+import { RdBottomNav } from "@/components/rd/RdBottomNav";
+import { RdStamp } from "@/components/rd/RdStamp";
+import { RdGiantNumber } from "@/components/rd/RdGiantNumber";
+import { RdButton } from "@/components/rd/RdButton";
 import { HeartIcon } from "@/components/icons/HeartIcon";
 import { ShareButton } from "@/components/entre-nous/ShareButton";
-import { QUESTION_SCREENS } from "@/data/question-screens";
+import { QuestionTimer } from "@/components/entre-nous/QuestionTimer";
+import { CATEGORY_DESIGN } from "@/data/categoryDesign";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { pickRandomQuestion, type NormalizedQuestion } from "@/lib/roulette";
 import { pickQuestionRemote, consumePrefetchedQuestion } from "@/lib/questionProgress";
@@ -19,7 +20,7 @@ import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
 import { renderQuestionText } from "@/lib/formatQuestionText";
-import { getNextQuestionNumber } from "@/lib/questionCounter";
+import { hasFrenchVoice, onVoicesChanged, speak, stopSpeaking } from "@/lib/textToSpeech";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./QuestionScreen.module.css";
 
@@ -30,18 +31,27 @@ interface QuestionScreenProps {
   forcedQuestion?: NormalizedQuestion;
 }
 
+const MAX_FONT_SIZE = 34;
+const MIN_FONT_SIZE = 26;
+// Au-delà de cette hauteur, la carte défile plutôt que de continuer à
+// réduire la question sous la taille minimale (planche 6).
+const CARD_MAX_HEIGHT = 280;
+
 export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenProps) {
   const router = useRouter();
   const user = useAuthUser();
   const hasPurchased = usePurchaseStatus(user);
-  const config = QUESTION_SCREENS[categoryId];
+  const design = CATEGORY_DESIGN[categoryId];
   const { isFavorite, toggleFavorite } = useFavorites();
   // Tirée uniquement côté client (Math.random + localStorage) : impossible à
   // calculer côté serveur sans provoquer un écart d'hydratation, donc on
   // rend `null` au premier passage puis on tire la question après le montage.
   const [question, setQuestion] = useState<NormalizedQuestion | null>(forcedQuestion ?? null);
-  const [questionNumber, setQuestionNumber] = useState(1);
   const [showAllSeenBanner, setShowAllSeenBanner] = useState(false);
+  const [canSpeak, setCanSpeak] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [fontSize, setFontSize] = useState(MAX_FONT_SIZE);
+  const questionRef = useRef<HTMLParagraphElement>(null);
   const { t } = useTranslations();
 
   useEffect(() => {
@@ -58,12 +68,43 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
         // (le suivi "déjà vues" par compte reprendra normalement au prochain succès).
         if (!cancelled) setQuestion(pickRandomQuestion(categoryId));
       });
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- compteur de partie en sessionStorage, indisponible au rendu serveur
-    setQuestionNumber(getNextQuestionNumber());
     return () => {
       cancelled = true;
     };
   }, [categoryId, forcedQuestion, user]);
+
+  // Bouton "Écouter" masqué plutôt que cassé si aucune voix française n'est
+  // installée sur l'appareil (voir lib/textToSpeech.ts).
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture de speechSynthesis.getVoices(), indisponible au rendu serveur
+    setCanSpeak(hasFrenchVoice());
+    return onVoicesChanged(() => setCanSpeak(hasFrenchVoice()));
+  }, []);
+
+  useEffect(() => {
+    stopSpeaking();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- on arrête la lecture à chaque nouvelle question, sans dépendre d'autre chose
+    setSpeaking(false);
+  }, [question?.text]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
+
+  // Réduit automatiquement la taille de la question tant qu'elle déborde de
+  // la carte, jusqu'à MIN_FONT_SIZE ; au-delà, la carte défile (planche 6).
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- réinitialise la taille avant de re-mesurer une nouvelle question
+    setFontSize(MAX_FONT_SIZE);
+  }, [question?.text]);
+
+  useLayoutEffect(() => {
+    const el = questionRef.current;
+    if (!el || !question) return;
+    if (el.scrollHeight > CARD_MAX_HEIGHT && fontSize > MIN_FONT_SIZE) {
+      setFontSize((current) => Math.max(MIN_FONT_SIZE, current - 1));
+    }
+  }, [fontSize, question]);
 
   function handlePass() {
     // "Passer cette question" relance vraiment la roue (avec son animation),
@@ -76,6 +117,17 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
       // automatique sera simplement ignoré, sans impact critique.
     }
     router.push("/app");
+  }
+
+  function handleListen() {
+    if (!question) return;
+    if (speaking) {
+      stopSpeaking();
+      setSpeaking(false);
+      return;
+    }
+    setSpeaking(true);
+    speak(question.text, () => setSpeaking(false));
   }
 
   useEffect(() => {
@@ -96,28 +148,13 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
 
   return (
     <main className={styles.page}>
-      <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/app" className={styles.backButton} aria-label={t.question.back}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-              <path
-                d="M15 5 8 12l7 7"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
-          <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label={t.question.settings}>
-            <SettingsGearIcon />
+          <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+          <Link href="/app/parametres" className={styles.menuLink}>
+            {t.question.menu}
           </Link>
         </div>
-
-        <p className={styles.packLabel}>Entre Nous</p>
 
         {showAllSeenBanner && (
           <div className={styles.allSeenBanner} role="status">
@@ -130,45 +167,31 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
               ×
             </button>
             <p className={styles.allSeenBannerText}>{t.question.allSeenText}</p>
-            <Link href="/app/fin" className={styles.allSeenBannerCta}>
-              {t.question.allSeenCta}
-            </Link>
+            <RdButton onClick={() => router.push("/app/fin")}>{t.question.allSeenCta}</RdButton>
           </div>
         )}
 
-        <div className={styles.heroAura} style={{ background: config.auraBg }}>
-          <CategoryIcon
-            kind={categoryId}
-            accent={config.iconAccent}
-            accentStrong={config.iconAccentStrong}
-            size={110}
-          />
+        <div className={styles.cardHeader}>
+          <RdStamp variant="filled" background={design.background} textColor={design.text}>
+            {design.label}
+          </RdStamp>
+          <RdGiantNumber variant="filled" fillColor={design.background} className={styles.giantNumber}>
+            {design.number}
+          </RdGiantNumber>
         </div>
-
-        <h1 className={styles.title} style={{ color: config.color }}>
-          {config.title}
-        </h1>
-        <p className={styles.subtitle} style={{ color: config.color }}>
-          {config.baselineLines.map((line, index) => (
-            <span key={index}>
-              {line}
-              {index < config.baselineLines.length - 1 && <br />}
-            </span>
-          ))}
-        </p>
-
-        <p className={styles.questionCounter}>
-          {t.question.counter} {questionNumber}
-        </p>
+        {categoryId === "defi" && <p className={styles.chiche}>{t.question.chiche}</p>}
 
         <div className={styles.card}>
           {question ? (
-            <div className={styles.questionFadeIn}>
-              <p className={styles.question}>{renderQuestionText(question.text)}</p>
-              {question.hasTimerSupport && (
-                <QuestionTimer key={question.text} seconds={question.defaultTimerSeconds ?? 45} />
-              )}
-            </div>
+            <p
+              ref={questionRef}
+              className={styles.question}
+              style={{ fontSize }}
+              aria-live="polite"
+              aria-label={`${design.label}. ${question.text}`}
+            >
+              {renderQuestionText(question.text)}
+            </p>
           ) : (
             <div className={styles.questionLoading} aria-hidden="true">
               <span className={styles.questionLoadingBar} />
@@ -176,6 +199,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
               <span className={styles.questionLoadingBar} />
             </div>
           )}
+          {question?.hasTimerSupport && <QuestionTimer key={question.text} seconds={question.defaultTimerSeconds ?? 45} />}
         </div>
 
         {question && (
@@ -183,38 +207,39 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
             <div className={`${styles.cardActionsRow} ${styles.questionFadeIn}`}>
               <button
                 type="button"
-                className={styles.favoriteActionButton}
+                className={styles.actionItem}
                 onClick={() => toggleFavorite(categoryId, question.text)}
                 aria-pressed={isFavorite(categoryId, question.text)}
               >
                 <HeartIcon filled={isFavorite(categoryId, question.text)} strokeWidth={2.2} />
                 <span>{t.question.favorite}</span>
               </button>
-              <ShareButton categoryId={categoryId} questionText={question.text} />
+              {canSpeak && (
+                <button
+                  type="button"
+                  className={styles.actionItem}
+                  onClick={handleListen}
+                  aria-pressed={speaking}
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                    {speaking ? (
+                      <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+                    ) : (
+                      <>
+                        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+                        <path d="M16.5 8.5a5 5 0 010 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                      </>
+                    )}
+                  </svg>
+                  <span>{speaking ? t.question.stopListening : t.question.listen}</span>
+                </button>
+              )}
+              <ShareButton categoryId={categoryId} questionText={question.text} triggerClassName={styles.actionItem} />
             </div>
 
-            <button
-              type="button"
-              className={`${styles.passButton} ${styles.questionFadeIn}`}
-              onClick={handlePass}
-            >
+            <RdButton className={`${styles.passButton} ${styles.questionFadeIn}`} fullWidth onClick={handlePass}>
               {t.question.next}
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                <path
-                  d="M4 12a8 8 0 0113.66-5.66M20 12a8 8 0 01-13.66 5.66"
-                  stroke="var(--color-v2-coral)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M17 4v3.5h-3.5M7 20v-3.5h3.5"
-                  stroke="var(--color-v2-coral)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+            </RdButton>
 
             <Link href="/app/fin" className={`${styles.endGameLink} ${styles.questionFadeIn}`}>
               {t.question.endGame}
@@ -223,7 +248,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
         )}
       </div>
 
-      <BottomNav />
+      <RdBottomNav />
     </main>
   );
 }
