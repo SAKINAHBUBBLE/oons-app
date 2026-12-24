@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Image from "next/image";
+import Link from "next/link";
+import { signOut } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase";
 import { RdBottomNav } from "@/components/rd/RdBottomNav";
+import { RdButton } from "@/components/rd/RdButton";
 import { Wheel, type WheelHandle } from "@/components/roulette/Wheel";
 import { WheelOnboardingOverlay } from "@/components/onboarding/WheelOnboardingOverlay";
 import { PACKS_V2 } from "@/data/packs-v2";
@@ -16,6 +20,7 @@ import { peekOnboardingNeeded, clearOnboardingNeeded } from "@/lib/onboarding";
 import { isSoundEnabled, setSoundEnabled } from "@/lib/wheelSound";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import { RdHighlight } from "@/components/rd/RdHighlight";
+import { getPricingDisplay } from "@/data/pricing";
 import styles from "./page.module.css";
 
 const ENTRE_NOUS_INDEX = PACKS_V2.findIndex((pack) => pack.id === "entre-nous");
@@ -55,10 +60,12 @@ export default function AppHome() {
   useEffect(() => {
     if (user === null) {
       router.replace(connexionUrlWithReturn());
-    } else if (user && hasPurchased === false) {
-      router.replace("/paiement");
     }
-  }, [user, hasPurchased, router]);
+    // hasPurchased === false n'est plus redirigé automatiquement vers
+    // /paiement : l'écran "Entre Nous est verrouillé" (planche 4) s'affiche
+    // à la place (voir le rendu plus bas), avec un bouton explicite vers
+    // /paiement plutôt qu'un renvoi silencieux.
+  }, [user, router]);
 
   useEffect(() => {
     needsOnboardingRef.current = peekOnboardingNeeded();
@@ -120,8 +127,57 @@ export default function AppHome() {
     setSoundEnabled(next);
   }
 
-  if (!user || hasPurchased !== true) {
+  if (!user || hasPurchased === undefined) {
     return null;
+  }
+
+  if (hasPurchased === false) {
+    const pricing = getPricingDisplay();
+    return (
+      <main className={styles.page}>
+        <div className={styles.content}>
+          <div className={styles.topBar}>
+            <Image className={styles.headerLogo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+            <span className={styles.packLabel}>{ENTRE_NOUS.name}</span>
+          </div>
+
+          <div className={styles.lockIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+              <rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" />
+              <path d="M8 11V8a4 4 0 118 0v3" stroke="currentColor" strokeWidth="2" fill="none" />
+            </svg>
+          </div>
+
+          <h1 className={styles.title}>
+            {ENTRE_NOUS.name} <RdHighlight>est verrouillé</RdHighlight>
+          </h1>
+          <p className={styles.lockedText}>
+            Débloque le pack pour tirer des questions avec la roue. Déjà acheté ? Connecte-toi avec
+            le bon compte.
+          </p>
+
+          <RdButton fullWidth onClick={() => router.push("/paiement")}>
+            Débloquer · {pricing.price}
+          </RdButton>
+          <button
+            type="button"
+            className={styles.alreadyBoughtLink}
+            // Déjà connectée (sinon on ne serait pas sur cet écran) : il faut
+            // se déconnecter d'abord, sinon /connexion renvoie aussitôt vers
+            // ce même compte (toujours non acheté) sans jamais proposer le
+            // formulaire de connexion.
+            onClick={async () => {
+              await signOut(getFirebaseAuth());
+              router.push("/connexion?next=/app");
+            }}
+          >
+            J&apos;ai déjà acheté
+          </button>
+        </div>
+
+        <RdBottomNav />
+      </main>
+    );
   }
 
   return (
@@ -129,9 +185,9 @@ export default function AppHome() {
       <div className={styles.content}>
         <div className={styles.topBar}>
           <Image className={styles.headerLogo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
-          <span className={styles.packLabel}>
+          <Link href="/packs" className={styles.packLabel}>
             {ENTRE_NOUS.name} · N°{ENTRE_NOUS_INDEX + 1}
-          </span>
+          </Link>
         </div>
 
         <h1 className={styles.title}>

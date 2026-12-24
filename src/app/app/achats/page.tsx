@@ -4,15 +4,25 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Link from "next/link";
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
-import { BottomNav } from "@/components/layout/BottomNav";
-import { PackIconV2 } from "@/components/packs/PackIconV2";
+import Image from "next/image";
+import { RdBottomNav } from "@/components/rd/RdBottomNav";
+import { RdStamp } from "@/components/rd/RdStamp";
+import { RdButton } from "@/components/rd/RdButton";
+import { RdHighlight } from "@/components/rd/RdHighlight";
 import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import type { PurchaseRecord } from "@/app/api/achats/route";
 import { formatAmount, formatPurchaseDate } from "@/lib/formatPurchase";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
+
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function AchatsPage() {
   const router = useRouter();
@@ -50,70 +60,61 @@ export default function AchatsPage() {
 
   return (
     <main className={styles.page}>
-      <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/app/parametres" className={styles.backButton} aria-label={t.achats.back}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-              <path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <Link href="/app/profil" className={styles.backButton} aria-label={t.achats.back}>
+            <BackIcon />
           </Link>
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
-          <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
+          <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+          <span className={styles.tag}>{t.achats.tag}</span>
         </div>
-        <h1 className={styles.title}>{t.achats.title}</h1>
-        <p className={styles.subtitle}>{t.achats.subtitle}</p>
+
+        <h1 className={styles.title}>
+          <RdHighlight>{t.achats.title}</RdHighlight>
+        </h1>
 
         {purchases === null ? null : purchases.length === 0 ? (
           <div className={styles.empty}>
             <h2 className={styles.emptyTitle}>{t.achats.emptyTitle}</h2>
-            <Link href="/packs" className={styles.discoverButton}>
-              {t.achats.discover}
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
+            <p className={styles.emptyText}>{t.achats.emptyText}</p>
+            <RdButton onClick={() => router.push("/packs")}>{t.achats.discover}</RdButton>
           </div>
         ) : (
-          <div className={styles.list}>
-            {purchases.map((purchase) => {
-              const pack = PACKS_V2.find((item) => item.id === purchase.packId);
-              if (!pack) return null;
-              return (
-                <Link
-                  key={purchase.id}
-                  href={`/app/achats/${purchase.id}`}
-                  className={styles.card}
-                  style={{ background: pack.colors.cardBg }}
-                >
-                  <div className={styles.iconCircle}>
-                    <PackIconV2
-                      kind={pack.icon}
-                      accent={pack.colors.iconAccent}
-                      accentStrong={pack.colors.iconAccentStrong}
-                      size={38}
-                    />
+          <>
+            <div className={styles.list}>
+              {purchases.map((purchase) => {
+                const pack = PACKS_V2.find((item) => item.id === purchase.packId);
+                if (!pack) return null;
+                return (
+                  <div key={purchase.id} className={styles.card}>
+                    <div className={styles.cardTop}>
+                      <div>
+                        <p className={styles.packName}>{pack.name}</p>
+                        <p className={styles.packDate}>
+                          {t.achats.purchasedOn} {formatPurchaseDate(purchase.createdAt)}
+                        </p>
+                      </div>
+                      <p className={styles.packPrice}>{formatAmount(purchase.amountTotal, purchase.currency)}</p>
+                    </div>
+                    <div className={styles.cardBottom}>
+                      <RdStamp variant="outline">{t.achats.accessBadge}</RdStamp>
+                      <Link href={`/app/achats/${purchase.id}`} className={styles.detailLink}>
+                        {t.achats.detail}
+                      </Link>
+                    </div>
                   </div>
-                  <div className={styles.cardBody}>
-                    <p className={styles.packName} style={{ color: pack.colors.title }}>
-                      {pack.name}
-                    </p>
-                    <p className={styles.packDate}>
-                      {t.achats.purchasedOn} {formatPurchaseDate(purchase.createdAt)}
-                    </p>
-                  </div>
-                  <p className={styles.packPrice}>{formatAmount(purchase.amountTotal, purchase.currency)}</p>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                    <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </Link>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+            <p className={styles.helperText}>
+              {t.achats.helperText}{" "}
+              <a href="mailto:contact@oons.fr">contact@oons.fr</a>.
+            </p>
+          </>
         )}
       </div>
 
-      <BottomNav />
+      <RdBottomNav />
     </main>
   );
 }
