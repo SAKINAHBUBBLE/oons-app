@@ -149,26 +149,6 @@
   --foreground: var(--color-navy);
 }
 
-/* Mode sombre : on inverse les couleurs de fond/texte de base (crème <->
-   marine) et les fonds de carte, sans retoucher les dizaines de teintes
-   pastel d'accent (catégories, packs...) qui restent lisibles telles
-   quelles sur un fond sombre. Activé via data-theme="dark" sur <html>
-   (voir lib/theme.ts), pas par défaut sur la préférence système : c'est un
-   réglage explicite dans Paramètres. */
-:root[data-theme="dark"] {
-  --color-navy: #f5f1ea;
-  --color-cream: #15202e;
-  --color-card-cream: #1c2a3a;
-  --color-border-warm: #2e3d4d;
-  --color-text-muted-warm: #9aa7b4;
-
-  --color-v2-navy: #f5f1ea;
-  --color-v2-cream: #15202e;
-  --color-v2-card-bg: #1c2a3a;
-
-  --background: var(--color-cream);
-  --foreground: var(--color-navy);
-}
 
 html {
   height: 100%;

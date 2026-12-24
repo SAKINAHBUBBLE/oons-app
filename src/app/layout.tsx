@@ -7,15 +7,6 @@ import { UtmCapture } from "@/components/analytics/UtmCapture";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import "./globals.css";
 
-// Pose data-theme avant le premier rendu (script bloquant minimal) pour
-// éviter un flash en clair au chargement quand le mode sombre est choisi.
-const THEME_INIT_SCRIPT = `
-try {
-  var t = window.localStorage.getItem("oons-theme");
-  if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
-} catch (e) {}
-`;
-
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin"],
@@ -121,7 +112,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <link rel="preload" as="image" href="/brand/oons-logo-primary.svg" type="image/svg+xml" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
         <AppLaunchSplash />
