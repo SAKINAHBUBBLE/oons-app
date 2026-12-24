@@ -7,5 +7,5 @@
   justify-content: center;
   overflow-y: auto;
   padding: clamp(24px, 6vh, 56px) 24px;
-  background: var(--color-v2-cream);
+  background: var(--rd-paper);
 }

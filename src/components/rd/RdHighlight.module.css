@@ -1,0 +1,21 @@
+.highlight {
+  position: relative;
+  /* Sans z-index explicite ici, le ::after en z-index -1 ci-dessous s'échappe
+     de ce contexte d'empilement local et finit sous le fond de la page
+     entière (donc invisible) plutôt que juste sous le texte. */
+  z-index: 0;
+  display: inline-block;
+}
+
+.highlight::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: 0.1em;
+  height: 0.32em;
+  background: var(--highlight-color, var(--rd-fuchsia));
+  opacity: 0.55;
+  transform: rotate(-1deg);
+  z-index: -1;
+}
