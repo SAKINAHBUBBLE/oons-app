@@ -136,6 +136,18 @@
 
 .page p {
   max-width: 680px;
+  /* La référence ne fixe pas de marge sur p : elle garde la marge par
+     défaut du navigateur (1em). Le reset global du projet (* { margin: 0 })
+     l'annule ailleurs dans l'appli ; on la restaure ici explicitement pour
+     rester fidèle à la référence. */
+  margin: revert;
+}
+
+.page ul {
+  /* Même logique que pour p : la référence garde le retrait et les marges
+     par défaut du navigateur pour les listes, annulés par le reset global. */
+  margin: revert;
+  padding: revert;
 }
 
 .page .grid,
@@ -236,9 +248,30 @@
   color: inherit;
 }
 
+.page {
+  /* Compensation du bandeau d'achat (voir .page aside ci-dessous) : réservée
+     dynamiquement en JS (ResizeObserver) pour ne jamais laisser un blanc en
+     bas de page ni masquer la dernière section. */
+  padding-bottom: var(--vente-aside-height, 0px);
+}
+
 .page aside {
-  position: sticky;
+  /* La référence utilise position:sticky, qui se comporte ici à l'identique
+     visuellement (le bandeau est toujours à l'écran dès que la page dépasse
+     la hauteur de la fenêtre). On utilise position:fixed à la place : le
+     reset global du site (html, body { overflow-x: hidden }) force un
+     overflow-y calculé à "auto" sur html ET body, ce qui casse position:
+     sticky pour un enfant direct de body dans Chromium (vérifié : le
+     bandeau cesse de coller à l'écran et défile avec la page). Contrainte
+     propre au site hôte, signalée ; position:fixed restaure le même rendu
+     sans dépendre de ce calcul d'overflow, et sans toucher à la règle
+     globale (utilisée par tout le reste de l'application).
+  */
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: 0;
+  z-index: 1;
   border-top: 1px solid;
   gap: 12px;
 }
