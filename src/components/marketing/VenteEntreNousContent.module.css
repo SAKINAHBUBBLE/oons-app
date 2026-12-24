@@ -1,600 +1,529 @@
+/*
+ * Reproduction au pixel près de la page de vente de référence validée
+ * (Oons-final/reference/index.html). Toutes les règles sont scopées sous
+ * .page pour qu'aucune règle globale du site (globals.css) ne modifie cette
+ * page et que cette page ne modifie aucune autre page. Les noms de police
+ * B/C/D de la référence sont renommés ici de façon descriptive ; aucune
+ * valeur visuelle (taille, couleur, marge, ombre, graisse...) n'est modifiée.
+ */
+
+@font-face {
+  font-family: OonsVenteBarlow;
+  src: url(/vente/fonts/BarlowCondensed_700Bold.ttf);
+}
+@font-face {
+  font-family: OonsVenteCaveat;
+  src: url(/vente/fonts/Caveat_700Bold.ttf);
+}
+@font-face {
+  font-family: OonsVenteDMSans;
+  src: url(/vente/fonts/DMSans_400Regular.ttf);
+}
+@font-face {
+  font-family: OonsVenteDMSans;
+  font-weight: bold;
+  src: url(/vente/fonts/DMSans_700Bold.ttf);
+}
+
+.page,
+.page * {
+  box-sizing: border-box;
+}
+
 .page {
-  /* Palette propre à la page de vente (plus claire, plus chaude que le reste
-     de l'app) : volontairement locale, pour ne pas modifier les couleurs
-     --color-v2-* utilisées ailleurs (roue, packs, profil...). */
-  --sale-cream: #fff9f2;
-  --sale-navy: #1e2a49;
-  --sale-coral: #cf5a40;
-  --sale-coral-text: #b94a31;
-  --sale-quote-bg: #fce3d8;
-
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: var(--sale-cream);
-  padding-bottom: 84px; /* place pour la barre sticky */
-  overflow-x: hidden;
+  margin: 0;
+  color: #300e25;
+  font: 18px/1.5 OonsVenteDMSans, sans-serif;
+  --p: #d60069;
 }
 
-/* ---------- Sections génériques ---------- */
-
-.section {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 460px;
-  padding: clamp(48px, 9vh, 72px) 22px 0;
-}
-
-.sectionNarrow {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 460px;
-  padding: clamp(48px, 9vh, 72px) 22px 0;
-}
-
-.sectionTitle {
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(24px, 6vw, 29px);
-  font-weight: 700;
-  color: var(--sale-navy);
-  text-align: center;
-  margin-bottom: 28px;
-}
-
-.brand {
-  color: var(--sale-coral-text);
-  font-weight: 700;
-}
-
-.sectionIntro {
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: var(--sale-navy);
-  opacity: 0.8;
-  text-align: center;
-}
-
-/* ---------- Hero ---------- */
-
-.hero {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  padding-top: clamp(56px, 10vh, 80px);
-}
-
-.heroBlobTop,
-.heroBlobTopRight {
-  position: absolute;
-  top: -6%;
-  width: 55%;
-  height: 34%;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.heroBlobTop {
-  left: -12%;
-}
-
-.heroBlobTop svg,
-.heroBlobTopRight svg {
-  width: 100%;
-  height: 100%;
-}
-
-.heroBlobTopRight {
-  right: -12%;
-}
-
-.topBar {
-  position: relative;
-  z-index: 2;
+.page header,
+.page aside {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  max-width: 440px;
-  margin: 0 auto;
-  padding: 0 22px;
+  padding: 14px 6%;
+  font-size: 14px;
+  font-weight: bold;
+  background: white;
 }
 
-.topBarLogo {
-  flex-shrink: 0;
-  width: clamp(140px, 42vw, 190px);
-  height: auto;
+.page img {
+  width: 100px;
 }
 
-.loginLink {
-  flex-shrink: 1;
-  min-width: 0;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--sale-navy);
-  opacity: 0.6;
-  text-align: right;
-}
-
-.heroContent {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 440px;
-  margin: 0 auto;
-  padding: 36px 22px 0;
-  text-align: center;
-}
-
-.eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--sale-coral-text);
-  margin-bottom: 22px;
-}
-
-.heroTitle {
-  margin-top: 0;
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(30px, 8vw, 38px);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--sale-navy);
-}
-
-.heroLead {
-  margin-top: 18px;
-  font-family: var(--font-fraunces), serif;
-  font-style: italic;
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--sale-navy);
-}
-
-.heroText {
-  margin-top: 14px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--sale-navy);
-  opacity: 0.78;
-}
-
-.heroSubtext {
-  margin-top: 14px;
-  font-size: 12.5px;
-  color: var(--sale-navy);
-  opacity: 0.55;
-}
-
-.heroPhone {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin-top: 30px;
-}
-
-.heroPhoneFrame {
-  width: clamp(200px, 58vw, 240px);
-}
-
-/* ---------- CTA ---------- */
-
-.ctaPrimary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 26px;
-  padding: 16px 34px;
-  border-radius: 999px;
-  background: var(--sale-coral);
-  color: #fff;
-  font-family: var(--font-fraunces), serif;
-  font-size: 16px;
-  font-weight: 700;
-  box-shadow: 0 12px 26px rgba(207, 90, 64, 0.32);
-}
-
-.ctaSecondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 15px 30px;
-  border: 1.5px solid var(--sale-coral-text);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--sale-coral-text);
-  font-family: var(--font-fraunces), serif;
-  font-size: 15.5px;
-  font-weight: 700;
-}
-
-.ctaPrimaryOnNavy {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 22px;
-  padding: 16px 34px;
-  border-radius: 999px;
-  background: var(--sale-coral);
-  color: #fff;
-  font-family: var(--font-fraunces), serif;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.ctaBlock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 28px;
-}
-
-.priceReminder {
-  margin-top: 12px;
-  font-size: 12.5px;
-  color: var(--sale-navy);
-  opacity: 0.55;
-}
-
-/* ---------- Étapes ---------- */
-
-.steps {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  margin-top: 36px;
-}
-
-.stepCard {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-}
-
-.stepNumber {
-  flex-shrink: 0;
-  width: 36px;
-  line-height: 1.2;
-  font-style: italic;
-  color: var(--sale-coral);
-  font-family: var(--font-fraunces), serif;
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.stepTitle {
-  font-family: var(--font-fraunces), serif;
-  font-size: 16.5px;
-  font-weight: 700;
-  color: var(--sale-navy);
-  margin-bottom: 4px;
-}
-
-.stepText {
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--sale-navy);
-  opacity: 0.75;
-}
-
-/* ---------- 5 univers ---------- */
-
-.categoryList {
-  display: flex;
-  flex-direction: column;
-  border-bottom: 1px solid rgba(30, 42, 73, 0.1);
-}
-
-.categoryCard {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 0;
-  border-top: 1px solid rgba(30, 42, 73, 0.1);
-}
-
-.categoryIconCircle {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-}
-
-.categoryName {
-  font-family: var(--font-fraunces), serif;
-  font-size: 16.5px;
-  font-weight: 700;
-  margin-bottom: 3px;
-}
-
-.categoryText {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--sale-navy);
-  opacity: 0.75;
-}
-
-/* ---------- Aperçu de questions (écrans réels dans des cadres) ---------- */
-
-.previewSection {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 460px;
-  padding: clamp(48px, 9vh, 72px) 22px 0;
-}
-
-@media (min-width: 820px) {
-  .previewSection {
-    max-width: 1080px;
-  }
-}
-
-/* ---------- Encadrés (citations mises en avant) ---------- */
-
-.calloutBox {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 30px;
-}
-
-.calloutRule {
-  width: 32px;
-  height: 2px;
-  margin-bottom: 18px;
-  background: var(--sale-coral);
-  border-radius: 999px;
-}
-
-.calloutText {
-  max-width: 300px;
-  font-family: var(--font-fraunces), serif;
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(19px, 5.5vw, 23px);
-  line-height: 1.5;
-  color: var(--sale-navy);
-  text-align: center;
-}
-
-/* ---------- Liste bienveillance ---------- */
-
-.bulletList {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 26px;
-}
-
-.bulletItem {
-  position: relative;
-  padding-left: 22px;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--sale-navy);
-  opacity: 0.85;
-}
-
-.bulletItem::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--sale-coral);
-}
-
-/* ---------- FAQ ---------- */
-
-.faqList {
-  display: flex;
-  flex-direction: column;
-}
-
-.faqItem {
-  padding: 18px 0;
-  border-top: 1px solid rgba(22, 38, 74, 0.1);
-}
-
-.faqItem:last-child {
-  border-bottom: 1px solid rgba(22, 38, 74, 0.1);
-}
-
-.faqQuestion {
-  font-family: var(--font-fraunces), serif;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--sale-navy);
-  margin-bottom: 6px;
-}
-
-.faqAnswer {
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--sale-navy);
-  opacity: 0.75;
-}
-
-/* ---------- Bloc prix final ---------- */
-
-.priceBlock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 48px 28px;
-  border-radius: 36px;
-  background: var(--sale-navy);
-  text-align: center;
-}
-
-.priceBlockPack {
-  font-family: var(--font-fraunces), serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--sale-coral);
-}
-
-.priceBlockTrademark {
-  font-size: 0.55em;
-  font-weight: 700;
-  vertical-align: top;
-  position: relative;
-  top: -0.3em;
-  margin-left: 1px;
-}
-
-.priceBlockTitle {
-  margin-top: 14px;
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(19px, 5.5vw, 23px);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--sale-cream);
-}
-
-.priceBlockPrice {
-  margin-top: 18px;
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(40px, 11vw, 52px);
-  font-weight: 700;
-  color: var(--sale-cream);
-}
-
-.priceBlockSubtext {
-  margin-top: 8px;
-  font-size: 13px;
-  color: var(--sale-cream);
-  opacity: 0.7;
-}
-
-/* ---------- Footer ---------- */
-
-.footer {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  margin-top: 64px;
-  padding: 56px 24px 64px;
-  overflow: hidden;
-  text-align: center;
-  background: var(--sale-navy);
-}
-
-.footerBlobLeft,
-.footerBlobRight {
-  position: absolute;
-  bottom: -8%;
-  width: 50%;
-  height: 60%;
-  z-index: -1;
-  opacity: 0.18;
-  pointer-events: none;
-}
-
-.footerBlobLeft {
-  left: -14%;
-}
-
-.footerBlobRight {
-  right: -14%;
-}
-
-.footerBlobLeft svg,
-.footerBlobRight svg {
-  width: 100%;
-  height: 100%;
-}
-
-.footerLogo {
-  width: 110px;
-  height: auto;
-  /* Version claire du logo pour le fond bleu nuit, obtenue par filtre CSS
-     (silhouette blanche) : le fichier officiel n'est ni redessiné ni modifié. */
-  filter: brightness(0) invert(1);
-}
-
-.footerSignature {
-  margin-top: 22px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sale-coral);
-}
-
-.footerLegal {
-  margin-top: 20px;
-  font-size: 11.5px;
-  color: var(--sale-cream);
-  opacity: 0.55;
-}
-
-.footerLegalLink {
+.page a {
   color: inherit;
+  text-underline-offset: 4px;
   text-decoration: underline;
 }
 
-/* ---------- Barre sticky mobile ---------- */
+.page section,
+.page footer {
+  padding: clamp(50px, 7vw, 110px) 7%;
+  border-top: 1px solid;
+}
 
-.stickyBar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
+.page h1,
+.page h2,
+.page h3,
+.page strong {
+  font: clamp(40px, 5vw, 82px) / 0.99 OonsVenteBarlow;
+  text-transform: uppercase;
+  margin: 20px 0;
+  text-wrap: balance;
+}
+
+.page h2 {
+  font-size: clamp(38px, 4.4vw, 70px);
+  max-width: 23ch;
+}
+
+.page h3 {
+  font-size: 32px;
+}
+
+.page em {
+  color: var(--p);
+  font-style: normal;
+}
+
+.page small {
+  display: block;
+  font: bold 13px/1.5 OonsVenteDMSans;
+  letter-spacing: 1px;
+}
+
+.page main {
+  max-width: 51%;
+}
+
+.page blockquote {
+  margin: 26px 0 12px;
+  padding: 18px;
+  background: white;
+  max-width: 420px;
+  box-shadow: 4px 4px #310e25;
+  border: 1px solid;
+  font: bold 20px/1.25 OonsVenteDMSans;
+}
+
+.page blockquote b,
+.page article b {
+  display: block;
+  color: var(--p);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.page .btn {
+  display: inline-block;
+  background: var(--p);
+  padding: 16px 25px;
+  color: white;
+  font: bold 15px OonsVenteDMSans;
+  letter-spacing: 1px;
+  border: 1px solid #300e25;
+  border-radius: 6px;
+  box-shadow: 4px 4px #300e25;
+  text-decoration: none;
+  margin: 20px 0;
+}
+
+.page .btn:hover {
+  transform: translateY(-3px);
+}
+
+.page p {
+  max-width: 680px;
+}
+
+.page .grid,
+.page .pair {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 36px 0;
+}
+
+.page .pair {
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  margin: 0;
+}
+
+.page article,
+.page details {
+  border-top: 1px solid;
+  padding: 20px 0;
+}
+
+.page strong {
+  color: var(--p);
+}
+
+.page i {
+  display: block;
+  font: 34px/1.1 OonsVenteCaveat;
+  color: var(--p);
+}
+
+.page .pink {
+  background: #ffedf5;
+}
+
+.page .row {
+  padding: 18px 0;
+  border-bottom: 1px solid;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 20px;
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
-  background: rgba(255, 249, 242, 0.85);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 -8px 24px rgba(22, 38, 74, 0.1);
+  gap: 18px;
+  align-items: baseline;
 }
 
-.stickyPrice {
-  flex: 1;
-  min-width: 0;
-  line-height: 1.25;
-  font-family: var(--font-fraunces), serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--sale-navy);
+.page .row b {
+  font: 26px OonsVenteBarlow;
+  min-width: 110px;
+  background: linear-gradient(transparent 62%, var(--c) 62%);
 }
 
-.stickyButton {
-  display: inline-flex;
-  flex-shrink: 0;
+.page .q article {
+  padding: 28px;
+  background: #f78cb9;
+  font: bold clamp(22px, 2vw, 34px) / 1.2 OonsVenteDMSans;
+  border: 1px solid;
+  box-shadow: 4px 4px #300e25;
+}
+
+.page .q article:nth-child(2) {
+  background: #8041ae;
+  color: white;
+  border-color: #300e25;
+}
+
+.page .q article:last-child {
+  background: #cfaff2;
+}
+
+.page .q b {
+  color: inherit;
+  margin-bottom: 50px;
+}
+
+.page li {
+  margin: 12px 0;
+}
+
+.page summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.page footer,
+.page .end {
+  text-align: center;
+}
+
+.page .end {
+  background: #c9a7ee;
+}
+
+.page .end h2 {
+  margin: 24px auto;
+}
+
+.page .end strong {
+  display: block;
+  color: inherit;
+}
+
+.page aside {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid;
+  gap: 12px;
+}
+
+.page aside .btn {
+  margin: 0;
+  padding: 12px;
+  white-space: nowrap;
+}
+
+.page footer {
+  font-size: 14px;
+}
+
+.page footer small {
+  margin: 15px 0;
+}
+
+@media (max-width: 800px) {
+  .page .grid,
+  .page .pair {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .page main {
+    max-width: none;
+  }
+  .page {
+    font-size: 16px;
+  }
+  .page header,
+  .page aside {
+    font-size: 12px;
+  }
+  .page img {
+    width: 78px;
+  }
+  .page .row {
+    display: block;
+  }
+  .page .row b {
+    display: table;
+    margin-bottom: 6px;
+  }
+  .page .q b {
+    margin-bottom: 20px;
+  }
+}
+
+.page h1 {
+  font-size: clamp(36px, 6.1vw, 106px);
+  letter-spacing: -0.02em;
+  margin: 28px 0 0;
+  line-height: 0.96;
+}
+
+.page h1 em {
+  background: linear-gradient(transparent 78%, #ffb4d2 78%);
+}
+
+.page .minuit {
+  color: #300e25;
+  font-size: clamp(34px, 4vw, 70px);
+  transform: rotate(-4deg);
+  width: fit-content;
+  margin: 6px 0 32px 5%;
+}
+
+.page .intro {
+  font: bold clamp(21px, 2vw, 32px) / 1.16 OonsVenteDMSans;
+  max-width: 29ch;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 800px) {
+  .page h1 {
+    font-size: 12vw;
+    margin-top: 20px;
+  }
+  .page .minuit {
+    font-size: 9vw;
+    margin-bottom: 25px;
+  }
+}
+
+.page .cover {
+  background: #ffebf5;
+  display: grid;
+  grid-template-columns: 46% 54%;
   align-items: center;
-  gap: 6px;
-  padding: 11px 22px;
-  border-radius: 999px;
-  background: var(--sale-coral);
-  color: #fff;
-  font-family: var(--font-fraunces), serif;
-  font-size: 14.5px;
-  font-weight: 700;
+  padding: 3vw 0 0 6%;
+}
+
+.page .cover img {
+  display: block;
+  width: 100%;
+  mix-blend-mode: multiply;
+  filter: brightness(1.09) saturate(0.5);
+}
+
+.page .cover h1 {
+  font-size: 5.7vw;
+}
+
+.page .lead {
+  padding-block: 52px;
+}
+
+.page .lead main {
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 6%;
+}
+
+.page .lead .intro {
+  margin: 0;
+  align-self: end;
+}
+
+.page .lead blockquote {
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: center;
+  margin: 0;
+  background: #ffedf5;
+  max-width: none;
+  padding: 34px;
+}
+
+.page .lead p {
+  margin: 0;
+}
+
+.page .lead .btn {
+  justify-self: start;
+}
+
+.page figure {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  width: 100%;
+  align-self: center;
+  background: url(/vente/framboise.png) center / cover;
+}
+
+.page .scene {
+  position: absolute;
+  width: 800px;
+  height: 800px;
+  transform-origin: 0 0;
+}
+
+.page .scene img {
+  position: absolute;
+  width: 326px;
+  height: 707px;
+  transform-origin: 0 0;
+  clip-path: inset(0 0 0 0 round 30px 30px 43px 43px);
+  transform: matrix3d(
+    0.765,
+    -0.16,
+    0,
+    0.000018,
+    0.269,
+    0.674,
+    0,
+    -0.000081,
+    0,
+    0,
+    1,
+    0,
+    68,
+    200,
+    0,
+    1
+  );
+}
+
+@media (max-width: 800px) {
+  .page .cover {
+    display: block;
+    padding: 36px 0 0;
+  }
+  .page .cover div {
+    padding: 0 6%;
+  }
+  .page .cover h1 {
+    font-size: 12vw;
+  }
+  .page .cover .minuit {
+    margin-bottom: 0;
+  }
+  .page .lead main {
+    display: block;
+  }
+  .page .lead blockquote {
+    margin: 24px 0 8px;
+    padding: 20px;
+  }
+  .page .lead .intro {
+    margin-bottom: 14px;
+  }
+  .page .lead {
+    padding-block: 32px;
+  }
+}
+
+.page .story {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
+  background: #fff9fa;
+}
+
+.page .story figure {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+}
+
+.page .storyCopy {
+  position: relative;
+  margin-top: 84vw;
+  padding: 0 7% clamp(44px, 6vw, 94px);
+}
+
+.page .storyCopy::before {
+  content: "";
+  position: absolute;
+  inset: -25vw 0 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(255, 251, 252, 0.36) 9vw,
+    rgba(255, 251, 252, 0.9) 24vw,
+    rgba(255, 251, 252, 0.91) 40vw,
+    rgba(255, 251, 252, 0.87) 100%
+  );
+}
+
+.page .story::before {
+  content: "";
+  position: absolute;
+  inset: 100vw -8px -10px;
+  z-index: -3;
+  background: url(/vente/framboise.png) center bottom / 100% 100%;
+  transform: scaleY(-1);
+  filter: blur(10px);
+}
+
+.page .storyCopy h2 {
+  margin: 0 auto 30px;
+  max-width: 780px;
+}
+
+.page .storyCopy p,
+.page .storyCopy i {
+  max-width: 780px;
+  margin: 18px auto 0;
+}
+
+.page .storyCopy i {
+  color: #b00054;
+}
+
+@media (min-width: 801px) {
+  .page .story figure {
+    top: -12vw;
+  }
+  .page .storyCopy {
+    margin-top: 59vw;
+  }
+  .page .story::before {
+    top: 88vw;
+  }
+  .page .storyCopy::before {
+    inset-block-start: -18vw;
+    background: linear-gradient(
+      transparent,
+      rgba(255, 251, 252, 0.91) 18vw,
+      rgba(255, 251, 252, 0.88)
+    );
+  }
 }
