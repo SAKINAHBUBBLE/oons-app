@@ -22,5 +22,7 @@
 .filled {
   background: var(--stamp-bg, var(--rd-fuchsia));
   color: var(--stamp-text, var(--rd-paper));
-  border-color: var(--stamp-text, var(--rd-paper));
+  /* Bordure encre systématique, y compris quand le texte est blanc (Spirituelle,
+     Défi) : elle ne doit jamais se fondre dans la couleur de la catégorie. */
+  border-color: var(--rd-ink);
 }
