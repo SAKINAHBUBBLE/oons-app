@@ -20,6 +20,7 @@ import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
 import { renderQuestionText } from "@/lib/formatQuestionText";
+import { getNextQuestionNumber, recordCategoryVisited } from "@/lib/questionCounter";
 import { hasFrenchVoice, onVoicesChanged, speak, stopSpeaking } from "@/lib/textToSpeech";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./QuestionScreen.module.css";
@@ -68,6 +69,12 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
         // (le suivi "déjà vues" par compte reprendra normalement au prochain succès).
         if (!cancelled) setQuestion(pickRandomQuestion(categoryId));
       });
+    if (!forcedQuestion) {
+      // Plus affiché carte par carte (planche 6), mais toujours compté : sert
+      // aux statistiques de l'écran "Terminer la partie" (planche 3).
+      getNextQuestionNumber();
+      recordCategoryVisited(categoryId);
+    }
     return () => {
       cancelled = true;
     };

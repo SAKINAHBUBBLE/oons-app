@@ -30,6 +30,7 @@ import { RdButton } from "@/components/rd/RdButton";
 import { RdField } from "@/components/rd/RdField";
 import { RdCheckbox } from "@/components/rd/RdCheckbox";
 import { RdHighlight } from "@/components/rd/RdHighlight";
+import { RdSegmented } from "@/components/rd/RdSegmented";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import type { Dictionary } from "@/lib/i18n/translations";
 import styles from "./page.module.css";
@@ -259,48 +260,14 @@ export default function ConnexionPage() {
 
         {mode === "form" ? (
             <div className={styles.form}>
-              <div style={{ display: "flex", gap: 10 }}>
-                <button
-                  type="button"
-                  onClick={() => switchMode(false)}
-                  style={{
-                    flex: 1,
-                    minHeight: 44,
-                    border: "1.5px solid var(--rd-ink)",
-                    borderRadius: 6,
-                    background: !isSignUp ? "var(--rd-ink)" : "var(--rd-paper)",
-                    color: !isSignUp ? "var(--rd-paper)" : "var(--rd-ink)",
-                    fontFamily: "var(--font-rd-dm-sans), sans-serif",
-                    fontWeight: 700,
-                    fontSize: 13,
-                    letterSpacing: "0.1em",
-                    textTransform: "uppercase",
-                    cursor: "pointer",
-                  }}
-                >
-                  {t.connexion.tabSignIn}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode(true)}
-                  style={{
-                    flex: 1,
-                    minHeight: 44,
-                    border: "1.5px solid var(--rd-ink)",
-                    borderRadius: 6,
-                    background: isSignUp ? "var(--rd-ink)" : "var(--rd-paper)",
-                    color: isSignUp ? "var(--rd-paper)" : "var(--rd-ink)",
-                    fontFamily: "var(--font-rd-dm-sans), sans-serif",
-                    fontWeight: 700,
-                    fontSize: 13,
-                    letterSpacing: "0.1em",
-                    textTransform: "uppercase",
-                    cursor: "pointer",
-                  }}
-                >
-                  {t.connexion.tabSignUp}
-                </button>
-              </div>
+              <RdSegmented
+                options={[
+                  { value: "signin" as const, label: t.connexion.tabSignIn },
+                  { value: "signup" as const, label: t.connexion.tabSignUp },
+                ]}
+                value={isSignUp ? "signup" : "signin"}
+                onChange={(next) => switchMode(next === "signup")}
+              />
 
               <form className={styles.form} onSubmit={handleSubmit}>
                 {isSignUp && (

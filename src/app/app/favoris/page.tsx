@@ -1,28 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
-import Link from "next/link";
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
-import { BottomNav } from "@/components/layout/BottomNav";
-import { CategoryIcon } from "@/components/entre-nous/CategoryIcon";
+import Image from "next/image";
+import { RdBottomNav } from "@/components/rd/RdBottomNav";
+import { RdButton } from "@/components/rd/RdButton";
+import { RdStamp } from "@/components/rd/RdStamp";
+import { RdHighlight } from "@/components/rd/RdHighlight";
 import { HeartIcon } from "@/components/icons/HeartIcon";
-import { SettingsGearIcon } from "@/components/icons/SettingsGearIcon";
-import { ENTRE_NOUS_CATEGORIES, type EntreNousCategoryId } from "@/data/entre-nous-questions";
+import { CATEGORY_DESIGN } from "@/data/categoryDesign";
 import { useFavorites } from "@/lib/favorites";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { renderQuestionText } from "@/lib/formatQuestionText";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
 
-type FilterId = "all" | EntreNousCategoryId;
-
 export default function FavorisPage() {
   const router = useRouter();
   const user = useAuthUser();
   const { favorites, removeFavorite } = useFavorites();
-  const [filter, setFilter] = useState<FilterId>("all");
   const { t } = useTranslations();
 
   useEffect(() => {
@@ -31,102 +28,53 @@ export default function FavorisPage() {
     }
   }, [user, router]);
 
-  const visible = useMemo(
-    () => (filter === "all" ? favorites : favorites.filter((favorite) => favorite.categoryId === filter)),
-    [favorites, filter],
-  );
-
   if (!user) {
     return null;
   }
 
   return (
     <main className={styles.page}>
-      <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
-          <Link href="/app/profil" className={styles.backButton} aria-label={t.favoris.back}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-              <path
-                d="M15 5 8 12l7 7"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
-          <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/app/parametres" className={styles.settingsButton} aria-label={t.favoris.settings}>
-            <SettingsGearIcon />
-          </Link>
+          <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+          <span className={styles.tag}>{t.favoris.tag}</span>
         </div>
-        <h1 className={styles.title}>{t.favoris.title}</h1>
-        <p className={styles.subtitle}>{t.favoris.subtitle}</p>
+
+        <h1 className={styles.title}>
+          {t.favoris.titleStart} <RdHighlight>{t.favoris.titleHighlight}</RdHighlight>
+        </h1>
 
         {favorites.length === 0 ? (
           <div className={styles.empty}>
-            <div className={styles.emptyAura}>
-              <svg viewBox="0 0 24 24" width="46" height="46" fill="none" aria-hidden="true">
-                <path
-                  d="M12 20.2s-7.2-4.4-9.8-8.7C.6 8 1.7 4.2 5 3c2.2-.9 4.4-.2 5.8 1.5C12.2 2.8 14.4 2.1 16.6 3c3.3 1.2 4.4 5 2.8 8.3C16.8 15.8 12 20.2 12 20.2z"
-                  stroke="var(--color-v2-navy)"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <h2 className={styles.emptyTitle}>{t.favoris.emptyTitle}</h2>
+            <svg viewBox="0 0 24 24" width="56" height="56" fill="none" aria-hidden="true" className={styles.emptyHeart}>
+              <path
+                d="M12 20.2s-7.2-4.4-9.8-8.7C.6 8 1.7 4.2 5 3c2.2-.9 4.4-.2 5.8 1.5C12.2 2.8 14.4 2.1 16.6 3c3.3 1.2 4.4 5 2.8 8.3C16.8 15.8 12 20.2 12 20.2z"
+                stroke="var(--rd-ink)"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <p className={styles.emptyTitle}>{t.favoris.emptyTitle}</p>
             <p className={styles.emptyText}>{t.favoris.emptyText}</p>
-            <Link href="/app" className={styles.discoverButton}>
-              {t.favoris.discover}
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
+            <RdButton onClick={() => router.push("/app")}>{t.favoris.play}</RdButton>
           </div>
         ) : (
           <>
-            <div className={styles.filters}>
-              <button
-                type="button"
-                className={`${styles.filterAll} ${filter === "all" ? styles.filterAllActive : ""}`}
-                onClick={() => setFilter("all")}
-              >
-                {t.favoris.all} <span className={styles.filterCount}>{favorites.length}</span>
-              </button>
-              {ENTRE_NOUS_CATEGORIES.map((category) => (
-                <button
-                  key={category.id}
-                  type="button"
-                  className={`${styles.filterChip} ${filter === category.id ? styles.filterChipActive : ""}`}
-                  onClick={() => setFilter(category.id)}
-                >
-                  <span className={styles.filterDot} style={{ background: category.textColor }} aria-hidden="true" />
-                  {category.label}
-                </button>
-              ))}
-            </div>
+            <p className={styles.count}>
+              {favorites.length} {t.favoris.count}
+            </p>
 
             <div className={styles.list}>
-              {visible.map((favorite) => {
-                const category = ENTRE_NOUS_CATEGORIES.find((entry) => entry.id === favorite.categoryId)!;
+              {favorites.map((favorite) => {
+                const design = CATEGORY_DESIGN[favorite.categoryId];
                 return (
-                  <div key={favorite.id} className={styles.card}>
-                    <div className={styles.iconCircle} style={{ background: category.wheelColor }}>
-                      <CategoryIcon
-                        kind={category.id}
-                        accent={category.iconAccent}
-                        accentStrong={category.iconAccentStrong}
-                        size={34}
-                      />
-                    </div>
-                    <div className={styles.cardBody}>
-                      <span className={styles.badge} style={{ background: category.wheelColor, color: category.textColor }}>
-                        {category.label}
-                      </span>
+                  <div key={favorite.id} className={styles.row}>
+                    <span className={styles.rowNumber}>{design.number}</span>
+                    <div className={styles.rowBody}>
                       <p className={styles.question}>{renderQuestionText(favorite.text)}</p>
+                      <RdStamp variant="filled" background={design.background} textColor={design.text}>
+                        {design.label}
+                      </RdStamp>
                     </div>
                     <button
                       type="button"
@@ -144,7 +92,7 @@ export default function FavorisPage() {
         )}
       </div>
 
-      <BottomNav />
+      <RdBottomNav />
     </main>
   );
 }

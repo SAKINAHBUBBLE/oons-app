@@ -1,0 +1,23 @@
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.option {
+  flex: 1;
+  min-height: 44px;
+  border: 1.5px solid var(--rd-ink);
+  border-radius: 6px;
+  background: var(--rd-paper);
+  color: var(--rd-ink);
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.optionActive {
+  background: var(--rd-ink);
+  color: var(--rd-paper);
+}
