@@ -68,13 +68,13 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 3px;
+  width: 16px;
   height: 36%;
   background: var(--rd-ink);
   transform-origin: 50% 100%;
-  margin-left: -1.5px;
+  margin-left: -8px;
   margin-top: -36%;
-  border-radius: 2px;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
   z-index: 1;
 }
 
