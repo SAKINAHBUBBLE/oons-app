@@ -1,6 +1,6 @@
 .page {
   min-height: 100dvh;
-  background: var(--color-v2-cream);
+  background: var(--rd-paper);
   padding: 32px 20px 64px;
   display: flex;
   justify-content: center;
@@ -22,36 +22,43 @@
 }
 
 .title {
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(26px, 6vw, 34px);
-  font-weight: 700;
-  color: var(--color-v2-navy);
+  font-family: var(--font-rd-anton), sans-serif;
+  text-transform: uppercase;
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.02;
+  color: var(--rd-ink);
   margin: 0 0 6px;
 }
 
 .updated {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
   font-size: 13px;
-  font-style: italic;
-  color: var(--color-v2-navy);
-  opacity: 0.6;
+  color: var(--rd-text-secondary);
   margin: 0 0 32px;
 }
 
 .body h2 {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--color-v2-coral-strong);
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--rd-fuchsia);
   margin: 28px 0 10px;
+  padding-top: 20px;
+  border-top: 1.5px solid var(--rd-ink);
 }
 
 .body h2:first-child {
   margin-top: 0;
+  padding-top: 0;
+  border-top: none;
 }
 
 .body p {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
   font-size: 15px;
   line-height: 1.6;
-  color: var(--color-v2-navy);
+  color: var(--rd-ink);
   margin: 0 0 12px;
 }
 
@@ -62,13 +69,14 @@
 }
 
 .body li {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
   font-size: 15px;
   line-height: 1.6;
-  color: var(--color-v2-navy);
+  color: var(--rd-ink);
   margin-bottom: 6px;
 }
 
 .body a {
-  color: var(--color-v2-coral-strong);
+  color: var(--rd-fuchsia);
   text-decoration: underline;
 }
