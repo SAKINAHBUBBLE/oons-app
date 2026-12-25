@@ -78,6 +78,22 @@
   z-index: 1;
 }
 
+/* Petite queue à l'opposé de la pointe, façon boussole magnétique.
+   Longueur choisie pour dépasser nettement le hub (rayon ~11%) au lieu de
+   s'arrêter juste à son bord, sinon elle a l'air coupée. */
+.needleTail {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 26%;
+  background: var(--rd-fuchsia);
+  transform-origin: 50% 0%;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  z-index: 1;
+}
+
 .hub {
   position: absolute;
   top: 50%;
