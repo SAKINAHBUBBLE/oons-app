@@ -1,20 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Caveat, Fredoka, Lora } from "next/font/google";
+import { Nunito, Caveat, Fredoka, Lora, Anton, DM_Sans, Caveat_Brush } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Header } from "@/components/layout/Header";
 import { AppLaunchSplash } from "@/components/splash/AppLaunchSplash";
 import { UtmCapture } from "@/components/analytics/UtmCapture";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import "./globals.css";
-
-// Pose data-theme avant le premier rendu (script bloquant minimal) pour
-// éviter un flash en clair au chargement quand le mode sombre est choisi.
-const THEME_INIT_SCRIPT = `
-try {
-  var t = window.localStorage.getItem("oons-theme");
-  if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
-} catch (e) {}
-`;
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -42,6 +33,30 @@ const lora = Lora({
   subsets: ["latin"],
   weight: "variable",
   style: ["normal", "italic"],
+});
+
+// Nouvelle identité ("refonte design", préfixe rd-) : chargées en plus des
+// polices existantes, pas à leur place — tant que tous les écrans n'ont pas
+// basculé (phase 2), les deux systèmes coexistent. Anton pour les titres en
+// capitales et les chiffres géants, DM Sans pour le reste de l'interface.
+const anton = Anton({
+  variable: "--font-rd-anton",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-rd-dm-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "700", "800"],
+});
+
+// Annotation manuscrite ("à toi !", "chiche ?"...) : Caveat Brush retenue
+// après comparaison avec Reenie Beanie et Nanum Pen Script (phase 0).
+const caveatBrush = Caveat_Brush({
+  variable: "--font-rd-hand",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const SITE_URL = "https://oons.fr";
@@ -93,11 +108,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${nunito.variable} ${caveat.variable} ${fredoka.variable} ${lora.variable}`}
+      className={`${nunito.variable} ${caveat.variable} ${fredoka.variable} ${lora.variable} ${anton.variable} ${dmSans.variable} ${caveatBrush.variable}`}
     >
       <head>
         <link rel="preload" as="image" href="/brand/oons-logo-primary.svg" type="image/svg+xml" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
         <AppLaunchSplash />

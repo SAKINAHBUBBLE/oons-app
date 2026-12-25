@@ -1,4 +1,25 @@
 :root {
+  /* Nouvelle identité ("refonte design", décembre 2026 — préfixe rd- pour ne
+     jamais entrer en collision avec les tokens existants ci-dessous, dont les
+     noms --color-ink/--color-paper sont déjà pris par l'ancien système avec
+     des valeurs différentes). Style affiche : fond blanc fixe, pas de mode
+     sombre. À mesure que chaque écran bascule vers ce système (phase 2), ses
+     anciens tokens devenus inutiles sont supprimés — jamais une 4e couche
+     ajoutée par-dessus les précédentes. */
+  --rd-paper: #ffffff;
+  --rd-ink: #2a0a1e;
+  --rd-fuchsia: #e4006c;
+  --rd-text-secondary: #6b5260;
+  --rd-field-placeholder: #9b8590;
+
+  /* Catégories : texte toujours en --rd-ink, sauf Spirituelle et Défi (texte
+     blanc --rd-paper) — jamais de blanc sur Douce/Profonde/Décalée. */
+  --rd-spirituelle: #7a3fb0;
+  --rd-douce: #f7b6d2;
+  --rd-profonde: #e86aa6;
+  --rd-defi: #e4006c;
+  --rd-decalee: #c9a7f0;
+
   /* Fixes, jamais inversées par le mode sombre : pour le texte qui doit
      rester lisible sur un fond pastel/vif qui, lui, ne change pas de teinte
      en sombre (badges et boutons sur fond de catégorie ou de pack...). */
@@ -128,26 +149,6 @@
   --foreground: var(--color-navy);
 }
 
-/* Mode sombre : on inverse les couleurs de fond/texte de base (crème <->
-   marine) et les fonds de carte, sans retoucher les dizaines de teintes
-   pastel d'accent (catégories, packs...) qui restent lisibles telles
-   quelles sur un fond sombre. Activé via data-theme="dark" sur <html>
-   (voir lib/theme.ts), pas par défaut sur la préférence système : c'est un
-   réglage explicite dans Paramètres. */
-:root[data-theme="dark"] {
-  --color-navy: #f5f1ea;
-  --color-cream: #15202e;
-  --color-card-cream: #1c2a3a;
-  --color-border-warm: #2e3d4d;
-  --color-text-muted-warm: #9aa7b4;
-
-  --color-v2-navy: #f5f1ea;
-  --color-v2-cream: #15202e;
-  --color-v2-card-bg: #1c2a3a;
-
-  --background: var(--color-cream);
-  --foreground: var(--color-navy);
-}
 
 html {
   height: 100%;

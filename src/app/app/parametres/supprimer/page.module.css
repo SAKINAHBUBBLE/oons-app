@@ -1,0 +1,115 @@
+.page {
+  background: var(--rd-paper);
+  min-height: 100dvh;
+}
+
+.content {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  color: var(--rd-ink);
+}
+
+.logo {
+  height: 34px;
+  width: auto;
+}
+
+.tag {
+  margin-left: auto;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rd-text-secondary);
+}
+
+.title {
+  font-family: var(--font-rd-anton), sans-serif;
+  text-transform: uppercase;
+  font-size: 34px;
+  line-height: 1.05;
+  color: var(--rd-ink);
+  margin-bottom: 14px;
+}
+
+.intro {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--rd-text-secondary);
+  margin-bottom: 20px;
+}
+
+.noticeBox {
+  padding: 16px;
+  border: 1.5px solid var(--rd-ink);
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.noticeLabel {
+  display: block;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rd-fuchsia);
+  margin-bottom: 6px;
+}
+
+.noticeText {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--rd-ink);
+}
+
+.checkboxRow {
+  margin-bottom: 20px;
+}
+
+.error {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 13px;
+  color: var(--rd-fuchsia);
+  margin-bottom: 12px;
+}
+
+.deleteButton {
+  background: var(--rd-ink);
+  color: var(--rd-paper);
+  border-color: var(--rd-ink);
+}
+
+.cancelLink {
+  display: flex;
+  width: fit-content;
+  margin: 16px auto 0;
+  min-height: 44px;
+  align-items: center;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rd-ink);
+  text-decoration: underline;
+}

@@ -1,0 +1,19 @@
+.number {
+  font-family: var(--font-rd-anton), sans-serif;
+  font-size: 230px;
+  line-height: 1;
+  -webkit-text-stroke: 2px var(--rd-ink);
+}
+
+/* Contour seul, fond transparent : ce qui est derrière (fond uni, carte
+   colorée...) se voit à travers l'intérieur du chiffre — utilisé sur
+   accueil/univers et sur les écrans "OFF"/"OUPS". */
+.outline {
+  color: transparent;
+}
+
+/* Rempli de la couleur de catégorie, contour encre : utilisé sur les
+   cartes-question (planche 6). */
+.filled {
+  color: var(--number-fill, var(--rd-fuchsia));
+}

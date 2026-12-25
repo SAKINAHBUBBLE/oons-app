@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
-import { PackIconV2 } from "@/components/packs/PackIconV2";
+import Image from "next/image";
+import { RdButton } from "@/components/rd/RdButton";
 import { PACKS_V2 } from "@/data/packs-v2";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
@@ -12,6 +12,14 @@ import type { PurchaseRecord } from "@/app/api/achats/route";
 import { formatAmount, formatPurchaseDate, formatPaymentMethod } from "@/lib/formatPurchase";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./page.module.css";
+
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function AchatDetailPage() {
   const router = useRouter();
@@ -52,34 +60,20 @@ export default function AchatDetailPage() {
 
   return (
     <main className={styles.page}>
-      <SplashBackdropV2 />
       <div className={styles.content}>
         <div className={styles.topBar}>
           <Link href="/app/achats" className={styles.backButton} aria-label={t.achats.backToList}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-              <path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <BackIcon />
           </Link>
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
-          <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
+          <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
         </div>
         <h1 className={styles.title}>{t.achats.detailTitle}</h1>
 
         {purchase === "not-found" && <p className={styles.notFound}>{t.achats.notFound}</p>}
 
         {purchase && purchase !== "not-found" && pack && (
-          <div className={styles.card} style={{ background: pack.colors.cardBg }}>
-            <div className={styles.iconCircle}>
-              <PackIconV2
-                kind={pack.icon}
-                accent={pack.colors.iconAccent}
-                accentStrong={pack.colors.iconAccentStrong}
-                size={48}
-              />
-            </div>
-            <p className={styles.packName} style={{ color: pack.colors.title }}>
-              {pack.name}
-            </p>
+          <div className={styles.card}>
+            <p className={styles.packName}>{pack.name}</p>
 
             <div className={styles.rows}>
               <div className={styles.row}>
@@ -97,9 +91,13 @@ export default function AchatDetailPage() {
             </div>
 
             {purchase.receiptUrl && (
-              <a href={purchase.receiptUrl} target="_blank" rel="noopener noreferrer" className={styles.receiptButton}>
+              <RdButton
+                className={styles.receiptButton}
+                fullWidth
+                onClick={() => window.open(purchase.receiptUrl!, "_blank", "noopener,noreferrer")}
+              >
                 {t.achats.viewInvoice}
-              </a>
+              </RdButton>
             )}
           </div>
         )}
