@@ -87,21 +87,21 @@ export default function ParametresPage() {
 
         <h2 className={styles.sectionTitle}>{t.parametres.accountSection}</h2>
         <div className={styles.list}>
-          <Link href="/app/parametres/infos" className={styles.linkRow}>
+          <Link href="/pseudo?next=/app/parametres" className={styles.linkRow}>
             <div className={styles.linkRowText}>
               <span className={styles.rowLabel}>{t.parametres.pseudo}</span>
               {user.displayName?.trim() && <span className={styles.rowValue}>{user.displayName.trim()}</span>}
             </div>
             <ChevronIcon />
           </Link>
-          <Link href="/app/parametres/infos" className={styles.linkRow}>
+          <Link href="/app/parametres/email" className={styles.linkRow}>
             <div className={styles.linkRowText}>
               <span className={styles.rowLabel}>{t.parametres.email}</span>
               {user.email && <span className={styles.rowValue}>{user.email}</span>}
             </div>
             <ChevronIcon />
           </Link>
-          <Link href="/app/parametres/infos" className={styles.linkRow}>
+          <Link href="/app/parametres/mot-de-passe" className={styles.linkRow}>
             <span className={styles.rowLabel}>{t.parametres.changePassword}</span>
             <ChevronIcon />
           </Link>

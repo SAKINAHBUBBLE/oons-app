@@ -20,6 +20,7 @@ import { track } from "@vercel/analytics";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { isSafeNextPath } from "@/lib/authRedirect";
+import { authActionCodeSettings } from "@/lib/authAction";
 import { getStoredUtmParams } from "@/lib/utmTracking";
 import { markOnboardingNeeded } from "@/lib/onboarding";
 import { setPseudo as savePseudo } from "@/lib/pseudo";
@@ -165,7 +166,7 @@ export default function ConnexionPage() {
           console.error(err);
         }
         try {
-          await sendEmailVerification(credential.user);
+          await sendEmailVerification(credential.user, authActionCodeSettings());
         } catch {
           // Échec non bloquant : l'inscription reste valide même si cet
           // e-mail ne part pas (ex. quota Firebase atteint).
@@ -223,7 +224,7 @@ export default function ConnexionPage() {
     setResetLoading(true);
     try {
       const auth = getFirebaseAuth();
-      await sendPasswordResetEmail(auth, email);
+      await sendPasswordResetEmail(auth, email, authActionCodeSettings());
       setResetSent(true);
     } catch (err) {
       console.error(err);
