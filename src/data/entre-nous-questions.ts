@@ -54,24 +54,6 @@ export const ENTRE_NOUS_CATEGORIES: EntreNousCategory[] = [
   },
 ];
 
-// La roue affiche 10 segments : les 5 catégories, chacune exactement 2 fois,
-// dans cet ordre répété (conforme à l'écran de référence). Le composant Wheel
-// dérive à la fois la rotation ET la catégorie tirée du même index de ce
-// tableau, pour garantir que le segment sur lequel la roue s'arrête
-// détermine toujours la catégorie de la question affichée.
-export const WHEEL_SEGMENTS: EntreNousCategoryId[] = [
-  "profond",
-  "doux",
-  "defi",
-  "decale",
-  "spirituel",
-  "profond",
-  "doux",
-  "defi",
-  "decale",
-  "spirituel",
-];
-
 // Tirage résolu à l'affichage (voir lib/roulette.ts) : {mot1}/{mot2}, {couleur}
 // ou {phrase} dans le texte sont remplacés par un tirage dans les listes
 // provisoires de data/aleatoire-defi.ts, refait à chaque fois que la carte

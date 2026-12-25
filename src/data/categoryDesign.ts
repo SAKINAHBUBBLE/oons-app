@@ -2,12 +2,12 @@ import type { EntreNousCategoryId } from "./entre-nous-questions";
 
 export interface CategoryDesign {
   // 01 à 05, décoratif uniquement (jamais le numéro de la question) — ordre
-  // fixé par la maquette, indépendant de l'ordre des catégories ailleurs
-  // dans le code (ex. WHEEL_SEGMENTS).
+  // fixé par la maquette, indépendant de l'ordre déclaré dans
+  // ENTRE_NOUS_CATEGORIES (entre-nous-questions.ts).
   number: string;
-  // Accord féminin volontaire (maquette), différent du libellé masculin
-  // encore utilisé sur l'ancienne roue (ex. ENTRE_NOUS_CATEGORIES) tant que
-  // celle-ci n'a pas basculé vers la boussole (phase 4).
+  // Accord féminin volontaire (maquette). ENTRE_NOUS_CATEGORIES garde un
+  // libellé masculin, utilisé ailleurs (API, outils de debug) indépendamment
+  // de l'affichage.
   label: string;
   background: string;
   // Texte blanc uniquement sur Spirituelle et Défi ; encre partout ailleurs.
