@@ -75,22 +75,25 @@
 }
 
 .cardHeader {
+  /* Pas d'overflow:hidden : certains chiffres (ex. le "4" de "04") ont un
+     tracé légèrement plus large que leur boîte dans cette police, et se
+     retrouvaient tronqués sur le bord droit même collés à 0. Rien dans ce
+     bloc n'a besoin d'être masqué. */
   position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   min-height: 90px;
   margin-bottom: 4px;
-  overflow: hidden;
 }
 
 .giantNumber {
-  /* right/top restent proches de 0 : au-delà, le chiffre dépasse le cadre
-     de .cardHeader (overflow: hidden) et se retrouve tronché verticalement
-     en plein milieu du caractère, pas juste rogné dans la marge vide. */
+  /* right/top à 0, pas de décalage négatif : certains chiffres ("4" de "04")
+     dépassent leur boîte dans cette police et se retrouvaient tronqués dès
+     qu'on les poussait au-delà (voir le commentaire sur .cardHeader). */
   position: relative;
   right: 0;
-  top: -16px;
+  top: 0;
   font-size: 150px;
 }
 
