@@ -76,31 +76,43 @@ export default function PacksPage() {
         <p className={styles.sectionLabel}>{t.packs.chooseUniverse}</p>
 
         <div className={styles.list}>
-          {PACKS_V2.map((pack, index) =>
-            pack.status === "active" ? (
-              <Link key={pack.id} href={pack.href} className={styles.featuredCard}>
-                <RdStamp variant="outline" className={styles.featuredAvailable}>
-                  {t.packs.available}
-                </RdStamp>
-                <RdGiantNumber variant="filled" fillColor="var(--rd-paper)" className={styles.featuredNumber}>
-                  {numberFor(index)}
-                </RdGiantNumber>
-                <span className={styles.featuredName}>{pack.name}</span>
-                <span className={styles.featuredPlay}>
-                  {t.packs.play}
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-              </Link>
-            ) : (
-              <button key={pack.id} type="button" className={styles.row} onClick={() => setOpenPackId(pack.id)}>
-                <span className={styles.rowNumber}>{numberFor(index)}</span>
-                <span className={styles.rowName}>{pack.name}</span>
-                <RdStamp variant="outline">{t.packs.comingSoon}</RdStamp>
-              </button>
-            ),
-          )}
+          {PACKS_V2.filter((pack) => pack.status === "active").map((pack) => (
+            <Link key={pack.id} href={pack.href} className={styles.featuredCard}>
+              <RdStamp variant="outline" className={styles.featuredAvailable}>
+                {t.packs.available}
+              </RdStamp>
+              <RdGiantNumber variant="filled" fillColor="var(--rd-paper)" className={styles.featuredNumber}>
+                {numberFor(PACKS_V2.findIndex((item) => item.id === pack.id))}
+              </RdGiantNumber>
+              <span className={styles.featuredName}>{pack.name}</span>
+              <span className={styles.featuredPlay}>
+                {t.packs.play}
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        <div className={styles.squareGrid}>
+          {PACKS_V2.filter((pack) => pack.status !== "active").map((pack) => (
+            <button
+              key={pack.id}
+              type="button"
+              className={styles.square}
+              onClick={() => setOpenPackId(pack.id)}
+              style={{ background: pack.colors.cardBg }}
+            >
+              <span className={styles.squareNumber}>
+                {numberFor(PACKS_V2.findIndex((item) => item.id === pack.id))}
+              </span>
+              <span className={styles.squareName}>{pack.name}</span>
+              <RdStamp variant="outline" className={styles.squareStamp}>
+                {t.packs.comingSoon}
+              </RdStamp>
+            </button>
+          ))}
         </div>
       </div>
 

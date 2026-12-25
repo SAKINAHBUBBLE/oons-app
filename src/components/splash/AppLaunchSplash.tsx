@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import styles from "./AppLaunchSplash.module.css";
 
 // Durée totale d'affichage avant que le fondu de sortie ne commence, et durée
-// de ce fondu (doit rester cohérent avec la transition CSS du `.overlay`).
-const HOLD_MS = 1900;
-const FADE_MS = 400;
+// de ce fondu (doit rester cohérent avec la transition CSS du `.overlay`) —
+// fondu ralenti (demandé) par rapport à la première version.
+const HOLD_MS = 2200;
+const FADE_MS = 900;
 
 type Phase = "hidden" | "visible" | "fading";
 
@@ -44,13 +45,13 @@ export function AppLaunchSplash() {
 
   return (
     <div className={styles.overlay} data-fading={phase === "fading"} aria-hidden="true">
-      {/* Fond blanc et icône identiques au manifest (public/manifest.json) :
-          c'est cette même image que l'OS affiche sur son propre écran de
-          démarrage généré juste avant ce composant. Pas d'animation
-          d'entrée sur l'icône (même raisonnement qu'avant la refonte) —
-          la réanimer créerait un flash plutôt qu'une transition continue. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique, identique à l'icône du manifest */}
-      <img className={styles.logo} src="/icons/icone_oons_512.png" alt="" />
+      {/* Fond fuchsia identique à background_color du manifest
+          (public/manifest.json) : c'est cette même couleur que l'OS affiche
+          sur son propre écran de démarrage généré juste avant ce composant.
+          Logo blanc (oons_logo_blanc.png), pas d'animation d'entrée — la
+          réanimer créerait un flash plutôt qu'une transition continue. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
+      <img className={styles.logo} src="/brand/oons_logo_blanc.png" alt="" />
     </div>
   );
 }

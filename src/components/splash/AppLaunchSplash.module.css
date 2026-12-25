@@ -5,8 +5,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  transition: opacity 0.4s ease;
+  background: var(--rd-fuchsia, #e4006c);
+  transition: opacity 0.9s ease;
 }
 
 .overlay[data-fading="true"] {
@@ -15,10 +15,11 @@
 }
 
 .logo {
-  width: 96px;
-  height: 96px;
-  /* Volontairement statique (pas d'animation d'entrée) : cette icône est déjà
-     affichée à l'identique par l'écran de démarrage généré par l'OS juste
-     avant (même fichier que public/manifest.json) ; la ré-animer créerait un
-     flash (disparition puis réapparition) plutôt qu'une transition continue. */
+  width: 68vw;
+  max-width: 280px;
+  height: auto;
+  /* Volontairement statique (pas d'animation d'entrée) : l'OS affiche déjà
+     un fond de la même couleur (background_color du manifest) juste avant
+     ce composant ; animer l'entrée du logo créerait un flash (disparition
+     puis réapparition) plutôt qu'une transition continue. */
 }
