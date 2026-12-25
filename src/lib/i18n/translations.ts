@@ -206,6 +206,25 @@ const fr = {
       changePassword: "Changer le mot de passe",
       deleteAccount: "Supprimer mon compte",
     },
+    parametresEmail: {
+      back: "Retour aux réglages",
+      tag: "E-mail",
+      title: "Adresse e-mail",
+      intro: "C'est l'adresse utilisée pour te connecter et pour recevoir tes reçus d'achat.",
+      cardLabel: "Adresse actuelle",
+      note: "Besoin de la changer ? Écris-nous à",
+    },
+    parametresMotDePasse: {
+      back: "Retour aux réglages",
+      tag: "Mot de passe",
+      title: "Changer le mot de passe",
+      intro: "On t'envoie un lien par e-mail pour choisir un nouveau mot de passe.",
+      send: "Envoyer le lien",
+      sending: "Envoi...",
+      sent: "E-mail envoyé ! Suis le lien reçu par e-mail pour choisir un nouveau mot de passe.",
+      googleAccount: "Tu te connectes avec Google : il n'y a pas de mot de passe à gérer ici.",
+      error: "Une erreur est survenue. Réessaie.",
+    },
 };
 
 export type Dictionary = typeof fr;
@@ -422,6 +441,26 @@ const en: Dictionary = {
       email: "Email",
       changePassword: "Change password",
       deleteAccount: "Delete my account",
+    },
+    // EN provisoire, à relire : parametresEmail, parametresMotDePasse.
+    parametresEmail: {
+      back: "Back to settings",
+      tag: "Email",
+      title: "Email address",
+      intro: "This is the address you use to sign in and receive your purchase receipts.",
+      cardLabel: "Current address",
+      note: "Need to change it? Write to us at",
+    },
+    parametresMotDePasse: {
+      back: "Back to settings",
+      tag: "Password",
+      title: "Change password",
+      intro: "We'll send you a link by email to choose a new password.",
+      send: "Send the link",
+      sending: "Sending...",
+      sent: "Email sent! Follow the link to choose a new password.",
+      googleAccount: "You sign in with Google: there's no password to manage here.",
+      error: "Something went wrong. Please try again.",
     },
 };
 
