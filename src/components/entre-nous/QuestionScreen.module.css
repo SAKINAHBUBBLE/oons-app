@@ -103,6 +103,15 @@
   max-height: 280px;
   overflow-y: auto;
   margin-top: 8px;
+  /* La barre de défilement native (visible seulement quand la question
+     dépasse 280px) cassait l'alignement : un trait gris vertical à droite,
+     sans équivalent à gauche. Le défilement tactile/molette reste actif,
+     seule la piste visible est masquée. */
+  scrollbar-width: none;
+}
+
+.card::-webkit-scrollbar {
+  display: none;
 }
 
 .question {
