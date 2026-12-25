@@ -9,7 +9,7 @@ import { signOut } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { RdBottomNav } from "@/components/rd/RdBottomNav";
 import { RdButton } from "@/components/rd/RdButton";
-import { Wheel, type WheelHandle } from "@/components/roulette/Wheel";
+import { Compass, type CompassHandle } from "@/components/compass/Compass";
 import { WheelOnboardingOverlay } from "@/components/onboarding/WheelOnboardingOverlay";
 import { PACKS_V2 } from "@/data/packs-v2";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
@@ -49,7 +49,7 @@ export default function AppHome() {
   const router = useRouter();
   const user = useAuthUser();
   const hasPurchased = usePurchaseStatus(user);
-  const wheelRef = useRef<WheelHandle>(null);
+  const wheelRef = useRef<CompassHandle>(null);
   const needsOnboardingRef = useRef(false);
   const [onboardingStep, setOnboardingStep] = useState<"poem" | "rules" | null>(null);
   // Valeur par défaut alignée sur le rendu serveur ; corrigée juste après le
@@ -209,7 +209,7 @@ export default function AppHome() {
           </button>
         </div>
 
-        <Wheel ref={wheelRef} onLand={handleLand} onSpinAttempt={handleSpinAttempt} />
+        <Compass ref={wheelRef} onLand={handleLand} onSpinAttempt={handleSpinAttempt} />
       </div>
 
       <RdBottomNav />
