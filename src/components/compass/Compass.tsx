@@ -160,6 +160,11 @@ export const Compass = forwardRef<CompassHandle, CompassProps>(function Compass(
           aria-hidden="true"
           style={{ transform: `rotate(${rotation}deg)`, transition: `transform ${transitionMs}ms ${transitionEasing}` }}
         />
+        <div
+          className={styles.needleTail}
+          aria-hidden="true"
+          style={{ transform: `rotate(${rotation + 180}deg)`, transition: `transform ${transitionMs}ms ${transitionEasing}` }}
+        />
         <button type="button" className={styles.hub} onClick={handleSpin} disabled={spinning || disabled} aria-label={t.wheel.spin}>
           <span className={styles.hubDot} />
         </button>
