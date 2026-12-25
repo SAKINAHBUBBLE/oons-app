@@ -39,8 +39,8 @@
     var(--rd-ink) 0deg 1deg,
     transparent 1deg 9deg
   );
-  -webkit-mask: radial-gradient(circle, transparent 0 86%, #000 86% 94%, transparent 94%);
-  mask: radial-gradient(circle, transparent 0 86%, #000 86% 94%, transparent 94%);
+  -webkit-mask: radial-gradient(circle farthest-side, transparent 0 86%, #000 86% 97%, transparent 97%);
+  mask: radial-gradient(circle farthest-side, transparent 0 86%, #000 86% 97%, transparent 97%);
 }
 
 .wedges {
@@ -78,19 +78,6 @@
   z-index: 1;
 }
 
-.needle::after {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  background: var(--rd-fuchsia);
-  border: 1.5px solid var(--rd-ink);
-  border-radius: 50%;
-  transform: translateX(-50%);
-}
-
 .hub {
   position: absolute;
   top: 50%;
@@ -100,7 +87,7 @@
   padding: 0;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--rd-ink);
+  background: var(--rd-paper);
   border: 1.5px solid var(--rd-ink);
   display: flex;
   align-items: center;
@@ -114,10 +101,11 @@
 }
 
 .hubDot {
-  width: 40%;
-  height: 40%;
+  width: 32%;
+  height: 32%;
   border-radius: 50%;
   background: var(--rd-fuchsia);
+  border: 1.5px solid var(--rd-ink);
 }
 
 .spinButton {
