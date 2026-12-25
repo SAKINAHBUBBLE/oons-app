@@ -85,8 +85,11 @@
 }
 
 .giantNumber {
+  /* right/top restent proches de 0 : au-delà, le chiffre dépasse le cadre
+     de .cardHeader (overflow: hidden) et se retrouve tronché verticalement
+     en plein milieu du caractère, pas juste rogné dans la marge vide. */
   position: relative;
-  right: -24px;
+  right: 0;
   top: -16px;
   font-size: 150px;
 }
