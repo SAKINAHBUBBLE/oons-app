@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import styles from "./AppLaunchSplash.module.css";
 
 // Durée totale d'affichage avant que le fondu de sortie ne commence, et durée
@@ -45,16 +44,13 @@ export function AppLaunchSplash() {
 
   return (
     <div className={styles.overlay} data-fading={phase === "fading"} aria-hidden="true">
-      <div className={styles.colorFadeIn}>
-        <SplashBackdropV2 />
-      </div>
-      {/* Statique, sans ré-animation d'entrée : le logo est déjà visible à
-          l'identique sur l'écran de démarrage généré par l'OS juste avant
-          (même image, voir public/icons/) — le réanimer créerait un flash
-          (disparition puis réapparition) au lieu d'une transition continue.
-          Seul le fond coloré ci-dessus gagne en douceur. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique, préchargé via <link rel="preload"> dans le layout */}
-      <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="" />
+      {/* Fond blanc et icône identiques au manifest (public/manifest.json) :
+          c'est cette même image que l'OS affiche sur son propre écran de
+          démarrage généré juste avant ce composant. Pas d'animation
+          d'entrée sur l'icône (même raisonnement qu'avant la refonte) —
+          la réanimer créerait un flash plutôt qu'une transition continue. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique, identique à l'icône du manifest */}
+      <img className={styles.logo} src="/icons/icone_oons_512.png" alt="" />
     </div>
   );
 }
