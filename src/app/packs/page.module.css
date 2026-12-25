@@ -106,33 +106,44 @@
   align-self: flex-start;
 }
 
-.row {
-  display: flex;
-  align-items: center;
+.squareGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
-  min-height: 44px;
-  padding: 14px 0;
-  border: none;
-  background: none;
-  border-top: 1.5px solid var(--rd-ink);
-  width: 100%;
+  margin-top: 16px;
+}
+
+.square {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1.5px solid var(--rd-ink);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 var(--rd-ink);
   cursor: pointer;
   text-align: left;
 }
 
-.rowNumber {
+.squareNumber {
   font-family: var(--font-rd-anton), sans-serif;
   font-size: 32px;
   color: var(--rd-ink);
-  min-width: 48px;
 }
 
-.rowName {
-  flex: 1;
-  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
-  font-weight: 700;
-  font-size: 16px;
+.squareName {
+  font-family: var(--font-rd-anton), sans-serif;
+  text-transform: uppercase;
+  font-size: 19px;
+  line-height: 1.05;
   color: var(--rd-ink);
+}
+
+.squareStamp {
+  align-self: flex-start;
 }
 
 .sheetBody {
