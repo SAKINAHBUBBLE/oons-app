@@ -117,6 +117,7 @@ const fr = {
       spinning: "Ça tourne…",
       muteLabel: "Couper le son",
       unmuteLabel: "Remettre le son",
+      resultAnnouncement: "Catégorie :",
     },
     fin: {
       statusTag: "Partie terminée",
@@ -343,11 +344,13 @@ const en: Dictionary = {
     },
     // EN provisoire, à relire : wheel.spin, wheel.spinning, wheel.muteLabel,
     // wheel.unmuteLabel.
+    // EN provisoire, à relire : wheel.resultAnnouncement.
     wheel: {
       spin: "Spin the wheel",
       spinning: "Spinning…",
       muteLabel: "Mute sound",
       unmuteLabel: "Unmute sound",
+      resultAnnouncement: "Category:",
     },
     // EN provisoire, à relire : fin.statusTag, fin.hand, fin.titleStart,
     // fin.titleHighlight, fin.statsQuestions, fin.statsCategories,
