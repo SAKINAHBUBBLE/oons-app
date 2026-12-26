@@ -694,7 +694,11 @@
 .page .wheel {
   height: 100%;
   width: 100%;
-  object-fit: contain;
+  /* "contain" laissait des marges visibles sur les côtés (l'image semblait
+     collée façon capture d'écran au lieu de remplir la carte) : "cover"
+     comble le cadre en entier, sans bord ni coin visible. */
+  object-fit: cover;
+  object-position: center top;
 }
 
 .page .slide:not(:first-child) img {
