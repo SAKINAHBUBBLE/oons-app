@@ -1,77 +1,44 @@
 .content {
-  position: relative;
-  z-index: 1;
+  width: 100%;
+  max-width: 420px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: clamp(26px, 5vh, 38px);
-  max-width: 420px;
-  text-align: center;
+  gap: 16px;
 }
 
 .logo {
-  width: clamp(140px, 42vw, 190px);
-  height: auto;
+  height: 40px;
+  width: auto;
+  margin-bottom: 8px;
+  /* Sans ça, le flex column (align-items: stretch par défaut) étire le logo
+     sur toute la largeur du conteneur au lieu de respecter sa proportion. */
+  align-self: flex-start;
 }
 
-.poem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.stanzaGroup {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.separator {
-  width: 28px;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--color-v2-lavender-text);
-  opacity: 0.5;
-  margin: 16px 0;
-}
-
-.stanza {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.line {
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(17px, 4.6vw, 20px);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--color-v2-navy);
+.hand {
+  font-family: var(--font-rd-hand), cursive;
+  font-size: 28px;
+  color: var(--rd-fuchsia);
+  margin: 0;
 }
 
 .title {
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(24px, 6.4vw, 30px);
-  font-weight: 700;
-  color: var(--color-v2-navy);
+  font-family: var(--font-rd-anton), sans-serif;
+  text-transform: uppercase;
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--rd-ink);
+  margin: 0 0 8px;
 }
 
-.titleAccent {
-  color: var(--color-v2-coral);
+.body {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--rd-text-secondary);
+  margin: 0;
 }
 
-.enterButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 34px;
-  border: none;
-  border-radius: 999px;
-  background: var(--color-v2-navy);
-  color: var(--color-v2-cream);
-  font-family: var(--font-fraunces), serif;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 10px 22px rgba(22, 38, 74, 0.25);
+.body strong {
+  color: var(--rd-ink);
 }

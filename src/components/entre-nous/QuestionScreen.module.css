@@ -3,167 +3,139 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  align-items: center;
-  padding: clamp(18px, 4vh, 32px) 20px 12px;
-  overflow: hidden;
-  background: var(--color-v2-cream);
+  background: var(--rd-paper);
 }
 
 .content {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
   width: 100%;
-  max-width: 420px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 20px 12px;
   flex: 1;
 }
 
 .topBar {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-bottom: 4px;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
 .logo {
-  width: 72px;
-  height: auto;
+  height: 34px;
+  width: auto;
 }
 
-.backButton,
-.settingsButton {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
+.menuLink {
+  margin-left: auto;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rd-ink);
+  min-height: 44px;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: transparent;
-  color: var(--color-v2-navy);
-  opacity: 0.8;
-  cursor: pointer;
-}
-
-.backButton {
-  left: 0;
-}
-
-.settingsButton {
-  right: 0;
-  opacity: 0.7;
-}
-
-.packLabel {
-  margin-top: 2px;
-  margin-bottom: 4px;
-  font-family: var(--font-fraunces), serif;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-v2-coral);
-  text-align: center;
 }
 
 .allSeenBanner {
   position: relative;
   width: 100%;
-  margin: 10px 0 4px;
-  padding: 20px 20px 18px;
-  border-radius: 24px;
-  background: var(--color-v2-card-bg);
-  box-shadow: 0 12px 28px rgba(22, 38, 74, 0.08);
-  text-align: center;
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1.5px solid var(--rd-ink);
+  border-radius: 6px;
 }
 
 .allSeenBannerClose {
   position: absolute;
-  top: 8px;
-  right: 12px;
+  top: 10px;
+  right: 14px;
   border: none;
   background: transparent;
   font-size: 20px;
   line-height: 1;
-  color: var(--color-v2-navy);
-  opacity: 0.5;
+  color: var(--rd-ink);
   cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .allSeenBannerText {
-  font-family: var(--font-fraunces), serif;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--color-v2-navy);
-  margin-bottom: 14px;
-}
-
-.allSeenBannerCta {
-  display: inline-flex;
-  padding: 10px 22px;
-  border-radius: 999px;
-  background: var(--color-v2-coral);
-  color: var(--color-v2-cream);
-  font-family: inherit;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
   font-size: 14px;
-  font-weight: 700;
-}
-
-.heroAura {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(150px, 42vw, 190px);
-  height: clamp(150px, 42vw, 190px);
-  margin-top: 6px;
-  border-radius: 50%;
-}
-
-.title {
-  margin-top: 14px;
-  font-family: var(--font-fraunces), serif;
-  font-size: clamp(24px, 6.5vw, 30px);
-  font-weight: 700;
-  text-align: center;
-}
-
-.subtitle {
-  margin-top: 4px;
-  margin-bottom: 18px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-align: center;
   line-height: 1.5;
-  opacity: 0.85;
+  color: var(--rd-ink);
+  margin-bottom: 14px;
+  padding-right: 24px;
+}
+
+.cardHeader {
+  /* Pas d'overflow:hidden : certains chiffres (ex. le "4" de "04") ont un
+     tracé légèrement plus large que leur boîte dans cette police, et se
+     retrouvaient tronqués sur le bord droit même collés à 0. Rien dans ce
+     bloc n'a besoin d'être masqué. */
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 90px;
+  margin-bottom: 4px;
+}
+
+.giantNumber {
+  /* right/top à 0, pas de décalage négatif : certains chiffres ("4" de "04")
+     dépassent leur boîte dans cette police et se retrouvaient tronqués dès
+     qu'on les poussait au-delà (voir le commentaire sur .cardHeader). */
+  position: relative;
+  right: 0;
+  top: 0;
+  font-size: 150px;
+}
+
+.chiche {
+  font-family: var(--font-rd-hand), cursive;
+  font-size: 26px;
+  color: var(--rd-ink);
+  margin-bottom: 8px;
 }
 
 .card {
-  position: relative;
   width: 100%;
-  max-width: 340px;
-  background: var(--color-v2-card-bg);
-  border-radius: 32px;
-  padding: 32px 24px 28px;
-  box-shadow: 0 16px 36px rgba(22, 38, 74, 0.08);
-  text-align: center;
+  max-height: 280px;
+  overflow-y: auto;
+  margin-top: 8px;
+  /* La barre de défilement native (visible seulement quand la question
+     dépasse 280px) cassait l'alignement : un trait gris vertical à droite,
+     sans équivalent à gauche. Le défilement tactile/molette reste actif,
+     seule la piste visible est masquée. */
+  scrollbar-width: none;
+}
+
+.card::-webkit-scrollbar {
+  display: none;
 }
 
 .question {
-  font-family: var(--font-fraunces), serif;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--color-v2-navy);
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.8px;
+  color: var(--rd-ink);
 }
 
 .questionFadeIn {
   animation: questionFadeIn 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .questionFadeIn {
+    animation: none;
+  }
 }
 
 @keyframes questionFadeIn {
@@ -180,7 +152,6 @@
 .questionLoading {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 10px;
   padding: 8px 0;
 }
@@ -188,8 +159,8 @@
 .questionLoadingBar {
   width: 85%;
   height: 16px;
-  border-radius: 8px;
-  background: rgba(22, 38, 74, 0.08);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--rd-ink) 10%, transparent);
   animation: questionLoadingPulse 1.1s ease-in-out infinite;
 }
 
@@ -213,63 +184,44 @@
   }
 }
 
-.questionCounter {
-  margin-bottom: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--color-v2-navy);
-  opacity: 0.55;
-  text-align: center;
-}
-
 .cardActionsRow {
   display: flex;
   width: 100%;
-  max-width: 340px;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--rd-ink);
 }
 
-.favoriteActionButton {
+.actionItem {
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 10px 18px;
-  border: 1.5px solid rgba(22, 38, 74, 0.15);
-  border-radius: 999px;
-  background: var(--color-v2-card-bg);
-  color: var(--color-v2-navy);
-  font-family: inherit;
-  font-size: 15px;
+  gap: 6px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--rd-ink);
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .passButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   margin-top: 20px;
-  padding: 12px 24px;
-  border-radius: 999px;
-  border: 1.5px solid var(--color-v2-coral);
-  background: transparent;
-  color: var(--color-v2-coral);
-  font-family: var(--font-fraunces), serif;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .endGameLink {
-  margin-top: 14px;
-  font-family: var(--font-nunito), sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-v2-navy);
-  opacity: 0.55;
+  margin-top: 16px;
+  display: inline-flex;
+  align-self: center;
+  min-height: 44px;
+  align-items: center;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rd-ink);
   text-decoration: underline;
 }

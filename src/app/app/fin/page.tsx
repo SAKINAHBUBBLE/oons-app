@@ -3,15 +3,19 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
+import Image from "next/image";
 import { useAuthUser } from "@/lib/useAuthUser";
 import {
   recordGameCompletedAndShouldPromptReview,
   recordReviewSkipped,
   recordReviewSubmitted,
 } from "@/lib/reviewPrompt";
-import { resetQuestionCounter } from "@/lib/questionCounter";
+import { getSessionStats, resetQuestionCounter } from "@/lib/questionCounter";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
+import { RdButton } from "@/components/rd/RdButton";
+import { RdSegmented } from "@/components/rd/RdSegmented";
+import { RdCheckbox } from "@/components/rd/RdCheckbox";
+import { RdHighlight } from "@/components/rd/RdHighlight";
 import styles from "./page.module.css";
 
 type Step = "checking" | "thanks-only" | "review-form" | "review-sent";
@@ -20,6 +24,7 @@ export default function FinDePartiePage() {
   const router = useRouter();
   const user = useAuthUser();
   const [step, setStep] = useState<Step>("checking");
+  const [stats, setStats] = useState({ questionCount: 0, categoryCount: 0 });
   const [rating, setRating] = useState(0);
   const [whatItBrought, setWhatItBrought] = useState("");
   const [anonymous, setAnonymous] = useState(false);
@@ -30,8 +35,9 @@ export default function FinDePartiePage() {
   const { t, locale } = useTranslations();
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture sessionStorage avant sa remise à zéro, indisponible au rendu serveur
+    setStats(getSessionStats());
     resetQuestionCounter();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- décision tirée du localStorage, indisponible au rendu serveur
     setStep(recordGameCompletedAndShouldPromptReview() ? "review-form" : "thanks-only");
   }, []);
 
@@ -69,102 +75,100 @@ export default function FinDePartiePage() {
 
   return (
     <main className={styles.page}>
-      <SplashBackdropV2 />
       <div className={styles.content}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
-        <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-
-        <h1 className={styles.title}>{t.fin.title}</h1>
-        <p className={styles.text}>{t.fin.text}</p>
+        <div className={styles.topBar}>
+          <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+          <span className={styles.tag}>{t.fin.statusTag}</span>
+        </div>
 
         {step === "thanks-only" && (
-          <Link href="/app" className={styles.primaryButton}>
-            {t.fin.backHome}
-          </Link>
+          <>
+            <h1 className={styles.simpleTitle}>{t.fin.thanksOnlyTitle}</h1>
+            <p className={styles.simpleText}>{t.fin.thanksOnlyText}</p>
+            <RdButton onClick={() => router.push("/app")}>{t.fin.backHome}</RdButton>
+          </>
         )}
 
         {step === "review-form" && (
-          <form className={styles.form} onSubmit={handleSubmit}>
-            <div className={styles.ratingRow}>
-              {[1, 2, 3, 4, 5].map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={styles.star}
-                  aria-label={
-                    locale === "fr" ? `${value} étoile${value > 1 ? "s" : ""}` : `${value} star${value > 1 ? "s" : ""}`
-                  }
-                  aria-pressed={rating >= value}
-                  onClick={() => setRating(value)}
-                >
-                  {rating >= value ? "★" : "☆"}
-                </button>
-              ))}
+          <>
+            <p className={styles.hand}>{t.fin.hand}</p>
+            <h1 className={styles.title}>
+              {t.fin.titleStart} <RdHighlight>{t.fin.titleHighlight}</RdHighlight>
+            </h1>
+
+            <div className={styles.statsRow}>
+              <div className={styles.stat}>
+                <span className={styles.statNumber}>{String(stats.questionCount).padStart(2, "0")}</span>
+                <span className={styles.statLabel}>{t.fin.statsQuestions}</span>
+              </div>
+              <div className={styles.statDivider} aria-hidden="true" />
+              <div className={styles.stat}>
+                <span className={styles.statNumber}>{String(stats.categoryCount).padStart(2, "0")}</span>
+                <span className={styles.statLabel}>{t.fin.statsCategories}</span>
+              </div>
             </div>
 
-            <label className={styles.label}>
-              {t.fin.reviewQuestion}
-              <textarea
-                required
-                className={styles.textarea}
-                rows={3}
-                maxLength={500}
-                value={whatItBrought}
-                onChange={(event) => setWhatItBrought(event.target.value)}
-              />
-            </label>
+            <form className={styles.form} onSubmit={handleSubmit}>
+              <div className={styles.ratingRow}>
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={styles.star}
+                    aria-label={
+                      locale === "fr" ? `${value} étoile${value > 1 ? "s" : ""}` : `${value} star${value > 1 ? "s" : ""}`
+                    }
+                    aria-pressed={rating >= value}
+                    onClick={() => setRating(value)}
+                  >
+                    {rating >= value ? "★" : "☆"}
+                  </button>
+                ))}
+              </div>
 
-            <div className={styles.signatureRow}>
-              <label className={styles.radio}>
-                <input
-                  type="radio"
-                  name="signature"
-                  checked={!anonymous}
-                  onChange={() => setAnonymous(false)}
+              <label className={styles.label}>
+                {t.fin.reviewPrompt}
+                <textarea
+                  required
+                  className={styles.textarea}
+                  rows={3}
+                  maxLength={500}
+                  placeholder={t.fin.reviewPlaceholder}
+                  value={whatItBrought}
+                  onChange={(event) => setWhatItBrought(event.target.value)}
                 />
-                {pseudo ? `${t.fin.myPseudo} (${pseudo})` : t.fin.myPseudo}
               </label>
-              <label className={styles.radio}>
-                <input
-                  type="radio"
-                  name="signature"
-                  checked={anonymous}
-                  onChange={() => setAnonymous(true)}
-                />
-                {t.fin.anonymous}
-              </label>
-            </div>
 
-            <label className={styles.consent}>
-              <input
-                type="checkbox"
-                checked={isPublic}
-                onChange={(event) => setIsPublic(event.target.checked)}
+              <RdSegmented
+                options={[
+                  { value: "pseudo" as const, label: pseudo ? `${t.fin.myPseudo} (${pseudo})` : t.fin.myPseudo },
+                  { value: "anonymous" as const, label: t.fin.anonymous },
+                ]}
+                value={anonymous ? "anonymous" : "pseudo"}
+                onChange={(next) => setAnonymous(next === "anonymous")}
               />
-              <span>{t.fin.consent}</span>
-            </label>
 
-            {error && <p className={styles.error}>{error}</p>}
+              <RdCheckbox checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)}>
+                {t.fin.consent}
+              </RdCheckbox>
 
-            <div className={styles.buttonRow}>
-              <button type="button" className={styles.secondaryButton} onClick={handleSkip}>
-                {t.fin.skip}
-              </button>
-              <button
-                type="submit"
-                className={styles.primaryButton}
-                disabled={loading || rating === 0 || whatItBrought.trim().length === 0}
-              >
+              {error && <p className={styles.error}>{error}</p>}
+
+              <RdButton type="submit" fullWidth disabled={loading || rating === 0 || whatItBrought.trim().length === 0}>
                 {loading ? t.fin.sending : t.fin.send}
-              </button>
-            </div>
-          </form>
+              </RdButton>
+            </form>
+
+            <button type="button" className={styles.backLink} onClick={handleSkip}>
+              {t.fin.backHome}
+            </button>
+          </>
         )}
 
         {step === "review-sent" && (
           <>
-            <p className={styles.text}>{t.fin.sentThanks}</p>
-            <Link href="/app" className={styles.primaryButton}>
+            <p className={styles.simpleText}>{t.fin.sentThanks}</p>
+            <Link href="/app" className={styles.backLink}>
               {t.fin.backHome}
             </Link>
           </>

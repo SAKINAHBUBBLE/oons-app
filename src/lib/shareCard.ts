@@ -1,5 +1,5 @@
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
-import { QUESTION_SCREENS } from "@/data/question-screens";
+import { CATEGORY_DESIGN } from "@/data/categoryDesign";
 
 export type ShareFormat = "story" | "square";
 
@@ -8,37 +8,13 @@ const SIZES: Record<ShareFormat, { width: number; height: number }> = {
   square: { width: 1080, height: 1080 },
 };
 
-// Les configs de catégorie référencent des variables CSS (ex.
-// "var(--color-v2-wheel-defi-bg)") : un <canvas> ne les comprend pas, donc on
-// les résout nous-mêmes depuis la feuille de styles déjà chargée.
+// Les couleurs de CATEGORY_DESIGN référencent des variables CSS (ex.
+// "var(--rd-profonde)") : un <canvas> ne les comprend pas, donc on les
+// résout nous-mêmes depuis la feuille de styles déjà chargée.
 function resolveCssColor(value: string): string {
   const match = value.match(/var\((--[\w-]+)\)/);
   if (!match) return value;
   return getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim() || "#ffffff";
-}
-
-// Fonds aquarelle fournis par l'utilisatrice, répartis par catégorie selon
-// leur tonalité (ex. teintes sombres/intenses pour "profond", pastel doux
-// pour "doux"...). Choix revenu sur demande explicite après un premier essai
-// en pool unique mélangé. Si aucun ne charge (réseau...), on retombe sur la
-// couleur unie de la catégorie, comme prévu initialement.
-const BACKGROUND_FILE = (n: number) => `/share-backgrounds/bg-${String(n).padStart(2, "0")}.webp`;
-
-export const BACKGROUNDS_BY_CATEGORY: Record<EntreNousCategoryId, string[]> = {
-  doux: [3, 5, 13].map(BACKGROUND_FILE),
-  profond: [1, 11, 7].map(BACKGROUND_FILE),
-  spirituel: [9, 4].map(BACKGROUND_FILE),
-  defi: [2, 8].map(BACKGROUND_FILE),
-  decale: [6, 10, 12].map(BACKGROUND_FILE),
-};
-
-export function getBackgroundsForCategory(categoryId: EntreNousCategoryId): string[] {
-  return BACKGROUNDS_BY_CATEGORY[categoryId];
-}
-
-function pickRandomBackground(categoryId: EntreNousCategoryId): string {
-  const pool = BACKGROUNDS_BY_CATEGORY[categoryId];
-  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -50,16 +26,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-// Le nom de famille réellement injecté par next/font (ex. "__Nunito_abc123")
-// n'est connu qu'à l'exécution : on le lit depuis un élément qui porte déjà
-// la variable --font-nunito (le <body>, voir globals.css), pour dessiner
-// avec exactement la même police que le reste du site.
-async function loadNunito(weight: number, size: number): Promise<string> {
-  const family = getComputedStyle(document.body).fontFamily;
-  const spec = `${weight} ${size}px ${family}`;
+// Le nom de famille réellement injecté par next/font (ex. "__Anton_abc123")
+// n'est connu qu'à l'exécution : on le lit depuis le <html>, qui porte déjà
+// toutes les variables de police (voir layout.tsx), pour dessiner avec
+// exactement les mêmes polices que le reste du site.
+async function loadFont(cssVariable: string, weight: number, size: number): Promise<string> {
+  const family = getComputedStyle(document.documentElement).getPropertyValue(cssVariable).trim();
+  const spec = `${weight} ${size}px ${family || "sans-serif"}`;
   try {
-    // Charge explicitement ce poids/cette taille si pas déjà fait (ex. premier
-    // partage avant que ce poids n'ait servi ailleurs sur la page).
     await document.fonts.load(spec);
   } catch {
     // Si le navigateur refuse ce rechargement explicite (observé en sandbox
@@ -87,36 +61,27 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
   return lines;
 }
 
-// Dessine `img` en mode "cover" (remplit tout le cadre, recadré au centre),
-// comme un object-fit: cover CSS.
-function drawImageCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, width: number, height: number) {
-  const scale = Math.max(width / img.width, height / img.height);
-  const drawWidth = img.width * scale;
-  const drawHeight = img.height * scale;
-  const dx = (width - drawWidth) / 2;
-  const dy = (height - drawHeight) / 2;
-  ctx.drawImage(img, dx, dy, drawWidth, drawHeight);
-}
-
 interface GenerateShareImageOptions {
   categoryId: EntreNousCategoryId;
   questionText: string;
   format: ShareFormat;
-  // Fond choisi explicitement par l'utilisatrice (chemin renvoyé par
-  // getBackgroundsForCategory) ; sinon tirage aléatoire dans la catégorie.
-  backgroundPath?: string;
 }
 
 // Dessine l'image de partage dans un <canvas> hors-DOM et renvoie un Blob PNG.
 // Toujours appelée côté navigateur (Image, canvas, fonts) — jamais au rendu serveur.
+// Fond uni par catégorie (les fonds aquarelle sont abandonnés, planche 3) :
+// chiffre géant en contour, tampon de catégorie, question, annotation
+// manuscrite, logo.
 export async function generateShareImage({
   categoryId,
   questionText,
   format,
-  backgroundPath,
 }: GenerateShareImageOptions): Promise<Blob> {
   const { width, height } = SIZES[format];
-  const config = QUESTION_SCREENS[categoryId];
+  const design = CATEGORY_DESIGN[categoryId];
+  const backgroundColor = resolveCssColor(design.background);
+  const textColor = resolveCssColor(design.text);
+  const scale = width / 390; // planche 6 dessinée pour un mobile de 390px de large
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -124,69 +89,79 @@ export async function generateShareImage({
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D non disponible.");
 
-  // Fond aquarelle piochée au hasard, avec un voile clair derrière le texte
-  // pour la lisibilité ; repli sur la couleur unie de la catégorie si le
-  // fond ne charge pas.
-  let textColor = resolveCssColor(config.color);
-  try {
-    const background = await loadImage(backgroundPath ?? pickRandomBackground(categoryId));
-    drawImageCover(ctx, background, width, height);
-    textColor = resolveCssColor("var(--color-ink)");
-    const veilGradient = ctx.createLinearGradient(0, height * 0.3, 0, height * 0.75);
-    veilGradient.addColorStop(0, "rgba(253, 248, 243, 0)");
-    veilGradient.addColorStop(0.3, "rgba(253, 248, 243, 0.82)");
-    veilGradient.addColorStop(0.7, "rgba(253, 248, 243, 0.82)");
-    veilGradient.addColorStop(1, "rgba(253, 248, 243, 0)");
-    ctx.fillStyle = veilGradient;
-    ctx.fillRect(0, height * 0.3, width, height * 0.45);
+  ctx.fillStyle = backgroundColor;
+  ctx.fillRect(0, 0, width, height);
 
-    // Second voile, plus discret, derrière le logo/oons.fr en bas (hors de
-    // la zone du premier), pour qu'ils restent lisibles sur un fond
-    // aquarelle coloré jusqu'au bord.
-    const footerVeil = ctx.createLinearGradient(0, height * 0.86, 0, height);
-    footerVeil.addColorStop(0, "rgba(253, 248, 243, 0)");
-    footerVeil.addColorStop(0.3, "rgba(253, 248, 243, 0.75)");
-    ctx.fillStyle = footerVeil;
-    ctx.fillRect(0, height * 0.86, width, height * 0.14);
-  } catch {
-    ctx.fillStyle = resolveCssColor(config.auraBg);
-    ctx.fillRect(0, 0, width, height);
-  }
+  // Chiffre géant en contour, qui déborde du cadre en haut à droite.
+  const numberSize = width * 0.62;
+  ctx.font = await loadFont("--font-rd-anton", 400, numberSize);
+  ctx.textAlign = "right";
+  ctx.textBaseline = "alphabetic";
+  ctx.lineWidth = 4 * scale;
+  ctx.strokeStyle = textColor;
+  ctx.strokeText(design.number, width + numberSize * 0.22, numberSize * 0.98);
 
-  // Texte final : sans les *astérisques* de mise en forme (italique à
-  // l'écran), inutiles sur une image.
+  // Tampon de catégorie, légèrement penché, en haut à gauche.
+  const stampPaddingX = 18 * scale;
+  const stampPaddingY = 10 * scale;
+  const stampFont = await loadFont("--font-rd-dm-sans", 800, 22 * scale);
+  ctx.font = stampFont;
+  ctx.textAlign = "left";
+  const stampTextWidth = ctx.measureText(design.label.toUpperCase()).width;
+  const stampWidth = stampTextWidth + stampPaddingX * 2;
+  const stampHeight = 36 * scale + stampPaddingY;
+  const stampX = 32 * scale;
+  const stampY = 40 * scale;
+  ctx.save();
+  ctx.translate(stampX + stampWidth / 2, stampY + stampHeight / 2);
+  ctx.rotate((-6 * Math.PI) / 180);
+  ctx.lineWidth = 3 * scale;
+  ctx.strokeStyle = textColor;
+  ctx.strokeRect(-stampWidth / 2, -stampHeight / 2, stampWidth, stampHeight);
+  ctx.fillStyle = textColor;
+  ctx.textBaseline = "middle";
+  ctx.fillText(design.label.toUpperCase(), -stampWidth / 2 + stampPaddingX, 1);
+  ctx.restore();
+
+  // Question : alignée à gauche, dans la moitié inférieure du cadre.
   const cleanText = questionText.replace(/\*([^*]+)\*/g, "$1");
-
-  const maxTextWidth = width * 0.8;
-  let fontSize = Math.round(width * 0.065);
+  const maxTextWidth = width * 0.82;
+  let fontSize = Math.round(width * 0.09);
   let lines: string[] = [];
-  while (fontSize > 32) {
-    ctx.font = await loadNunito(800, fontSize);
+  while (fontSize > width * 0.06) {
+    ctx.font = await loadFont("--font-rd-dm-sans", 800, fontSize);
     lines = wrapText(ctx, cleanText, maxTextWidth);
-    const totalHeight = lines.length * fontSize * 1.35;
-    if (totalHeight <= height * 0.4) break;
-    fontSize -= 4;
+    const totalHeight = lines.length * fontSize * 1.15;
+    if (totalHeight <= height * 0.32) break;
+    fontSize -= Math.round(width * 0.004);
   }
 
   ctx.fillStyle = textColor;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const lineHeight = fontSize * 1.35;
-  const textStartY = height / 2 - ((lines.length - 1) * lineHeight) / 2;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  const lineHeight = fontSize * 1.15;
+  const textStartY = height * 0.58;
   lines.forEach((line, index) => {
-    ctx.fillText(line, width / 2, textStartY + index * lineHeight);
+    ctx.fillText(line, width * 0.09, textStartY + index * lineHeight);
   });
 
-  // Logo discret + "oons.fr" en bas.
-  const logo = await loadImage("/brand/oons-logo-primary.svg");
-  const logoWidth = width * 0.22;
-  const logoHeight = logoWidth * (logo.height / logo.width);
-  const logoY = height - height * 0.09 - logoHeight;
-  ctx.drawImage(logo, (width - logoWidth) / 2, logoY, logoWidth, logoHeight);
+  // Annotation manuscrite, sous la question.
+  const handY = textStartY + lines.length * lineHeight + 54 * scale;
+  ctx.font = await loadFont("--font-rd-hand", 400, 56 * scale);
+  ctx.fillText("à toi !", width * 0.09, handY);
 
-  ctx.font = await loadNunito(600, Math.round(width * 0.028));
+  // Logo + "oons.fr" en bas.
+  const logoSrc = textColor === resolveCssColor("var(--rd-paper)") ? "/brand/oons_logo_blanc.png" : "/brand/oons_logo_prune.png";
+  const logo = await loadImage(logoSrc);
+  const logoWidth = width * 0.26;
+  const logoHeight = logoWidth * (logo.height / logo.width);
+  const logoY = height - height * 0.07 - logoHeight;
+  ctx.drawImage(logo, width * 0.09, logoY, logoWidth, logoHeight);
+
+  ctx.font = await loadFont("--font-rd-dm-sans", 700, 22 * scale);
+  ctx.textAlign = "right";
   ctx.fillStyle = textColor;
-  ctx.fillText("oons.fr", width / 2, logoY + logoHeight + width * 0.045);
+  ctx.fillText("oons.fr", width * 0.91, logoY + logoHeight * 0.7);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Échec de génération de l'image."))), "image/png");

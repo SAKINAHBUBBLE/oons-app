@@ -1,0 +1,36 @@
+.switch {
+  flex-shrink: 0;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  padding: 2px;
+  border: 1.5px solid var(--rd-ink);
+  border-radius: 999px;
+  background: var(--rd-paper);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.knob {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--rd-ink);
+  transform: translateX(0);
+  transition: transform 0.15s ease-out, background 0.15s ease-out;
+}
+
+.switchOn {
+  background: var(--rd-paper);
+}
+
+.switchOn .knob {
+  transform: translateX(18px);
+  background: var(--rd-fuchsia);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--rd-ink);
+  outline-offset: 2px;
+}

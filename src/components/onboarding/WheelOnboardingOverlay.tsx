@@ -1,6 +1,5 @@
 "use client";
 
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import { PoemContent } from "./PoemContent";
 import { RulesContent } from "./RulesContent";
 import styles from "./WheelOnboardingOverlay.module.css";
@@ -17,12 +16,7 @@ interface WheelOnboardingOverlayProps {
 export function WheelOnboardingOverlay({ step, onNext, onFinish }: WheelOnboardingOverlayProps) {
   return (
     <div className={styles.overlay}>
-      <SplashBackdropV2 />
-      {step === "poem" ? (
-        <PoemContent ctaLabel="Entrer chez Oons" onCta={onNext} />
-      ) : (
-        <RulesContent ctaLabel="C'est parti !" onCta={onFinish} />
-      )}
+      {step === "poem" ? <PoemContent ctaLabel="C'est parti" onCta={onNext} /> : <RulesContent ctaLabel="C'est parti !" onCta={onFinish} />}
     </div>
   );
 }

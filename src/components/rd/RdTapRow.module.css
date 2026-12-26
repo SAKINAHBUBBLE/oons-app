@@ -1,0 +1,13 @@
+/* Zone tactile partagée (case à cocher, interrupteur avec son libellé) :
+   au moins 44px de haut, même quand l'élément visuel (case 22px, interrupteur
+   42x24px) est plus petit — c'est cette ligne qui porte la cible tactile. */
+.tapRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 14px;
+  color: var(--rd-ink);
+}

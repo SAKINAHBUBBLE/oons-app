@@ -52,34 +52,6 @@ function EnCouple({ accent, accentStrong }: { accent: string; accentStrong: stri
   );
 }
 
-function Solo({ accent }: { accent: string; accentStrong: string }) {
-  return (
-    <>
-      <circle cx="50" cy="30" r="11" fill={accent} />
-      <path
-        d="M50 46 C64 46 74 58 74 76 C74 79 71.5 81 68.5 81 L31.5 81 C28.5 81 26 79 26 76 C26 58 36 46 50 46 Z"
-        fill={accent}
-      />
-    </>
-  );
-}
-
-function PreMariage({ accent, accentStrong }: { accent: string; accentStrong: string }) {
-  return (
-    <>
-      <path
-        d="M32 82 C22 82 18 74 18 62 C18 44 24 26 34 18 C36.5 30 34 42 38 52 C41 60 44 68 40 82 Z"
-        fill={accent}
-      />
-      <path
-        d="M68 82 C78 82 82 74 82 62 C82 44 76 26 66 18 C63.5 30 66 42 62 52 C59 60 56 68 60 82 Z"
-        fill={accentStrong}
-      />
-      <circle cx="50" cy="26" r="5" fill={accentStrong} />
-    </>
-  );
-}
-
 const ICONS: Record<
   PackIconKindV2,
   (props: { accent: string; accentStrong: string }) => ReactNode
@@ -87,8 +59,6 @@ const ICONS: Record<
   "entre-nous": EntreNous,
   "en-famille": EnFamille,
   "en-couple": EnCouple,
-  solo: Solo,
-  "pre-mariage": PreMariage,
 };
 
 export function PackIconV2({ kind, accent, accentStrong, size = 52 }: PackIconV2Props) {

@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SplashBackdropV2 } from "@/components/splash/SplashBackdropV2";
 import styles from "./AppLaunchSplash.module.css";
 
 // Durée totale d'affichage avant que le fondu de sortie ne commence, et durée
-// de ce fondu (doit rester cohérent avec la transition CSS du `.overlay`).
-const HOLD_MS = 1900;
-const FADE_MS = 400;
+// de ce fondu (doit rester cohérent avec la transition CSS du `.overlay`) —
+// fondu ralenti (demandé) par rapport à la première version.
+const HOLD_MS = 2200;
+const FADE_MS = 900;
 
 type Phase = "hidden" | "visible" | "fading";
 
@@ -45,16 +45,13 @@ export function AppLaunchSplash() {
 
   return (
     <div className={styles.overlay} data-fading={phase === "fading"} aria-hidden="true">
-      <div className={styles.colorFadeIn}>
-        <SplashBackdropV2 />
-      </div>
-      {/* Statique, sans ré-animation d'entrée : le logo est déjà visible à
-          l'identique sur l'écran de démarrage généré par l'OS juste avant
-          (même image, voir public/icons/) — le réanimer créerait un flash
-          (disparition puis réapparition) au lieu d'une transition continue.
-          Seul le fond coloré ci-dessus gagne en douceur. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique, préchargé via <link rel="preload"> dans le layout */}
-      <img className={styles.logo} src="/brand/oons-logo-primary.svg" alt="" />
+      {/* Fond fuchsia identique à background_color du manifest
+          (public/manifest.json) : c'est cette même couleur que l'OS affiche
+          sur son propre écran de démarrage généré juste avant ce composant.
+          Logo blanc (oons_logo_blanc.png), pas d'animation d'entrée — la
+          réanimer créerait un flash plutôt qu'une transition continue. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
+      <img className={styles.logo} src="/brand/oons_logo_blanc.png" alt="" />
     </div>
   );
 }

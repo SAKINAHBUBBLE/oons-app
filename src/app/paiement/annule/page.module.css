@@ -1,0 +1,26 @@
+.page {
+  background: var(--rd-paper);
+  min-height: 100dvh;
+}
+
+.content {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+.title {
+  font-family: var(--font-rd-anton), sans-serif;
+  text-transform: uppercase;
+  font-size: 34px;
+  color: var(--rd-ink);
+  margin: 40px 0 10px;
+}
+
+.text {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 14.5px;
+  color: var(--rd-text-secondary);
+  margin-bottom: 24px;
+}

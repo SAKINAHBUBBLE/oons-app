@@ -1,0 +1,48 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 58px;
+  padding: 0 24px;
+  border: 1.5px solid var(--rd-ink);
+  border-radius: 6px;
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 var(--rd-ink);
+  transform: translate(0, 0);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:active:not(:disabled) {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--rd-ink);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary {
+  background: var(--rd-fuchsia);
+  color: var(--rd-paper);
+}
+
+.secondary {
+  background: var(--rd-paper);
+  color: var(--rd-ink);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.arrow {
+  flex-shrink: 0;
+}

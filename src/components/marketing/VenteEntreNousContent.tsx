@@ -1,391 +1,324 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
-import { CategoryIcon } from "@/components/entre-nous/CategoryIcon";
-import { PhoneMockup } from "@/components/marketing/PhoneMockup";
-import { HeroWheelPreview } from "@/components/marketing/HeroWheelPreview";
-import { QuestionScreenPreview } from "@/components/marketing/QuestionScreenPreview";
-import { PreviewCarousel } from "@/components/marketing/PreviewCarousel";
-import { Testimonials } from "@/components/marketing/Testimonials";
-import { ENTRE_NOUS_CATEGORIES, type EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { getStoredUtmParams } from "@/lib/utmTracking";
 import styles from "./VenteEntreNousContent.module.css";
 
-// Étiquette l'emplacement du bouton d'achat cliqué, pour distinguer les CTA
-// dans les statistiques (Vercel Analytics → onglet Events). Rattache aussi la
-// provenance marketing de la visite (utm_source/utm_campaign), si présente.
+// Reproduction au pixel près de la page de vente de référence validée
+// (Oons-final/reference/index.html, cf. design-reference/). Le HTML, les
+// textes, les polices locales et le script de superposition de la roue sont
+// repris à l'identique ; seule adaptation : les liens oons.fr absolus
+// deviennent des routes internes, et les boutons gardent leur suivi
+// analytics déjà existant (CTA + provenance UTM), invisible à l'écran.
 function trackCtaClick(location: string) {
   track("cta_click", { location, ...getStoredUtmParams() });
 }
 
-// Met "Oons" en corail partout où le mot apparaît dans un texte (hors
-// boutons pleins coralle, voir appels ci-dessous : un mot corail sur un fond
-// corail serait illisible).
-function highlightBrand(text: string): ReactNode {
-  const parts = text.split("Oons");
-  if (parts.length === 1) return text;
-  return parts.flatMap((part, index) =>
-    index === 0
-      ? [part]
-      : [
-          <span key={index} className={styles.brand}>
-            Oons
-          </span>,
-          part,
-        ],
-  );
+// --c est une variable CSS par ligne d'univers (reference : style="--c:...").
+function rowAccent(color: string): CSSProperties {
+  return { "--c": color } as CSSProperties;
 }
 
-const CATEGORY_BY_ID = Object.fromEntries(
-  ENTRE_NOUS_CATEGORIES.map((category) => [category.id, category]),
-) as Record<EntreNousCategoryId, (typeof ENTRE_NOUS_CATEGORIES)[number]>;
-
-// Ordre d'affichage demandé pour la section "5 univers" (différent de l'ordre
-// de définition des catégories, qui suit l'ordre des segments de la roue).
-const UNIVERS_ORDER: EntreNousCategoryId[] = ["doux", "profond", "spirituel", "defi", "decale"];
-
-const CATEGORY_DESCRIPTIONS: Record<EntreNousCategoryId, string> = {
-  doux: "Pour accueillir les souvenirs, les émotions et les choses simples qui comptent.",
-  profond: "Pour aller au-delà des conversations habituelles et mettre des mots sur ce qui nous habite.",
-  spirituel: "Pour parler de foi, de gratitude, de notre lien à Allah et de ce que l'on souhaite cultiver intérieurement.",
-  defi: "Pour transformer certaines réflexions en petits pas concrets.",
-  decale: "Pour respirer, sourire et laisser aussi une place à la spontanéité.",
-};
-
-const STEPS = [
-  {
-    number: "1",
-    title: "Lancez la roue",
-    text: "Laissez-la vous guider vers l'un des cinq univers.",
-  },
-  {
-    number: "2",
-    title: "Découvrez la question",
-    text: "Une question douce, profonde, spirituelle, un défi… ou parfois quelque chose de plus inattendu.",
-  },
-  {
-    number: "3",
-    title: "Prenez le temps d'échanger",
-    text: "Chacune répond à son tour, écoute, partage ce qu'elle souhaite… et laisse la conversation suivre son chemin.",
-  },
-];
-
-// Questions réellement tirées de la banque Entre Nous (pas de texte
-// marketing inventé), sauf la question Spirituel : absente de la banque,
-// conservée ici sur décision explicite de l'auteure du brief (voir résumé
-// des écarts envoyé après cette implémentation).
-const REAL_SCREEN_QUESTIONS: { categoryId: EntreNousCategoryId; text: string }[] = [
-  {
-    categoryId: "profond",
-    text: "Quelle est la chose dont tu as le plus besoin en ce moment et que tu n'oses pas demander ?",
-  },
-  {
-    categoryId: "spirituel",
-    text: "Y a-t-il un verset, une invocation ou un rappel qui t'a portée dans une période difficile ?",
-  },
-  { categoryId: "decale", text: "Quel est le talent le plus inutile mais le plus impressionnant que tu possèdes ?" },
-];
-
-const BIENVEILLANCE_LIST = [
-  "Il n'y a pas de bonne ou de mauvaise réponse.",
-  "Pas de niveau d'intimité à atteindre.",
-  "Une question ne vous inspire pas ? Passez-la.",
-  "Vous préférez garder quelque chose pour vous ? Gardez-le.",
-  "Chacune choisit ce qu'elle souhaite partager et avance à son rythme.",
-];
-
-const FAQ = [
-  {
-    q: "Oons est-il une application ou un jeu physique ?",
-    a: "Oons est une application web mobile. Aucun jeu physique à recevoir et rien à télécharger depuis un store : vous y accédez directement en ligne.",
-  },
-  {
-    q: "Faut-il payer un abonnement ?",
-    a: "Non. Oons s'achète une seule fois. Il n'y a aucun abonnement mensuel.",
-  },
-  {
-    q: "À combien peut-on jouer ?",
-    a: "Oons est fait pour être partagé. Vous pouvez jouer à deux comme à plusieurs.",
-  },
-  {
-    q: "Peut-on passer une question ?",
-    a: "Toujours. Si une question ou un défi ne vous inspire pas ou vous met mal à l'aise, passez simplement à la suivante. Sans justification.",
-  },
-];
-
 export function VenteEntreNousContent() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  const figureRef = useRef<HTMLElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const box = figureRef.current;
+    const scene = sceneRef.current;
+    if (!box || !scene) return;
+
+    function fit() {
+      scene!.style.transform = `scale(${box!.clientWidth / 800})`;
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+
+  // Le bandeau d'achat est en position:fixed (voir le CSS module : la
+  // référence utilise sticky, cassé ici par le reset global du site sur
+  // html/body). On réserve dynamiquement sa hauteur en bas de page pour
+  // qu'il ne recouvre jamais la fin du contenu.
+  useEffect(() => {
+    const page = pageRef.current;
+    const aside = asideRef.current;
+    if (!page || !aside) return;
+
+    function sync() {
+      page!.style.setProperty("--vente-aside-height", `${aside!.offsetHeight}px`);
+    }
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(aside);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <main className={styles.page}>
-      {/* ---------- HERO ---------- */}
-      <section className={styles.hero}>
-        <div className={styles.heroBlobTop} aria-hidden="true">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M0 0 H100 C82 20 88 38 68 52 C46 67 54 86 30 96 C14 103 0 96 0 78 Z" fill="var(--color-v2-blob-pink)" />
-          </svg>
-        </div>
-        <div className={styles.heroBlobTopRight} aria-hidden="true">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M100 0 H0 C18 20 12 38 32 52 C54 67 46 86 70 96 C86 103 100 96 100 78 Z" fill="var(--color-v2-blob-butter)" />
-          </svg>
-        </div>
+    <div className={styles.page} ref={pageRef}>
+      <header>
+        {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence, pas d'optimisation Next nécessaire pour ces images statiques */}
+        <img src="/vente/logo.png" alt="Oons" />
+        <Link href="/connexion">Déjà client ? Se connecter →</Link>
+      </header>
 
-        <div className={styles.topBar}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique */}
-          <img className={styles.topBarLogo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-          <Link href="/connexion" className={styles.loginLink}>
-            Déjà client ? Se connecter →
-          </Link>
-        </div>
-
-        <div className={styles.heroContent}>
-          <p className={styles.eyebrow}>
-            Pensé pour les femmes musulmanes et la beauté d&apos;un moment partagé.
-          </p>
-
-          <h1 className={styles.heroTitle}>
-            Et si une question ouvrait une conversation que vous n&apos;auriez jamais eue ?
+      <section className={styles.cover}>
+        <div>
+          <small>PENSÉ POUR LES FEMMES MUSULMANES ET LA BEAUTÉ D&apos;UN MOMENT PARTAGÉ.</small>
+          <h1>
+            On devait juste
+            <br />
+            <em>prendre un thé.</em>
           </h1>
+          <i className={styles.minuit}>Il est déjà minuit.</i>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence, pas d'optimisation Next nécessaire pour ces images statiques */}
+        <img src="/vente/amies.png" alt="Quatre amies autour d’un thé" />
+      </section>
 
-          <p className={styles.heroLead}>Arrêtez-vous un instant, savourez ce moment hors du temps.</p>
-
-          <div className={styles.heroPhone}>
-            <PhoneMockup className={styles.heroPhoneFrame}>
-              <HeroWheelPreview />
-            </PhoneMockup>
-          </div>
-
+      <section className={styles.lead}>
+        <main>
+          <p className={styles.intro}>
+            Et si une question ouvrait une conversation que vous n&apos;auriez jamais eue ?
+          </p>
+          <p>Arrêtez-vous un instant, savourez ce moment hors du temps.</p>
+          <blockquote>
+            <b>Douceur</b>
+            Quel souvenir de nous deux te fait encore sourire rien que d&apos;y penser ?
+          </blockquote>
           <Link
+            className={styles.btn}
             href="/connexion?mode=inscription"
-            className={styles.ctaPrimary}
             onClick={() => trackCtaClick("hero")}
           >
             Découvrir Oons →
           </Link>
-          <p className={styles.heroSubtext}>
-            + de 450 questions &amp; défis · 5 univers · Achat unique · Sans abonnement
+          <small>+ de 450 questions &amp; défis · 5 univers · Achat unique · Sans abonnement</small>
+        </main>
+      </section>
+
+      <section>
+        <small>PARFOIS, IL SUFFIT D&apos;UNE QUESTION</small>
+        <h2>
+          Les belles conversations ne se prévoient <em>pas toujours.</em>
+        </h2>
+        <p>
+          Un café qui se prolonge. Un trajet partagé. Une soirée tranquille entre proches. Puis une
+          question que personne n&apos;aurait pensé à poser.
+        </p>
+        <p>
+          Oons crée simplement l&apos;occasion. <i>La conversation vous appartient.</i>
+        </p>
+        <div className={styles.grid}>
+          <article>
+            <strong>1</strong>
+            <h3>Lancez la roue</h3>
+            Laissez-la vous guider vers l&apos;un des cinq univers.
+          </article>
+          <article>
+            <strong>2</strong>
+            <h3>Découvrez la question</h3>
+            Une question douce, profonde, spirituelle, un défi… ou parfois quelque chose de plus
+            inattendu.
+          </article>
+          <article>
+            <strong>3</strong>
+            <h3>Prenez le temps d&apos;échanger</h3>
+            Chacune répond à son tour, écoute, partage ce qu&apos;elle souhaite… et laisse la
+            conversation suivre son chemin.
+          </article>
+        </div>
+        <Link
+          className={styles.btn}
+          href="/connexion?mode=inscription"
+          onClick={() => trackCtaClick("apres-etapes")}
+        >
+          Commencer maintenant →
+        </Link>
+      </section>
+
+      <section className={`${styles.pair} ${styles.pink}`}>
+        <div>
+          <small>5 UNIVERS · UNE MÊME ROUE</small>
+          <h2>
+            Des conversations qui prennent le temps <em>d&apos;aller quelque part.</em>
+          </h2>
+          <p>
+            Parfois douces. Parfois profondes. Parfois spirituelles. Certaines invitent à réfléchir
+            ou à agir. D&apos;autres apportent cette touche de légèreté qui fait aussi la beauté
+            d&apos;un moment partagé.
           </p>
         </div>
-      </section>
-
-      {/* ---------- COMMENT ÇA MARCHE ---------- */}
-      <section className={styles.section}>
-        <p className={styles.eyebrow}>Parfois, il suffit d&apos;une question</p>
-        <h2 className={styles.sectionTitle}>Les belles conversations ne se prévoient pas toujours.</h2>
-        <p className={styles.sectionIntro}>
-          Un café qui se prolonge. Un trajet partagé. Une soirée tranquille entre proches. Puis
-          une question que personne n&apos;aurait pensé à poser.
-        </p>
-        <p className={styles.sectionIntro} style={{ marginTop: 10 }}>
-          {highlightBrand("Oons crée simplement l'occasion. La conversation vous appartient.")}
-        </p>
-
-        <div className={styles.steps}>
-          {STEPS.map((step) => (
-            <div key={step.number} className={styles.stepCard}>
-              <span className={styles.stepNumber}>{step.number}</span>
-              <div>
-                <h3 className={styles.stepTitle}>{step.title}</h3>
-                <p className={styles.stepText}>{step.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className={styles.ctaBlock}>
-          <Link
-            href="/connexion?mode=inscription"
-            className={styles.ctaPrimary}
-            onClick={() => trackCtaClick("apres-etapes")}
-          >
-            Commencer maintenant →
-          </Link>
+        <div>
+          <div className={styles.row} style={rowAccent("#ffbad7")}>
+            <b>Douceur</b>
+            Pour accueillir les souvenirs, les émotions et les choses simples qui comptent.
+          </div>
+          <div className={styles.row} style={rowAccent("#ec70a6")}>
+            <b>Profond</b>
+            Pour aller au-delà des conversations habituelles et mettre des mots sur ce qui nous
+            habite.
+          </div>
+          <div className={styles.row} style={rowAccent("#b48ae4")}>
+            <b>Spirituel</b>
+            Pour parler de foi, de gratitude, de notre lien à Allah et de ce que l&apos;on souhaite
+            cultiver intérieurement.
+          </div>
+          <div className={styles.row} style={rowAccent("#ff539e")}>
+            <b>Défi</b>
+            Pour transformer certaines réflexions en petits pas concrets.
+          </div>
+          <div className={styles.row} style={rowAccent("#d4bdf7")}>
+            <b>Décalé</b>
+            Pour respirer, sourire et laisser aussi une place à la spontanéité.
+          </div>
         </div>
       </section>
 
-      {/* ---------- 5 UNIVERS ---------- */}
-      <section className={styles.section}>
-        <p className={styles.eyebrow}>5 univers · Une même roue</p>
-        <h2 className={styles.sectionTitle}>Des conversations qui prennent le temps d&apos;aller quelque part.</h2>
-        <p className={styles.sectionIntro}>
-          Parfois douces. Parfois profondes. Parfois spirituelles. Certaines invitent à réfléchir
-          ou à agir. D&apos;autres apportent cette touche de légèreté qui fait aussi la beauté
-          d&apos;un moment partagé.
-        </p>
-
-        <div className={styles.categoryList} style={{ marginTop: 28 }}>
-          {UNIVERS_ORDER.map((categoryId) => {
-            const category = CATEGORY_BY_ID[categoryId];
-            return (
-              <div key={category.id} className={styles.categoryCard}>
-                <div className={styles.categoryIconCircle} style={{ background: category.wheelColor }}>
-                  <CategoryIcon
-                    kind={category.id}
-                    accent={category.iconAccent}
-                    accentStrong={category.iconAccentStrong}
-                    size={34}
-                  />
-                </div>
-                <div>
-                  <h3 className={styles.categoryName} style={{ color: category.textColor }}>
-                    {category.label}
-                  </h3>
-                  <p className={styles.categoryText}>{CATEGORY_DESCRIPTIONS[category.id]}</p>
-                </div>
-              </div>
-            );
-          })}
+      <section>
+        <h2>Un aperçu des questions</h2>
+        <div className={`${styles.grid} ${styles.q}`}>
+          <article>
+            <b>Profond</b>
+            Quelle est la chose dont tu as le plus besoin en ce moment et que tu n&apos;oses pas
+            demander ?
+          </article>
+          <article>
+            <b>Spirituel</b>
+            Y a-t-il un verset, une invocation ou un rappel qui t&apos;a portée dans une période
+            difficile ?
+          </article>
+          <article>
+            <b>Décalé</b>
+            Quel est le talent le plus inutile mais le plus impressionnant que tu possèdes ?
+          </article>
         </div>
+        <Link
+          className={styles.btn}
+          href="/connexion?mode=inscription"
+          onClick={() => trackCtaClick("apercu-questions")}
+        >
+          Rejoins-nous →
+        </Link>
       </section>
 
-      {/* ---------- APERÇU DE QUESTIONS ---------- */}
-      <section className={styles.previewSection}>
-        <h2 className={styles.sectionTitle}>Un aperçu des questions</h2>
-
-        <PreviewCarousel
-          slides={REAL_SCREEN_QUESTIONS.map((preview) => {
-            const category = CATEGORY_BY_ID[preview.categoryId];
-            return {
-              id: preview.categoryId,
-              ariaLabel: `Écran de question Oons, catégorie ${category.label} : ${preview.text}`,
-              content: <QuestionScreenPreview categoryId={preview.categoryId} questionText={preview.text} />,
-            };
-          })}
-        />
-
-        <div className={styles.ctaBlock}>
-          <Link
-            href="/connexion?mode=inscription"
-            className={styles.ctaSecondary}
-            onClick={() => trackCtaClick("apercu-questions")}
-          >
-            Rejoins-nous →
-          </Link>
-        </div>
-      </section>
-
-      {/* ---------- VALEUR ---------- */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Plus qu&apos;occuper un moment, lui donner de la valeur.</h2>
-        <p className={styles.sectionIntro}>
-          {highlightBrand(
-            "Oons est né d'une envie simple : créer un espace où les femmes musulmanes peuvent prendre le temps d'échanger autrement.",
-          )}
-        </p>
-        <p className={styles.sectionIntro} style={{ marginTop: 10 }}>
-          Parce que nos conversations peuvent parler de nos relations, de nos rêves, de nos
-          difficultés et de nos souvenirs, mais aussi de nos liens à Allah et de ce qui nourrit
-          notre cœur.
-        </p>
-        <p className={styles.sectionIntro} style={{ marginTop: 10 }}>
-          {highlightBrand(
-            "Oons laisse naturellement sa place à la profondeur, à la douceur et à la légèreté, dans un univers pensé pour être en accord avec vos valeurs.",
-          )}
-        </p>
-
-        <div className={styles.calloutBox}>
-          <span className={styles.calloutRule} aria-hidden="true" />
-          <p className={styles.calloutText}>
-            Des conversations qui rapprochent. Des instants que l&apos;on garde.
+      <section className={styles.story} id="framboise">
+        <figure
+          ref={figureRef}
+          role="img"
+          aria-label="La roue Oons entre deux matchas glacés et une tartelette aux framboises"
+        >
+          <div className={styles.scene} ref={sceneRef}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence, pas d'optimisation Next nécessaire pour ces images statiques */}
+            <img src="/vente/accueil.png" alt="" />
+          </div>
+        </figure>
+        <div className={styles.storyCopy}>
+          <h2>
+            Plus qu&apos;occuper un moment, <em>lui donner de la valeur.</em>
+          </h2>
+          <p>
+            Oons est né d&apos;une envie simple : créer un espace où les femmes musulmanes peuvent
+            prendre le temps d&apos;échanger autrement.
           </p>
+          <p>
+            Parce que nos conversations peuvent parler de nos relations, de nos rêves, de nos
+            difficultés et de nos souvenirs, mais aussi de nos liens à Allah et de ce qui nourrit
+            notre cœur.
+          </p>
+          <p>
+            Oons laisse naturellement sa place à la profondeur, à la douceur et à la légèreté, dans
+            un univers pensé pour être en accord avec vos valeurs.
+          </p>
+          <i>Des conversations qui rapprochent. Des instants que l&apos;on garde.</i>
         </div>
       </section>
 
-      {/* ---------- BIENVEILLANCE ---------- */}
-      <section className={styles.section}>
-        <p className={styles.eyebrow}>La bienveillance avant tout</p>
-        <h2 className={styles.sectionTitle}>{highlightBrand("Oons invite. Il n'impose jamais.")}</h2>
-
-        <div className={styles.calloutBox}>
-          <span className={styles.calloutRule} aria-hidden="true" />
-          <p className={styles.calloutText}>
-            Vous choisissez ce que vous partagez. Vous choisissez jusqu&apos;où vous allez.
-          </p>
+      <section className={`${styles.pink} ${styles.pair}`}>
+        <div>
+          <small>LA BIENVEILLANCE AVANT TOUT</small>
+          <h2>
+            Oons invite. <em>Il n&apos;impose jamais.</em>
+          </h2>
+          <p>Vous choisissez ce que vous partagez. Vous choisissez jusqu&apos;où vous allez.</p>
         </div>
-
-        <ul className={styles.bulletList}>
-          {BIENVEILLANCE_LIST.map((item) => (
-            <li key={item} className={styles.bulletItem}>
-              {item}
-            </li>
-          ))}
+        <ul>
+          <li>Il n&apos;y a pas de bonne ou de mauvaise réponse.</li>
+          <li>Pas de niveau d&apos;intimité à atteindre.</li>
+          <li>Une question ne vous inspire pas ? Passez-la.</li>
+          <li>Vous préférez garder quelque chose pour vous ? Gardez-le.</li>
+          <li>Chacune choisit ce qu&apos;elle souhaite partager et avance à son rythme.</li>
         </ul>
       </section>
 
-      {/* ---------- TÉMOIGNAGES ---------- */}
-      <Testimonials />
-
-      {/* ---------- FAQ ---------- */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Quelques questions avant de commencer ?</h2>
-        <div className={styles.faqList}>
-          {FAQ.map((item) => (
-            <div key={item.q} className={styles.faqItem}>
-              <p className={styles.faqQuestion}>{highlightBrand(item.q)}</p>
-              <p className={styles.faqAnswer}>{highlightBrand(item.a)}</p>
-            </div>
-          ))}
+      <section className={styles.pair}>
+        <h2>
+          Quelques questions <em>avant de commencer ?</em>
+        </h2>
+        <div>
+          <details open>
+            <summary>Oons est-il une application ou un jeu physique ?</summary>
+            <p>
+              Oons est une application web mobile. Aucun jeu physique à recevoir et rien à
+              télécharger depuis un store : vous y accédez directement en ligne.
+            </p>
+          </details>
+          <details>
+            <summary>Faut-il payer un abonnement ?</summary>
+            <p>Non. Oons s&apos;achète une seule fois. Il n&apos;y a aucun abonnement mensuel.</p>
+          </details>
+          <details>
+            <summary>À combien peut-on jouer ?</summary>
+            <p>Oons est fait pour être partagé. Vous pouvez jouer à deux comme à plusieurs.</p>
+          </details>
+          <details>
+            <summary>Peut-on passer une question ?</summary>
+            <p>
+              Toujours. Si une question ou un défi ne vous inspire pas ou vous met mal à
+              l&apos;aise, passez simplement à la suivante. Sans justification.
+            </p>
+          </details>
         </div>
       </section>
 
-      {/* ---------- BLOC PRIX FINAL ---------- */}
-      <section className={styles.sectionNarrow}>
-        <div className={styles.priceBlock}>
-          <p className={styles.priceBlockPack}>
-            Oons<sup className={styles.priceBlockTrademark}>®</sup>
-          </p>
-          <p className={styles.priceBlockTitle}>Plus de 450 occasions d&apos;avoir une conversation différente.</p>
-          <p className={styles.priceBlockPrice}>19,90 €</p>
-          <Link
-            href="/connexion?mode=inscription"
-            className={styles.ctaPrimaryOnNavy}
-            onClick={() => trackCtaClick("prix-final")}
-          >
-            Commencer avec Oons →
-          </Link>
-          <p className={styles.priceBlockSubtext}>Achat unique · Sans abonnement · Accès immédiat</p>
-        </div>
+      <section className={styles.end}>
+        <small>OONS®</small>
+        <h2>Plus de 450 occasions d&apos;avoir une conversation différente.</h2>
+        <strong>19,90 €</strong>
+        <Link
+          className={styles.btn}
+          href="/connexion?mode=inscription"
+          onClick={() => trackCtaClick("prix-final")}
+        >
+          Commencer avec Oons →
+        </Link>
+        <small>Achat unique · Sans abonnement · Accès immédiat</small>
       </section>
 
-      {/* ---------- FOOTER ---------- */}
-      <footer className={styles.footer}>
-        <div className={styles.footerBlobLeft} aria-hidden="true">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M0 100 H100 C82 80 88 62 68 48 C46 33 54 14 30 4 C14 -3 0 4 0 22 Z" fill="var(--color-v2-blob-peach)" />
-          </svg>
-        </div>
-        <div className={styles.footerBlobRight} aria-hidden="true">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M100 100 H0 C18 80 12 62 32 48 C54 33 46 14 70 4 C86 -3 100 4 100 22 Z" fill="var(--color-v2-blob-lavender)" />
-          </svg>
-        </div>
-
-        {/* eslint-disable-next-line @next/next/no-img-element -- asset vectoriel maître unique ; version claire obtenue par filtre CSS (voir .footerLogo), pas de redessin */}
-        <img className={styles.footerLogo} src="/brand/oons-logo-primary.svg" alt="Oons" />
-        <p className={styles.footerSignature}>Vous êtes en noble compagnie.</p>
-        <p className={styles.footerLegal}>
-          <Link href="/mentions-legales" className={styles.footerLegalLink}>
-            Mentions légales
-          </Link>{" "}
-          · <Link href="/cgv" className={styles.footerLegalLink}>CGV</Link> ·{" "}
-          <Link href="/confidentialite" className={styles.footerLegalLink}>
-            Confidentialité
-          </Link>
-        </p>
+      <footer>
+        {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence, pas d'optimisation Next nécessaire pour ces images statiques */}
+        <img src="/vente/logo.png" alt="Oons" />
+        <small>VOUS ÊTES EN NOBLE COMPAGNIE.</small>
+        <Link href="/mentions-legales">Mentions légales</Link> · <Link href="/cgv">CGV</Link> ·{" "}
+        <Link href="/confidentialite">Confidentialité</Link>
       </footer>
 
-      {/* ---------- BARRE STICKY MOBILE ---------- */}
-      <div className={styles.stickyBar}>
-        <span className={styles.stickyPrice}>{highlightBrand("Oons · 19,90 € · achat unique")}</span>
+      <aside ref={asideRef}>
+        Oons · 19,90 € · achat unique{" "}
         <Link
+          className={styles.btn}
           href="/connexion?mode=inscription"
-          className={styles.stickyButton}
           onClick={() => trackCtaClick("sticky-bar")}
         >
           Commencer →
         </Link>
-      </div>
-    </main>
+      </aside>
+    </div>
   );
 }

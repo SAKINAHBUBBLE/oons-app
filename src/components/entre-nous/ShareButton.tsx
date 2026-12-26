@@ -2,56 +2,45 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
-import { generateShareImage, getBackgroundsForCategory, type ShareFormat } from "@/lib/shareCard";
+import { generateShareImage } from "@/lib/shareCard";
+import { RdSheet } from "@/components/rd/RdSheet";
+import { RdButton } from "@/components/rd/RdButton";
+import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import styles from "./ShareButton.module.css";
 
 const SHARE_TEXT = "Une question pour toi sur Oons 🤍 oons.fr";
 
-function ShareIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-      <circle cx="18" cy="5" r="2.6" stroke="currentColor" strokeWidth="2.2" />
-      <circle cx="6" cy="12" r="2.6" stroke="currentColor" strokeWidth="2.2" />
-      <circle cx="18" cy="19" r="2.6" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M8.3 10.7l7.3-4.2M8.3 13.3l7.3 4.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 interface ShareButtonProps {
   categoryId: EntreNousCategoryId;
   questionText: string;
+  // Style de la ligne d'actions partagée (Favori/Écouter/Partager), fournie
+  // par l'écran appelant pour que les trois boutons restent visuellement
+  // identiques sans dupliquer la règle CSS à plusieurs endroits.
+  triggerClassName?: string;
 }
 
-export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
+export function ShareButton({ categoryId, questionText, triggerClassName }: ShareButtonProps) {
   const [open, setOpen] = useState(false);
-  const [format, setFormat] = useState<ShareFormat>("story");
-  const backgrounds = getBackgroundsForCategory(categoryId);
-  const [backgroundPath, setBackgroundPath] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [generating, setGenerating] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedOrCopied, setSavedOrCopied] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const previewUrlRef = useRef<string | null>(null);
+  const { t } = useTranslations();
 
-  const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const canShareFiles =
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    typeof navigator.canShare === "function";
 
   useEffect(() => {
     if (!open) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- tirage aléatoire à l'ouverture, indisponible au rendu serveur
-    setBackgroundPath((current) => current ?? backgrounds[Math.floor(Math.random() * backgrounds.length)]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- un seul tirage par ouverture de panneau
-  }, [open]);
-
-  useEffect(() => {
-    if (!open || !backgroundPath) return;
     let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- génération de l'aperçu à l'ouverture ou au changement de format/fond, indisponible au rendu serveur
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- génération de l'aperçu à l'ouverture, indisponible au rendu serveur
     setGenerating(true);
     setError(null);
-    generateShareImage({ categoryId, questionText, format, backgroundPath })
+    generateShareImage({ categoryId, questionText, format: "story" })
       .then((blob) => {
         if (cancelled) return;
         if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
@@ -61,7 +50,7 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
         setPreviewBlob(blob);
       })
       .catch(() => {
-        if (!cancelled) setError("Impossible de générer l'aperçu. Réessaie.");
+        if (!cancelled) setError(t.share.error);
       })
       .finally(() => {
         if (!cancelled) setGenerating(false);
@@ -69,8 +58,8 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- categoryId/questionText fixes pour un bouton donné, seuls format/backgroundPath changent vraiment entre deux générations
-  }, [open, format, backgroundPath]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- categoryId/questionText fixes à l'ouverture d'un panneau donné
+  }, [open]);
 
   useEffect(() => {
     return () => {
@@ -80,30 +69,24 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
 
   function close() {
     setOpen(false);
-    setSavedOrCopied(null);
+    setNotice(null);
     setError(null);
-    setBackgroundPath(null);
   }
 
-  async function handleNativeShare() {
-    if (!previewBlob) return;
-    setBusy(true);
-    setError(null);
+  async function shareFile() {
+    if (!previewBlob) return false;
+    const file = new File([previewBlob], "oons-question.png", { type: "image/png" });
+    if (!navigator.canShare?.({ files: [file] })) return false;
     try {
-      const file = new File([previewBlob], "oons-question.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], text: SHARE_TEXT, title: "Oons" });
-      } else {
-        await navigator.share({ text: SHARE_TEXT });
-      }
+      await navigator.share({ files: [file], text: SHARE_TEXT, title: "Oons" });
+      return true;
     } catch {
-      // Annulation du partage par la personne, ou API indisponible : pas une vraie erreur à afficher.
-    } finally {
-      setBusy(false);
+      // Annulation du partage par la personne : pas une vraie erreur à afficher.
+      return true;
     }
   }
 
-  function handleSaveImage() {
+  function saveImage() {
     if (!previewBlob) return;
     const url = URL.createObjectURL(previewBlob);
     const link = document.createElement("a");
@@ -111,103 +94,78 @@ export function ShareButton({ categoryId, questionText }: ShareButtonProps) {
     link.download = "oons-question.png";
     link.click();
     URL.revokeObjectURL(url);
-    setSavedOrCopied("Image enregistrée.");
   }
 
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(SHARE_TEXT);
-      setSavedOrCopied("Lien copié.");
-    } catch {
-      setError("Impossible de copier le lien.");
+  // Aucune des trois plateformes n'accepte un fichier joint via une simple
+  // URL web : sur un appareil qui sait partager un fichier (la plupart des
+  // mobiles), les trois boutons ouvrent la feuille de partage native du
+  // système, où WhatsApp/Instagram/Facebook apparaissent si installées —
+  // un tour de main en plus, mais l'image jointe arrive correctement.
+  // Sur desktop (sans partage de fichier), on retombe sur ce que chaque
+  // réseau accepte réellement par lien web.
+  async function handleNetwork(network: "whatsapp" | "instagram" | "facebook") {
+    if (canShareFiles) {
+      const shared = await shareFile();
+      if (shared) return;
+    }
+    if (network === "whatsapp") {
+      window.open(`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`, "_blank", "noopener,noreferrer");
+    } else if (network === "facebook") {
+      window.open(
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://oons.fr")}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } else {
+      // Instagram n'offre aucun partage par lien web : on enregistre l'image
+      // pour qu'elle puisse être postée manuellement depuis l'application.
+      saveImage();
+      setNotice(t.share.instagramNotice);
     }
   }
 
   return (
     <>
-      <button type="button" className={styles.shareButton} onClick={() => setOpen(true)}>
-        <ShareIcon />
-        <span>Partager</span>
+      <button type="button" className={triggerClassName} onClick={() => setOpen(true)}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span>{t.share.trigger}</span>
       </button>
 
-      {open && (
-        <div className={styles.overlay} role="dialog" aria-modal="true">
-          <div className={styles.panel}>
-            <button type="button" className={styles.close} onClick={close} aria-label="Fermer">
-              ×
-            </button>
-            <h2 className={styles.title}>Partager cette question</h2>
-
-            <div className={styles.formatRow}>
-              <button
-                type="button"
-                className={`${styles.formatButton} ${format === "story" ? styles.formatActive : ""}`}
-                onClick={() => setFormat("story")}
-              >
-                Story
-              </button>
-              <button
-                type="button"
-                className={`${styles.formatButton} ${format === "square" ? styles.formatActive : ""}`}
-                onClick={() => setFormat("square")}
-              >
-                Carré
-              </button>
-            </div>
-
-            <div className={styles.backgroundRow}>
-              {backgrounds.map((path) => (
-                // eslint-disable-next-line @next/next/no-img-element -- miniature d'un fond statique (public/), choix volontairement léger sans next/image
-                <img
-                  key={path}
-                  src={path}
-                  alt=""
-                  aria-hidden="true"
-                  onClick={() => setBackgroundPath(path)}
-                  className={`${styles.backgroundThumb} ${backgroundPath === path ? styles.backgroundThumbActive : ""}`}
-                />
-              ))}
-            </div>
-
-            <div className={`${styles.previewFrame} ${format === "square" ? styles.previewSquare : styles.previewStory}`}>
-              {generating && <span className={styles.previewLoading}>Génération...</span>}
+      <RdSheet open={open} onClose={close} title={t.share.sheetTitle}>
+        <div className={styles.sheetBody}>
+          <p className={styles.sheetTitle}>{t.share.sheetTitle}</p>
+          <div className={styles.row}>
+            <div className={styles.previewFrame}>
+              {generating && <span className={styles.previewLoading}>{t.share.generating}</span>}
               {previewUrl && !generating && (
                 // eslint-disable-next-line @next/next/no-img-element -- aperçu d'une image générée dynamiquement (blob), pas un asset statique
-                <img src={previewUrl} alt="Aperçu de l'image à partager" className={styles.previewImage} />
+                <img src={previewUrl} alt={t.share.sheetTitle} className={styles.previewImage} />
               )}
             </div>
+            <p className={styles.sheetText}>{t.share.caption}</p>
+          </div>
 
-            {error && <p className={styles.error}>{error}</p>}
-            {savedOrCopied && <p className={styles.success}>{savedOrCopied}</p>}
+          {error && <p className={styles.error}>{error}</p>}
+          {notice && <p className={styles.notice}>{notice}</p>}
 
-            <div className={styles.actions}>
-              {canNativeShare && (
-                <button
-                  type="button"
-                  className={styles.primaryButton}
-                  onClick={handleNativeShare}
-                  disabled={busy || !previewBlob}
-                >
-                  {busy ? "Un instant..." : "Partager"}
-                </button>
-              )}
-              <div className={styles.fallbackRow}>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={handleSaveImage}
-                  disabled={!previewBlob}
-                >
-                  Enregistrer l&apos;image
-                </button>
-                <button type="button" className={styles.secondaryButton} onClick={handleCopyLink}>
-                  Copier le lien
-                </button>
-              </div>
-            </div>
+          <div className={styles.grid}>
+            <RdButton variant="secondary" arrow={false} disabled={!previewBlob} onClick={() => handleNetwork("whatsapp")}>
+              WhatsApp
+            </RdButton>
+            <RdButton variant="secondary" arrow={false} disabled={!previewBlob} onClick={() => handleNetwork("instagram")}>
+              Instagram
+            </RdButton>
+            <RdButton variant="secondary" arrow={false} disabled={!previewBlob} onClick={() => handleNetwork("facebook")}>
+              Facebook
+            </RdButton>
+            <RdButton variant="secondary" arrow={false} disabled={!previewBlob} onClick={saveImage}>
+              {t.share.save}
+            </RdButton>
           </div>
         </div>
-      )}
+      </RdSheet>
     </>
   );
 }

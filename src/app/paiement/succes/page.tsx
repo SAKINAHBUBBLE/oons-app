@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
+import Image from "next/image";
 import { track } from "@vercel/analytics";
+import { RdButton } from "@/components/rd/RdButton";
+import { RdHighlight } from "@/components/rd/RdHighlight";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { refreshPurchaseStatus } from "@/lib/purchase";
 import { getStoredUtmParams } from "@/lib/utmTracking";
+import { getPricingDisplay } from "@/data/pricing";
 import styles from "./page.module.css";
 
 const MAX_ATTEMPTS = 13;
@@ -56,33 +60,35 @@ export default function PaiementSuccesPage() {
     };
   }, [user, router, retryKey]);
 
+  const pricing = getPricingDisplay();
+
   if (status === "confirmed") {
     return (
       <main className={styles.page}>
-        <svg className={styles.wheel} viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M50 50 L50 4 A46 46 0 0 1 93.75 35.79 Z" fill="var(--color-douce-vivid)" />
-          <path d="M50 50 L93.75 35.79 A46 46 0 0 1 77.04 87.21 Z" fill="var(--color-profonde-vivid)" />
-          <path d="M50 50 L77.04 87.21 A46 46 0 0 1 22.96 87.21 Z" fill="var(--color-spirituelle-vivid)" />
-          <path d="M50 50 L22.96 87.21 A46 46 0 0 1 6.25 35.79 Z" fill="var(--color-defi-vivid)" />
-          <path d="M50 50 L6.25 35.79 A46 46 0 0 1 50 4 Z" fill="var(--color-ludique-vivid)" />
-        </svg>
-
-        <div className={styles.revealCard}>
-          <div className={styles.revealInner}>
-            <h1 className={styles.title}>Bienvenue chez Oons 🧡</h1>
-            <p className={styles.text}>
-              Ton paiement est confirmé et ton accès est activé. Installez-vous sans réserve : vous
-              êtes en noble compagnie.
-            </p>
-
-            <button
-              type="button"
-              className={styles.payButton}
-              onClick={() => router.replace("/app")}
-            >
-              Lancer la roue
-            </button>
+        <div className={styles.content}>
+          <div className={styles.topBar}>
+            <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+            <span className={styles.tag}>Merci</span>
           </div>
+
+          <h1 className={styles.title}>
+            <RdHighlight>C&apos;est débloqué</RdHighlight>
+          </h1>
+          <p className={styles.text}>
+            Merci pour ta confiance. Entre Nous est à toi, pour toutes tes soirées entre amies.
+          </p>
+
+          <div className={styles.card}>
+            <div>
+              <p className={styles.cardName}>Entre Nous</p>
+              <p className={styles.cardNote}>Reçu envoyé par e-mail</p>
+            </div>
+            <p className={styles.cardPrice}>{pricing.price}</p>
+          </div>
+
+          <RdButton fullWidth onClick={() => router.replace("/app")}>
+            Jouer maintenant
+          </RdButton>
         </div>
       </main>
     );
@@ -91,32 +97,41 @@ export default function PaiementSuccesPage() {
   if (status === "timedOut") {
     return (
       <main className={styles.page}>
-        <h1 className={styles.title}>Ton paiement est confirmé ✨</h1>
-        <p className={styles.text}>
-          C&apos;est un peu plus long que prévu, ton paiement est bien enregistré.
-        </p>
-        <button
-          type="button"
-          className={styles.payButton}
-          onClick={() => {
-            setStatus("pending");
-            setRetryKey((key) => key + 1);
-          }}
-        >
-          Réessayer
-        </button>
+        <div className={styles.content}>
+          <div className={styles.topBar}>
+            <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+          </div>
+          <h1 className={styles.title}>Ton paiement est confirmé</h1>
+          <p className={styles.text}>
+            C&apos;est un peu plus long que prévu, ton paiement est bien enregistré.
+          </p>
+          <RdButton
+            fullWidth
+            onClick={() => {
+              setStatus("pending");
+              setRetryKey((key) => key + 1);
+            }}
+          >
+            Réessayer
+          </RdButton>
+        </div>
       </main>
     );
   }
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Ton paiement est confirmé ✨</h1>
-      <p className={styles.text}>On prépare ton accès, ça ne prend que quelques secondes.</p>
-      <div className={styles.loader} role="status" aria-label="Activation en cours">
-        <span className={styles.loaderBar} />
-        <span className={styles.loaderBar} />
-        <span className={styles.loaderBar} />
+      <div className={styles.content}>
+        <div className={styles.topBar}>
+          <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
+        </div>
+        <h1 className={styles.title}>Ton paiement est confirmé</h1>
+        <p className={styles.text}>On prépare ton accès, ça ne prend que quelques secondes.</p>
+        <div className={styles.loader} role="status" aria-label="Activation en cours">
+          <span className={styles.loaderBar} />
+          <span className={styles.loaderBar} />
+          <span className={styles.loaderBar} />
+        </div>
       </div>
     </main>
   );

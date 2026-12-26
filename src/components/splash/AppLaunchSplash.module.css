@@ -5,8 +5,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff9f2;
-  transition: opacity 0.4s ease;
+  background: var(--rd-fuchsia, #e4006c);
+  transition: opacity 0.9s ease;
 }
 
 .overlay[data-fading="true"] {
@@ -15,31 +15,11 @@
 }
 
 .logo {
-  position: relative;
-  z-index: 1;
   width: 68vw;
-  max-width: 300px;
+  max-width: 280px;
   height: auto;
-  /* Volontairement statique (pas d'animation d'entrée) : ce logo est déjà
-     affiché à l'identique par l'écran de démarrage généré par l'OS juste
-     avant (même image, voir public/icons/) ; le ré-animer créerait un flash
-     (disparition puis réapparition) plutôt qu'une transition continue. */
-}
-
-.colorFadeIn {
-  position: absolute;
-  inset: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .colorFadeIn {
-    opacity: 0;
-    animation: colorFadeIn 0.8s ease-out 0.1s forwards;
-  }
-}
-
-@keyframes colorFadeIn {
-  to {
-    opacity: 1;
-  }
+  /* Volontairement statique (pas d'animation d'entrée) : l'OS affiche déjà
+     un fond de la même couleur (background_color du manifest) juste avant
+     ce composant ; animer l'entrée du logo créerait un flash (disparition
+     puis réapparition) plutôt qu'une transition continue. */
 }

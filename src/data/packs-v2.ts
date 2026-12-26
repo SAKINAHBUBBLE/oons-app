@@ -1,5 +1,5 @@
 export type PackStatusV2 = "active" | "coming-soon";
-export type PackIconKindV2 = "entre-nous" | "en-famille" | "en-couple" | "solo" | "pre-mariage";
+export type PackIconKindV2 = "entre-nous" | "en-famille" | "en-couple";
 
 export interface PackColorsV2 {
   cardBg: string;
@@ -64,35 +64,6 @@ export const PACKS_V2: PackV2[] = [
       title: "var(--color-ink)",
       iconAccent: "var(--color-v2-icon-decale-a)",
       iconAccentStrong: "var(--color-v2-icon-decale-b)",
-    },
-  },
-  {
-    id: "solo",
-    name: "Solo",
-    subtitle: "Prendre soin de soi pas à pas.",
-    status: "coming-soon",
-    href: "",
-    icon: "solo",
-    colors: {
-      cardBg: "var(--color-v2-pack-yellow-bg)",
-      title: "var(--color-ink)",
-      iconAccent: "var(--color-v2-card-yellow-text)",
-      iconAccentStrong: "var(--color-v2-card-yellow-text)",
-    },
-  },
-  {
-    id: "pre-mariage",
-    name: "Pré-mariage",
-    subtitle: "Se préparer sereinement à cette belle étape.",
-    status: "coming-soon",
-    href: "",
-    icon: "pre-mariage",
-    featured: true,
-    colors: {
-      cardBg: "var(--color-v2-pack-blue-bg)",
-      title: "var(--color-ink)",
-      iconAccent: "var(--color-v2-wheel-defi-text)",
-      iconAccentStrong: "var(--color-ink)",
     },
   },
 ];

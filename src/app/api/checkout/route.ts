@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { getFirebaseAdminAuth } from "@/lib/firebaseAdmin";
+import { getCurrentPriceCents, CURRENCY } from "@/data/pricing";
 
-const AMOUNT_CENTS = 1990;
-const CURRENCY = "eur";
 const PRODUCT_NAME = "Entre Nous";
 
 // Mentions légales obligatoires sur une facture française (voir
@@ -79,7 +78,7 @@ export async function POST(request: Request) {
         price_data: {
           currency: CURRENCY,
           product_data: { name: PRODUCT_NAME },
-          unit_amount: AMOUNT_CENTS,
+          unit_amount: getCurrentPriceCents(),
         },
         quantity: 1,
       },
