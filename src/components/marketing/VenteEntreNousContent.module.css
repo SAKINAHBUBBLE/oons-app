@@ -696,9 +696,12 @@
   width: 100%;
   /* "contain" laissait des marges visibles sur les côtés (l'image semblait
      collée façon capture d'écran au lieu de remplir la carte) : "cover"
-     comble le cadre en entier, sans bord ni coin visible. */
+     comble le cadre en entier, sans bord ni coin visible. Centré (et non
+     "top") pour ne jamais rogner la roue, qui occupe le milieu de l'image ;
+     "top" cadrait tout le recadrage sur le bas et finissait par l'entamer
+     sur les cartes les plus hautes/étroites. */
   object-fit: cover;
-  object-position: center top;
+  object-position: center;
 }
 
 .page .slide:not(:first-child) img {
