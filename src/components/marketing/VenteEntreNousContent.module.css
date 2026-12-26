@@ -198,29 +198,6 @@
   background: linear-gradient(transparent 62%, var(--c) 62%);
 }
 
-.page .q article {
-  padding: 28px;
-  background: #f78cb9;
-  font: bold clamp(22px, 2vw, 34px) / 1.2 OonsVenteDMSans;
-  border: 1px solid;
-  box-shadow: 4px 4px #300e25;
-}
-
-.page .q article:nth-child(2) {
-  background: #8041ae;
-  color: white;
-  border-color: #300e25;
-}
-
-.page .q article:last-child {
-  background: #cfaff2;
-}
-
-.page .q b {
-  color: inherit;
-  margin-bottom: 50px;
-}
-
 .page li {
   margin: 12px 0;
 }
@@ -236,7 +213,12 @@
 }
 
 .page .end {
-  background: #c9a7ee;
+  /* La référence stylise cette section via l'id #offre (ancre de
+     "Essayer une question"/"Découvrir Entre Nous" ci-dessus), avec une
+     spécificité qui l'emporte sur .end : fondu ici dans une seule règle,
+     id="offre" étant conservé sur l'élément uniquement pour l'ancrage. */
+  background: #300e25;
+  color: white;
 }
 
 .page .end h2 {
@@ -246,6 +228,42 @@
 .page .end strong {
   display: block;
   color: inherit;
+}
+
+.page .end ul {
+  list-style: none;
+  padding: 0;
+  text-align: left;
+  display: inline-block;
+}
+
+.page .end li::before {
+  content: "✓";
+  color: #ff81b8;
+  padding-right: 12px;
+}
+
+.page .end p {
+  margin: auto;
+}
+
+.page .end .btn {
+  box-shadow: 4px 4px #140310;
+}
+
+.page .launch {
+  margin: 14px auto 22px;
+}
+
+.page .launch span {
+  display: inline-block;
+  background: #ffbad7;
+  color: #300e25;
+  font: bold 13px OonsVenteDMSans;
+  letter-spacing: 1.3px;
+  padding: 8px 14px;
+  transform: rotate(-3deg);
+  border-radius: 4px;
 }
 
 .page {
@@ -280,6 +298,28 @@
   margin: 0;
   padding: 12px;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.page aside div {
+  line-height: 1.45;
+}
+
+.page aside[hidden] {
+  display: none;
+}
+
+@media (max-width: 500px) {
+  .page aside {
+    padding: 10px 3%;
+    gap: 5px;
+    font-size: clamp(10px, 2.95vw, 13px);
+  }
+  .page aside .btn {
+    font-size: 12px;
+    padding: 12px 9px;
+    letter-spacing: 0;
+  }
 }
 
 .page footer {
@@ -558,5 +598,186 @@
       rgba(255, 251, 252, 0.91) 18vw,
       rgba(255, 251, 252, 0.88)
     );
+  }
+}
+
+.page .start,
+.page .actions {
+  max-width: 530px;
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+}
+
+.page .start b {
+  font-size: 22px;
+  line-height: 1.16;
+  display: block;
+}
+
+.page .start p {
+  margin: 8px 0;
+}
+
+.page .start .btn,
+.page .actions .btn,
+.page .end .btn {
+  display: block;
+  width: 100%;
+  margin: 16px auto;
+  max-width: 470px;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+
+.page .demo {
+  text-align: center;
+  padding: 35px 0 16px;
+}
+
+.page .demo h2 {
+  margin: 12px auto 24px;
+}
+
+.page .deck {
+  overflow: hidden;
+  background: #f3e7fb;
+  padding: 12px 0;
+  touch-action: pan-y;
+}
+
+.page .track {
+  display: flex;
+  width: min(72vw, 330px);
+  margin: auto;
+  gap: 18px;
+}
+
+.page .slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: clamp(420px, 110vw, 485px);
+  background: white;
+  border: 1px solid;
+  border-radius: 20px;
+  box-shadow: 3px 4px #300e25;
+  text-align: left;
+  overflow: auto;
+  padding: 18px;
+}
+
+.page .slide:first-child {
+  padding: 0;
+  overflow: hidden;
+}
+
+.page .wheel {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+
+.page .slide:not(:first-child) img {
+  width: 72px;
+}
+
+.page .num {
+  position: absolute;
+  right: 10px;
+  top: 14px;
+  color: #ffbad7;
+  font: 86px OonsVenteBarlow;
+}
+
+.page .cat {
+  display: table;
+  margin: 24px 0 34px;
+  background: #ffbad7;
+  transform: rotate(-5deg);
+  padding: 3px 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.page .phrase {
+  font: bold clamp(18px, 5.3vw, 24px) / 1.18 OonsVenteDMSans;
+}
+
+.page .slide i {
+  text-align: right;
+  margin: 14px 0;
+}
+
+.page .save {
+  padding: 10px 0;
+  color: #a00052;
+  font-weight: bold;
+}
+
+.page nav button {
+  padding: 14px 11px;
+  font-weight: bold;
+}
+
+.page nav button[aria-current="true"] {
+  color: #bc005e;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.page .actions {
+  padding: 0 24px;
+}
+
+.page .next {
+  background: white;
+  color: #300e25;
+}
+
+.page .list p {
+  padding: 12px;
+  border-radius: 8px;
+  background: #ffedf5;
+  font-size: 16px;
+}
+
+.page .transition {
+  padding-block: 26px;
+  text-align: center;
+}
+
+.page .transition p {
+  margin: 10px auto;
+}
+
+.page .suite em {
+  background: linear-gradient(transparent 78%, #ffa8ce 78%);
+}
+
+.page .suite i {
+  color: #b5005c;
+}
+
+@media (min-width: 801px) {
+  .page .start {
+    max-width: 760px;
+  }
+  .page .track {
+    width: 300px;
+  }
+}
+
+/* Ancres "Essayer une question" (#essai) / "Découvrir Entre Nous" (#offre) :
+   défilement fluide jusqu'à la section visée plutôt qu'un saut sec. Seule
+   règle de ce fichier qui ne peut pas être scopée sous .page (elle cible la
+   racine du document) ; elle n'affecte que le comportement du défilement,
+   aucun rendu visuel, et respecte la préférence de mouvement réduit. */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

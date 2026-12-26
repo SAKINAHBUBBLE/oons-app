@@ -1,33 +1,96 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, TouchEvent as ReactTouchEvent } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { getStoredUtmParams } from "@/lib/utmTracking";
 import styles from "./VenteEntreNousContent.module.css";
 
 // Reproduction au pixel près de la page de vente de référence validée
-// (Oons-final/reference/index.html, cf. design-reference/). Le HTML, les
-// textes, les polices locales et le script de superposition de la roue sont
-// repris à l'identique ; seule adaptation : les liens oons.fr absolus
-// deviennent des routes internes, et les boutons gardent leur suivi
-// analytics déjà existant (CTA + provenance UTM), invisible à l'écran.
+// (dossier "Oons-lancement", qui remplace la version précédente). Le HTML,
+// les textes, les polices locales, le carrousel de démo et le bandeau
+// d'achat sont repris à l'identique ; seules adaptations : les liens oons.fr
+// absolus deviennent des routes internes, et les boutons qui mènent à
+// l'inscription gardent le suivi analytics déjà existant (CTA + provenance
+// UTM), invisible à l'écran — les ancres internes (#essai, #offre) n'en ont
+// jamais eu besoin dans la référence et n'en ont pas ici non plus.
 function trackCtaClick(location: string) {
   track("cta_click", { location, ...getStoredUtmParams() });
 }
 
-// --c est une variable CSS par ligne d'univers (reference : style="--c:...").
 function rowAccent(color: string): CSSProperties {
   return { "--c": color } as CSSProperties;
 }
+
+const EXAMPLES: Array<{ cat: string; phrase: string }> = [
+  { cat: "Douce", phrase: "Quel souvenir de nous deux te fait encore sourire rien que d\u2019y penser ?" },
+  {
+    cat: "Profond",
+    phrase: "Quelle est la chose dont tu as le plus besoin en ce moment et que tu n\u2019oses pas demander ?",
+  },
+  {
+    cat: "Spirituel",
+    phrase: "Y a-t-il un verset, une invocation ou un rappel qui t\u2019a portée dans une période difficile ?",
+  },
+  { cat: "Décalé", phrase: "Quel est le talent le plus inutile mais le plus impressionnant que tu possèdes ?" },
+  { cat: "Défi", phrase: "Fais un compliment sincère à la personne à ta droite." },
+];
+
+const EXAMPLE_COLORS = ["#ffbad7", "#ed76ae", "#bb96e7", "#d6b7f4", "#ff83bf"];
 
 export function VenteEntreNousContent() {
   const pageRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const asideRef = useRef<HTMLElement>(null);
+  const essaiRef = useRef<HTMLElement>(null);
+  const offreRef = useRef<HTMLElement>(null);
+  const questionSlideRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
+  const [index, setIndex] = useState(0);
+  const [view, setView] = useState(1);
+  const [savedOrder, setSavedOrder] = useState<number[]>([]);
+
+  const current = EXAMPLES[index];
+  const currentColor = EXAMPLE_COLORS[index];
+  const isSaved = savedOrder.includes(index);
+
+  function show(n: number) {
+    setView(((n % 3) + 3) % 3);
+  }
+
+  function toggleSave() {
+    setSavedOrder((order) => (order.includes(index) ? order.filter((k) => k !== index) : [...order, index]));
+  }
+
+  function nextExample() {
+    setIndex((i) => (i + 1) % EXAMPLES.length);
+    show(1);
+  }
+
+  // Remonte le défilement interne de la carte "Question" à chaque nouvel
+  // exemple, comme la référence (slides[1].scrollTop = 0 dans draw()).
+  useEffect(() => {
+    if (questionSlideRef.current) questionSlideRef.current.scrollTop = 0;
+  }, [index]);
+
+  function handleTouchStart(e: ReactTouchEvent<HTMLDivElement>) {
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }
+
+  function handleTouchEnd(e: ReactTouchEvent<HTMLDivElement>) {
+    const start = touchStart.current;
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > Math.max(45, Math.abs(dy))) {
+      show(view - Math.sign(dx));
+    }
+  }
+
+  // Mise à l'échelle de la roue incrustée dans la photo (scène 800x800).
   useEffect(() => {
     const box = figureRef.current;
     const scene = sceneRef.current;
@@ -42,23 +105,50 @@ export function VenteEntreNousContent() {
     return () => observer.disconnect();
   }, []);
 
-  // Le bandeau d'achat est en position:fixed (voir le CSS module : la
-  // référence utilise sticky, cassé ici par le reset global du site sur
-  // html/body). On réserve dynamiquement sa hauteur en bas de page pour
-  // qu'il ne recouvre jamais la fin du contenu.
+  // Bandeau d'achat sticky : masqué tant que la démo (#essai) n'a pas encore
+  // défilé, et à nouveau masqué une fois l'offre (#offre) déjà visible à
+  // l'écran (plus besoin du rappel flottant), comme la référence (bar()).
+  const [asideHidden, setAsideHidden] = useState(true);
+  useEffect(() => {
+    function bar() {
+      const essai = essaiRef.current;
+      const offre = offreRef.current;
+      if (!essai || !offre) return;
+      setAsideHidden(essai.getBoundingClientRect().bottom > 0 || offre.getBoundingClientRect().top < window.innerHeight);
+    }
+    bar();
+    window.addEventListener("scroll", bar);
+    window.addEventListener("resize", bar);
+    return () => {
+      window.removeEventListener("scroll", bar);
+      window.removeEventListener("resize", bar);
+    };
+  }, []);
+
+  // Bandeau d'achat en position:fixed (voir le CSS module : la référence
+  // utilise sticky, cassé ici par le reset global du site sur html/body). On
+  // réserve dynamiquement sa hauteur en bas de page pour qu'il ne recouvre
+  // jamais la fin du contenu.
   useEffect(() => {
     const page = pageRef.current;
     const aside = asideRef.current;
     if (!page || !aside) return;
 
     function sync() {
-      page!.style.setProperty("--vente-aside-height", `${aside!.offsetHeight}px`);
+      page!.style.setProperty("--vente-aside-height", asideHidden ? "0px" : `${aside!.offsetHeight}px`);
     }
     sync();
     const observer = new ResizeObserver(sync);
     observer.observe(aside);
     return () => observer.disconnect();
-  }, []);
+  }, [asideHidden]);
+
+  const trackTransform = useMemo(
+    () => `translateX(calc(-${view * 100}% - ${view * 18}px))`,
+    [view],
+  );
+
+  const favoris = savedOrder.map((k) => EXAMPLES[k].phrase);
 
   return (
     <div className={styles.page} ref={pageRef}>
@@ -82,25 +172,85 @@ export function VenteEntreNousContent() {
         <img src="/vente/amies.png" alt="Quatre amies autour d’un thé" />
       </section>
 
-      <section className={styles.lead}>
-        <main>
-          <p className={styles.intro}>
-            Et si une question ouvrait une conversation que vous n&apos;auriez jamais eue ?
-          </p>
-          <p>Arrêtez-vous un instant, savourez ce moment hors du temps.</p>
-          <blockquote>
-            <b>Douceur</b>
-            Quel souvenir de nous deux te fait encore sourire rien que d&apos;y penser ?
-          </blockquote>
-          <Link
-            className={styles.btn}
-            href="/connexion?mode=inscription"
-            onClick={() => trackCtaClick("hero")}
-          >
-            Découvrir Oons →
-          </Link>
-          <small>+ de 450 questions &amp; défis · 5 univers · Achat unique · Sans abonnement</small>
-        </main>
+      <div className={styles.start}>
+        <b>Le jeu de conversation entre amies musulmanes, sur votre téléphone.</b>
+        <p>450+ questions et défis · 5 univers</p>
+        <a className={styles.btn} href="#essai">
+          Essayer une question →
+        </a>
+        <a href="#offre">
+          Découvrir Entre Nous
+          <br />
+          Prix de lancement · 19,90 €
+        </a>
+      </div>
+
+      <section className={styles.demo} id="essai" ref={essaiRef}>
+        <small>ENTRE NOUS / APERÇU</small>
+        <h2>
+          À vous de <em>jouer.</em>
+        </h2>
+        <div
+          className={styles.deck}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div className={styles.track} style={{ transform: trackTransform }}>
+            <div className={styles.slide}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence */}
+              <img className={styles.wheel} src="/vente/accueil.png" alt="Accueil et roue des cinq univers" />
+            </div>
+            <div className={styles.slide} aria-live="polite" ref={questionSlideRef}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence */}
+              <img src="/vente/logo.png" alt="Oons" />
+              <div className={styles.num} style={{ color: currentColor }}>
+                {`0${index + 1}`}
+              </div>
+              <b className={styles.cat} style={{ background: currentColor }}>
+                {current.cat}
+              </b>
+              <div className={styles.phrase}>{current.phrase}</div>
+              <i>à toi !</i>
+              <button type="button" className={styles.save} onClick={toggleSave} aria-pressed={isSaved}>
+                {isSaved ? "♥ Favori" : "♡ Favori"}
+              </button>
+            </div>
+            <div className={styles.slide}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence */}
+              <img src="/vente/logo.png" alt="Oons" />
+              <h3>Mes favoris</h3>
+              <div className={styles.list}>
+                {favoris.length === 0 ? "Pas encore de favoris" : favoris.map((phrase, i) => <p key={i}>{phrase}</p>)}
+              </div>
+            </div>
+          </div>
+        </div>
+        <nav aria-label="Aperçu du jeu">
+          <button type="button" aria-current={view === 0} onClick={() => show(0)}>
+            Roue
+          </button>
+          <button type="button" aria-current={view === 1} onClick={() => show(1)}>
+            Question
+          </button>
+          <button type="button" aria-current={view === 2} onClick={() => show(2)}>
+            Favoris
+          </button>
+        </nav>
+        <div className={styles.actions}>
+          <button type="button" className={`${styles.btn} ${styles.next}`} onClick={nextExample}>
+            Une autre question ↻
+          </button>
+          <a className={styles.btn} href="#offre">
+            Découvrir le jeu →
+          </a>
+        </div>
+      </section>
+
+      <section className={styles.transition}>
+        <p className={styles.intro}>
+          Et si une question ouvrait une conversation que vous n&apos;auriez jamais eue ?
+        </p>
+        <p>Arrêtez-vous un instant, savourez ce moment hors du temps.</p>
       </section>
 
       <section>
@@ -181,33 +331,6 @@ export function VenteEntreNousContent() {
         </div>
       </section>
 
-      <section>
-        <h2>Un aperçu des questions</h2>
-        <div className={`${styles.grid} ${styles.q}`}>
-          <article>
-            <b>Profond</b>
-            Quelle est la chose dont tu as le plus besoin en ce moment et que tu n&apos;oses pas
-            demander ?
-          </article>
-          <article>
-            <b>Spirituel</b>
-            Y a-t-il un verset, une invocation ou un rappel qui t&apos;a portée dans une période
-            difficile ?
-          </article>
-          <article>
-            <b>Décalé</b>
-            Quel est le talent le plus inutile mais le plus impressionnant que tu possèdes ?
-          </article>
-        </div>
-        <Link
-          className={styles.btn}
-          href="/connexion?mode=inscription"
-          onClick={() => trackCtaClick("apercu-questions")}
-        >
-          Rejoins-nous →
-        </Link>
-      </section>
-
       <section className={styles.story} id="framboise">
         <figure
           ref={figureRef}
@@ -240,7 +363,7 @@ export function VenteEntreNousContent() {
         </div>
       </section>
 
-      <section className={`${styles.pink} ${styles.pair}`}>
+      <section className={styles.pair}>
         <div>
           <small>LA BIENVEILLANCE AVANT TOUT</small>
           <h2>
@@ -255,6 +378,19 @@ export function VenteEntreNousContent() {
           <li>Vous préférez garder quelque chose pour vous ? Gardez-le.</li>
           <li>Chacune choisit ce qu&apos;elle souhaite partager et avance à son rythme.</li>
         </ul>
+      </section>
+
+      <section className={`${styles.pink} ${styles.pair} ${styles.suite}`}>
+        <h2>
+          Et ce n&#8217;est que
+          <br />
+          <em>le début.</em>
+        </h2>
+        <div>
+          <p>Oons a été imaginé pour grandir avec vous.</p>
+          <p>De nouveaux univers, de nouvelles expériences et de nombreuses surprises sont déjà en préparation.</p>
+          <i>L&#8217;aventure ne fait que commencer…</i>
+        </div>
       </section>
 
       <section className={styles.pair}>
@@ -287,18 +423,22 @@ export function VenteEntreNousContent() {
         </div>
       </section>
 
-      <section className={styles.end}>
-        <small>OONS®</small>
-        <h2>Plus de 450 occasions d&apos;avoir une conversation différente.</h2>
+      <section className={styles.end} id="offre" ref={offreRef}>
+        <small>OONS® / ENTRE NOUS</small>
+        <h2>On lance la roue ?</h2>
+        <ul>
+          <li>Plus de 450 questions et défis</li>
+          <li>5 univers de conversation</li>
+          <li>Accès immédiat sur mobile</li>
+        </ul>
+        <div className={styles.launch}>
+          <span>PRIX DE LANCEMENT</span>
+        </div>
         <strong>19,90 €</strong>
-        <Link
-          className={styles.btn}
-          href="/connexion?mode=inscription"
-          onClick={() => trackCtaClick("prix-final")}
-        >
-          Commencer avec Oons →
+        <p>Achat unique · Sans abonnement</p>
+        <Link className={styles.btn} href="/connexion?mode=inscription" onClick={() => trackCtaClick("offre")}>
+          Acheter Entre Nous →
         </Link>
-        <small>Achat unique · Sans abonnement · Accès immédiat</small>
       </section>
 
       <footer>
@@ -309,8 +449,12 @@ export function VenteEntreNousContent() {
         <Link href="/confidentialite">Confidentialité</Link>
       </footer>
 
-      <aside ref={asideRef}>
-        Oons · 19,90 € · achat unique{" "}
+      <aside ref={asideRef} hidden={asideHidden}>
+        <div>
+          Prix de lancement · 19,90 €
+          <br />
+          Achat unique · Sans abonnement
+        </div>
         <Link
           className={styles.btn}
           href="/connexion?mode=inscription"
