@@ -213,7 +213,7 @@ export function VenteEntreNousContent() {
           <div className={styles.track} style={{ transform: trackTransform }}>
             <div className={styles.slide} style={slideStyle(0)}>
               {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence */}
-              <img className={styles.wheel} src="/vente/accueil.png" alt="Accueil et roue des cinq univers" />
+              <img className={styles.wheel} src="/vente/accueil-carousel.png" alt="Accueil et roue des cinq univers" />
             </div>
             <div className={styles.slide} style={slideStyle(1)} aria-live="polite" ref={questionSlideRef}>
               {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence */}
