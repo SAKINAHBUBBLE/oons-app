@@ -651,6 +651,16 @@
   width: min(72vw, 330px);
   margin: auto;
   gap: 18px;
+  /* Glissement doux entre Roue/Question/Favoris (demande d'Asma : la
+     référence vanilla ne définissait aucune transition, le changement
+     d'onglet ou le balayage sautait sec d'une carte à l'autre). */
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page .track {
+    transition: none;
+  }
 }
 
 .page .slide {
