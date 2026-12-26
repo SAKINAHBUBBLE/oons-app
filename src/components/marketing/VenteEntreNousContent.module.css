@@ -655,11 +655,14 @@
      référence vanilla ne définissait aucune transition, le changement
      d'onglet ou le balayage sautait sec d'une carte à l'autre). */
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Profondeur 3D pour l'effet "coverflow" des cartes (voir .slide). */
+  perspective: 1000px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page .track {
-    transition: none;
+  .page .track,
+  .page .slide {
+    transition: none !important;
   }
 }
 
@@ -674,6 +677,13 @@
   text-align: left;
   overflow: auto;
   padding: 18px;
+  /* Effet "coverflow" demandé par Asma : la carte active vient en avant, les
+     deux autres reculent et pivotent légèrement de part et d'autre (valeurs
+     de scale/rotateY/translateZ/opacity calculées en JS selon la carte
+     active, voir slideStyle() dans le composant). */
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .page .slide:first-child {

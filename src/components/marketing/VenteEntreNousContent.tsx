@@ -148,6 +148,21 @@ export function VenteEntreNousContent() {
     [view],
   );
 
+  // Effet "coverflow" demandé par Asma : la carte active vient en avant,
+  // les autres reculent et pivotent légèrement, de part et d'autre.
+  function slideStyle(i: number): CSSProperties {
+    const distance = i - view;
+    if (distance === 0) {
+      return { transform: "scale(1) rotateY(0deg) translateZ(0)", opacity: 1, zIndex: 2 };
+    }
+    const angle = distance < 0 ? 26 : -26;
+    return {
+      transform: `scale(0.82) rotateY(${angle}deg) translateZ(-70px)`,
+      opacity: 0.55,
+      zIndex: 1,
+    };
+  }
+
   const favoris = savedOrder.map((k) => EXAMPLES[k].phrase);
 
   return (
@@ -196,11 +211,11 @@ export function VenteEntreNousContent() {
           onTouchEnd={handleTouchEnd}
         >
           <div className={styles.track} style={{ transform: trackTransform }}>
-            <div className={styles.slide}>
+            <div className={styles.slide} style={slideStyle(0)}>
               {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence */}
               <img className={styles.wheel} src="/vente/accueil.png" alt="Accueil et roue des cinq univers" />
             </div>
-            <div className={styles.slide} aria-live="polite" ref={questionSlideRef}>
+            <div className={styles.slide} style={slideStyle(1)} aria-live="polite" ref={questionSlideRef}>
               {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence */}
               <img src="/vente/logo.png" alt="Oons" />
               <div className={styles.num} style={{ color: currentColor }}>
@@ -215,7 +230,7 @@ export function VenteEntreNousContent() {
                 {isSaved ? "♥ Favori" : "♡ Favori"}
               </button>
             </div>
-            <div className={styles.slide}>
+            <div className={styles.slide} style={slideStyle(2)}>
               {/* eslint-disable-next-line @next/next/no-img-element -- reproduction fidèle de la référence */}
               <img src="/vente/logo.png" alt="Oons" />
               <h3>Mes favoris</h3>
