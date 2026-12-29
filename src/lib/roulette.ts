@@ -11,6 +11,10 @@ export interface NormalizedQuestion {
   text: string;
   hasTimerSupport: boolean;
   defaultTimerSeconds?: number;
+  // Énigmes (catégorie Défi) : réponse à révéler manuellement (voir
+  // QuestionScreen.tsx), jamais affichée tant que ce bouton n'a pas été
+  // actionné.
+  answer?: string;
 }
 
 // Tire des valeurs distinctes (sans remise) dans une liste, pour ne jamais
@@ -52,6 +56,7 @@ export function normalizeQuestion(entry: EntreNousQuestionEntry): NormalizedQues
     text: entry.randomDraw ? resolveRandomDraw(entry.text, entry.randomDraw) : entry.text,
     hasTimerSupport: entry.hasTimerSupport ?? false,
     defaultTimerSeconds: entry.defaultTimerSeconds,
+    answer: entry.answer,
   };
 }
 

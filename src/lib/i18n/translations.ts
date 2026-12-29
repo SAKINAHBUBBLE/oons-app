@@ -98,6 +98,7 @@ const fr = {
       allSeenCta: "Laisser un avis",
       close: "Fermer",
       chiche: "chiche ?",
+      revealAnswer: "Révéler la réponse",
     },
     share: {
       trigger: "Partager",
@@ -330,6 +331,7 @@ const en: Dictionary = {
       allSeenCta: "Leave a review",
       close: "Close",
       chiche: "care to?",
+      revealAnswer: "Reveal the answer",
     },
     // EN provisoire, à relire : share.*
     share: {

@@ -12,6 +12,7 @@ import { RdButton } from "@/components/rd/RdButton";
 import { HeartIcon } from "@/components/icons/HeartIcon";
 import { ShareButton } from "@/components/entre-nous/ShareButton";
 import { QuestionTimer } from "@/components/entre-nous/QuestionTimer";
+import { AnswerReveal } from "@/components/entre-nous/AnswerReveal";
 import { CATEGORY_DESIGN } from "@/data/categoryDesign";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { pickRandomQuestion, type NormalizedQuestion } from "@/lib/roulette";
@@ -216,6 +217,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
             </div>
           )}
           {question?.hasTimerSupport && <QuestionTimer key={question.text} seconds={question.defaultTimerSeconds ?? 45} />}
+          {question?.answer && <AnswerReveal key={question.text} answer={question.answer} />}
         </div>
 
         {question && (
