@@ -15,12 +15,15 @@ const SITE_URL = "https://oons.fr";
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-// Déclenché périodiquement par Vercel Cron (voir vercel.json), jamais par un
-// navigateur : protégé par CRON_SECRET (variable d'environnement à définir
-// sur Vercel — voir https://vercel.com/docs/cron-jobs/manage-cron-jobs,
+// Déclenché une fois par jour par Vercel Cron (voir vercel.json), jamais par
+// un navigateur : protégé par CRON_SECRET (variable d'environnement à
+// définir sur Vercel — voir https://vercel.com/docs/cron-jobs/manage-cron-jobs,
 // "Securing cron jobs"). Sans cette variable, la route refuse toute requête
 // plutôt que d'accepter un appel non authentifié qui enverrait de vrais
-// e-mails à de vraies utilisatrices.
+// e-mails à de vraies utilisatrices. Une fois par jour suffit largement vu
+// les délais des relances (48h/3 jours/7 jours) et respecte la limite de
+// fréquence des comptes Vercel non "Pro" (1 exécution de cron par jour) —
+// un planning plus fréquent a fait échouer le premier déploiement.
 function isAuthorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
   if (!secret) return false;
