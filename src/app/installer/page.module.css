@@ -1,0 +1,55 @@
+.page {
+  background: var(--rd-paper);
+  min-height: 100dvh;
+}
+
+.content {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.logo {
+  height: 34px;
+  width: auto;
+  margin-bottom: 24px;
+}
+
+.title {
+  font-family: var(--font-rd-anton), sans-serif;
+  text-transform: uppercase;
+  font-size: 32px;
+  line-height: 1.05;
+  color: var(--rd-ink);
+  margin-bottom: 16px;
+}
+
+.text {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--rd-ink);
+  margin-bottom: 24px;
+}
+
+.steps {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--rd-ink);
+  margin: 0 0 24px;
+  padding-left: 20px;
+}
+
+.steps li {
+  margin-bottom: 10px;
+}
+
+.page button,
+.page a[class] {
+  margin-top: 8px;
+}

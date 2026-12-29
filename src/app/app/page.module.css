@@ -48,6 +48,19 @@
   margin-bottom: 8px;
 }
 
+.trialBanner {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 10px;
+  background: var(--rd-decalee);
+  color: var(--rd-ink);
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1.5px solid var(--rd-ink);
+}
+
 .wheelHeader {
   display: flex;
   align-items: center;

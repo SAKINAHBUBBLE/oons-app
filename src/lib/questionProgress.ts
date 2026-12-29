@@ -6,6 +6,12 @@ import type { NormalizedQuestion } from "@/lib/roulette";
 
 export class QuestionPickError extends Error {}
 
+// Distinct de QuestionPickError (réseau indisponible, secours local
+// autorisé) : les 5 tours d'essai gratuits sont épuisés, pas d'abonnement
+// actif. Ne jamais tirer de question locale de secours dans ce cas (voir
+// QuestionScreen) : ce serait contourner le quota serveur.
+export class QuotaExceededError extends Error {}
+
 type PickResult = { question: NormalizedQuestion; bannerToShow: boolean };
 
 // Lancé dès que la roue s'arrête sur une catégorie (voir app/page.tsx), avant
@@ -42,6 +48,9 @@ export async function pickQuestionRemote(
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
     body: JSON.stringify({ category: categoryId }),
   });
+  if (response.status === 402) {
+    throw new QuotaExceededError("Quota d'essai gratuit épuisé.");
+  }
   if (!response.ok) {
     throw new QuestionPickError("Impossible de tirer une question.");
   }

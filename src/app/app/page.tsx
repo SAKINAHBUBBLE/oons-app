@@ -20,7 +20,7 @@ import { peekOnboardingNeeded, clearOnboardingNeeded } from "@/lib/onboarding";
 import { isSoundEnabled, setSoundEnabled } from "@/lib/wheelSound";
 import { useTranslations } from "@/lib/i18n/LocaleProvider";
 import { RdHighlight } from "@/components/rd/RdHighlight";
-import { getPricingDisplay } from "@/data/pricing";
+import { planPriceDisplay } from "@/data/pricing";
 import styles from "./page.module.css";
 
 const ENTRE_NOUS_INDEX = PACKS_V2.findIndex((pack) => pack.id === "entre-nous");
@@ -55,7 +55,32 @@ export default function AppHome() {
   // Valeur par défaut alignée sur le rendu serveur ; corrigée juste après le
   // montage (localStorage n'existe pas côté serveur).
   const [soundOn, setSoundOn] = useState(true);
+  // undefined = pas encore connu, null = compte abonné (non pertinent). Relu
+  // après chaque atterrissage de la roue (voir handleLand) pour refléter le
+  // tour qui vient d'être consommé côté serveur sans attendre un rechargement.
+  const [trialSpinsRemaining, setTrialSpinsRemaining] = useState<number | undefined>(undefined);
   const { t } = useTranslations();
+
+  async function refreshTrialStatus() {
+    if (!user) return;
+    try {
+      const idToken = await user.getIdToken();
+      const response = await fetch("/api/trial/status", { headers: { Authorization: `Bearer ${idToken}` } });
+      if (!response.ok) return;
+      const data = (await response.json()) as { spinsRemaining: number };
+      setTrialSpinsRemaining(data.spinsRemaining);
+    } catch {
+      // Hors-ligne ou erreur réseau : on retente à la prochaine occasion
+      // (atterrissage suivant ou remontage), sans bloquer l'écran.
+    }
+  }
+
+  useEffect(() => {
+    if (!user || hasPurchased !== false) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture serveur nécessaire au montage (quota d'essai), pas un simple dérivé d'état local
+    refreshTrialStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshTrialStatus est stable en pratique (ne dépend que de `user`, déjà dans les deps)
+  }, [user, hasPurchased]);
 
   useEffect(() => {
     if (user === null) {
@@ -99,12 +124,24 @@ export default function AppHome() {
     // lib/questionProgress.ts) : réduit voire supprime l'attente visible sur
     // l'écran de question qui suit.
     if (user) prefetchQuestion(user, category);
+    // Décompte optimiste (le serveur fait foi : voir api/questions/pick) pour
+    // que le bandeau "il te reste X tours" reflète ce tour sans attendre le
+    // prochain montage de cette page.
+    if (hasPurchased === false) {
+      setTrialSpinsRemaining((remaining) => (remaining ? remaining - 1 : remaining));
+    }
     router.push(`/app/question/${category}`);
   }
 
   function handleSpinAttempt(): boolean {
     if (needsOnboardingRef.current) {
       setOnboardingStep("poem");
+      return false;
+    }
+    // Défense en profondeur : le vrai quota est appliqué côté serveur (voir
+    // api/questions/pick), mais ce composant ne devrait de toute façon jamais
+    // monter la roue une fois le quota à 0 (voir le rendu plus bas).
+    if (hasPurchased === false && trialSpinsRemaining === 0) {
       return false;
     }
     return true;
@@ -131,8 +168,11 @@ export default function AppHome() {
     return null;
   }
 
-  if (hasPurchased === false) {
-    const pricing = getPricingDisplay();
+  // Essai gratuit épuisé (ou jamais entamé mais déjà à zéro, cas impossible
+  // en pratique) : proposition d'abonnement à la place de l'ancien écran
+  // "verrouillé" à prix unique. Tant que trialSpinsRemaining n'est pas encore
+  // connu, ne rien afficher plutôt qu'un flash de cet écran à tort.
+  if (hasPurchased === false && trialSpinsRemaining === 0) {
     return (
       <main className={styles.page}>
         <div className={styles.content}>
@@ -149,35 +189,39 @@ export default function AppHome() {
           </div>
 
           <h1 className={styles.title}>
-            {ENTRE_NOUS.name} <RdHighlight>est verrouillé</RdHighlight>
+            Ton essai gratuit <RdHighlight>est terminé</RdHighlight>
           </h1>
           <p className={styles.lockedText}>
-            Débloque le pack pour tirer des questions avec la roue. Déjà acheté ? Connecte-toi avec
-            le bon compte.
+            Tes 5 tours offerts sont utilisés. Abonne-toi pour continuer à tirer des questions sans
+            limite. Déjà abonnée ? Connecte-toi avec le bon compte.
           </p>
 
           <RdButton fullWidth onClick={() => router.push("/paiement")}>
-            Débloquer · {pricing.price}
+            Je m&apos;abonne · {planPriceDisplay("annual")}
           </RdButton>
           <button
             type="button"
             className={styles.alreadyBoughtLink}
             // Déjà connectée (sinon on ne serait pas sur cet écran) : il faut
             // se déconnecter d'abord, sinon /connexion renvoie aussitôt vers
-            // ce même compte (toujours non acheté) sans jamais proposer le
+            // ce même compte (toujours non abonné) sans jamais proposer le
             // formulaire de connexion.
             onClick={async () => {
               await signOut(getFirebaseAuth());
               router.push("/connexion?next=/app");
             }}
           >
-            J&apos;ai déjà acheté
+            J&apos;ai déjà un abonnement
           </button>
         </div>
 
         <RdBottomNav />
       </main>
     );
+  }
+
+  if (hasPurchased === false && trialSpinsRemaining === undefined) {
+    return null;
   }
 
   return (
@@ -195,6 +239,14 @@ export default function AppHome() {
           <br />
           <RdHighlight>{t.appHome.title2}</RdHighlight>
         </h1>
+
+        {hasPurchased === false && trialSpinsRemaining !== undefined && (
+          <p className={styles.trialBanner}>
+            {trialSpinsRemaining > 1
+              ? `Il te reste ${trialSpinsRemaining} tours gratuits`
+              : "Il te reste 1 tour gratuit"}
+          </p>
+        )}
 
         <div className={styles.wheelHeader}>
           <span className={styles.handLabel}>à toi !</span>
