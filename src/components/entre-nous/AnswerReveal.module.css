@@ -1,0 +1,30 @@
+.wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--rd-ink);
+}
+
+.button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rd-ink);
+  background: var(--rd-paper);
+  color: var(--rd-ink);
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.answer {
+  font-family: var(--font-rd-dm-sans), Arial, sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--rd-fuchsia);
+  text-align: center;
+}
