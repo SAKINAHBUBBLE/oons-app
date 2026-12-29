@@ -1,44 +1,42 @@
-// Source unique du prix d'Entre Nous : lue à la fois par l'affichage
-// (paiement, achat confirmé, accès verrouillé) et par la route Stripe
-// (api/checkout), pour que les deux ne puissent jamais diverger.
+// Source unique des tarifs d'Entre Nous : lue à la fois par l'affichage
+// (paiement, achat confirmé, accès verrouillé, e-mails) et par les routes
+// Stripe (api/checkout, stripe-webhook), pour que tout reste cohérent.
 //
-// Bascule à deux paliers prévue (prix de lancement puis prix normal) mais pas
-// encore activée : aucune date de bascule n'a été fixée (demandé le
-// 2026-12-24, réponse : "pour l'instant pas de date"). Tant que
-// PRICE_SWITCH_DATE vaut null, le prix de lancement s'applique indéfiniment
-// et aucune mention de date n'est affichée. Pour activer la bascule, renseigner
-// une vraie date ci-dessous.
+// Passage à l'abonnement (décembre 2026, demande d'Asma) : remplace l'ancien
+// achat unique à 19,90 €. Deux formules :
+//   - Mensuel : 4,99 €/mois.
+//   - Annuel "offre de lancement" : 34,90 €/an.
+// Le prix Stripe est créé à la volée à chaque session de paiement
+// (price_data + recurring dans api/checkout/route.ts), pas via un Price ID
+// pré-créé dans le Dashboard : aucune configuration manuelle côté Stripe
+// n'est nécessaire avant de pouvoir tester le parcours d'abonnement.
 
-export const LAUNCH_PRICE_CENTS = 1990;
-export const STANDARD_PRICE_CENTS = 2490;
 export const CURRENCY = "eur";
 
-export const PRICE_SWITCH_DATE: Date | null = null;
+export const MONTHLY_PRICE_CENTS = 499;
+export const ANNUAL_PRICE_CENTS = 3490;
 
-export function getCurrentPriceCents(now: Date = new Date()): number {
-  if (PRICE_SWITCH_DATE && now >= PRICE_SWITCH_DATE) {
-    return STANDARD_PRICE_CENTS;
-  }
-  return LAUNCH_PRICE_CENTS;
-}
+// Nombre de tours de roue offerts avant de devoir s'abonner (e-mail 01 :
+// "On t'offre 5 tours de roue").
+export const TRIAL_SPINS_TOTAL = 5;
 
-function formatEuros(cents: number): string {
+export type SubscriptionPlan = "monthly" | "annual";
+
+export function formatEuros(cents: number): string {
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency: CURRENCY.toUpperCase() }).format(
     cents / 100,
   );
 }
 
-const SWITCH_DATE_FORMATTER = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
+export function priceCentsForPlan(plan: SubscriptionPlan): number {
+  return plan === "monthly" ? MONTHLY_PRICE_CENTS : ANNUAL_PRICE_CENTS;
+}
 
-// Texte à afficher à côté du prix. Sans date de bascule, pas de mention de
-// durée limitée (on ne promet pas une échéance qui n'existe pas encore).
-export function getPricingDisplay(now: Date = new Date()): { price: string; note: string | null } {
-  const price = formatEuros(getCurrentPriceCents(now));
-  if (PRICE_SWITCH_DATE && now < PRICE_SWITCH_DATE) {
-    return {
-      price,
-      note: `Jusqu'au ${SWITCH_DATE_FORMATTER.format(PRICE_SWITCH_DATE)} · puis ${formatEuros(STANDARD_PRICE_CENTS)}`,
-    };
-  }
-  return { price, note: null };
+export function planLabel(plan: SubscriptionPlan): string {
+  return plan === "monthly" ? "Abonnement mensuel" : "Abonnement annuel";
+}
+
+export function planPriceDisplay(plan: SubscriptionPlan): string {
+  const price = formatEuros(priceCentsForPlan(plan));
+  return plan === "monthly" ? `${price}/mois` : `${price}/an`;
 }

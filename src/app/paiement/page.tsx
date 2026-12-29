@@ -11,7 +11,7 @@ import { RdCheckbox } from "@/components/rd/RdCheckbox";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { getStoredUtmParams } from "@/lib/utmTracking";
-import { getPricingDisplay } from "@/data/pricing";
+import { planPriceDisplay, type SubscriptionPlan } from "@/data/pricing";
 import styles from "./page.module.css";
 
 function CheckIcon() {
@@ -26,6 +26,7 @@ export default function PaiementPage() {
   const router = useRouter();
   const user = useAuthUser();
   const hasPurchased = usePurchaseStatus(user);
+  const [plan, setPlan] = useState<SubscriptionPlan>("annual");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Obligation légale distincte de l'acceptation des CGV à l'inscription :
@@ -51,14 +52,15 @@ export default function PaiementPage() {
 
   async function handlePay() {
     if (!user || !withdrawalAccepted) return;
-    track("checkout_click", getStoredUtmParams());
+    track("checkout_click", { plan, ...getStoredUtmParams() });
     setLoading(true);
     setError(null);
     try {
       const idToken = await user.getIdToken();
       const response = await fetch("/api/checkout", {
         method: "POST",
-        headers: { Authorization: `Bearer ${idToken}` },
+        headers: { Authorization: `Bearer ${idToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
       });
       if (!response.ok) {
         throw new Error("La création de la session de paiement a échoué.");
@@ -75,20 +77,12 @@ export default function PaiementPage() {
     return null;
   }
 
-  const pricing = getPricingDisplay();
-
   return (
     <main className={styles.page}>
       <div className={styles.content}>
         <div className={styles.topBar}>
           <Image className={styles.logo} src="/brand/oons_logo_prune.png" alt="Oons" width={162} height={90} priority />
           <span className={styles.tag}>Entre Nous</span>
-        </div>
-
-        <div className={styles.priceBlock}>
-          <span className={styles.priceLabel}>Prix de lancement</span>
-          <span className={styles.price}>{pricing.price}</span>
-          {pricing.note && <span className={styles.priceNote}>{pricing.note}</span>}
         </div>
 
         <h1 className={styles.title}>Débloque Entre Nous</h1>
@@ -100,12 +94,36 @@ export default function PaiementPage() {
           </div>
           <div className={styles.feature}>
             <CheckIcon />
-            Accès à vie, sans abonnement
+            Accès illimité tant que l&apos;abonnement est actif
           </div>
           <div className={styles.feature}>
             <CheckIcon />
             Carte, Apple Pay, Google Pay, PayPal
           </div>
+        </div>
+
+        <div className={styles.planChoice} role="radiogroup" aria-label="Choix de la formule">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={plan === "annual"}
+            className={`${styles.planOption} ${plan === "annual" ? styles.planOptionSelected : ""}`}
+            onClick={() => setPlan("annual")}
+          >
+            <span className={styles.planBadge}>Offre de lancement</span>
+            <span className={styles.planName}>Annuel</span>
+            <span className={styles.planPrice}>{planPriceDisplay("annual")}</span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={plan === "monthly"}
+            className={`${styles.planOption} ${plan === "monthly" ? styles.planOptionSelected : ""}`}
+            onClick={() => setPlan("monthly")}
+          >
+            <span className={styles.planName}>Mensuel</span>
+            <span className={styles.planPrice}>{planPriceDisplay("monthly")}</span>
+          </button>
         </div>
 
         <RdCheckbox
@@ -120,10 +138,10 @@ export default function PaiementPage() {
         {error && <p className={styles.error}>{error}</p>}
 
         <RdButton fullWidth onClick={handlePay} disabled={loading || !withdrawalAccepted}>
-          {loading ? "Redirection..." : `Débloquer · ${pricing.price}`}
+          {loading ? "Redirection..." : `Je m'abonne · ${planPriceDisplay(plan)}`}
         </RdButton>
 
-        <p className={styles.securedBy}>Paiement sécurisé par Stripe</p>
+        <p className={styles.securedBy}>Paiement sécurisé par Stripe · Résiliable à tout moment</p>
 
         <p className={styles.legalLinks}>
           <Link href="/cgv">CGV</Link> · <Link href="/confidentialite">Politique de confidentialité</Link>

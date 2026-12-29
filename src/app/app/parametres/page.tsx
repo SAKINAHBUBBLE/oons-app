@@ -32,6 +32,7 @@ export default function ParametresPage() {
   const router = useRouter();
   const user = useAuthUser();
   const [soundOn, setSoundOn] = useState(true);
+  const [marketingConsent, setMarketingConsent] = useState<boolean | null>(null);
   const { t, locale, setLocale } = useTranslations();
 
   useEffect(() => {
@@ -45,6 +46,24 @@ export default function ParametresPage() {
     }
   }, [user, router]);
 
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    user
+      .getIdToken()
+      .then((idToken) => fetch("/api/marketing-consent", { headers: { Authorization: `Bearer ${idToken}` } }))
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) setMarketingConsent(data.accepted === true);
+      })
+      .catch(() => {
+        if (!cancelled) setMarketingConsent(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
   if (!user) {
     return null;
   }
@@ -52,6 +71,21 @@ export default function ParametresPage() {
   function toggleSound(next: boolean) {
     setSoundOn(next);
     setSoundEnabled(next);
+  }
+
+  async function toggleMarketingConsent(next: boolean) {
+    if (!user) return;
+    setMarketingConsent(next);
+    const idToken = await user.getIdToken();
+    await fetch("/api/marketing-consent", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${idToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ accepted: next }),
+    }).catch(() => {
+      // Pas de blocage de l'interface sur un échec réseau : la case reflète
+      // l'intention de l'utilisatrice, qui pourra réessayer en rouvrant
+      // l'écran si la valeur n'a pas été enregistrée côté serveur.
+    });
   }
 
   return (
@@ -81,6 +115,14 @@ export default function ParametresPage() {
               checked={locale === "en"}
               onChange={(next) => setLocale(next ? "en" : "fr")}
               label={t.parametres.language}
+            />
+          </div>
+          <div className={styles.row}>
+            <span className={styles.rowLabel}>{t.parametres.marketingConsent}</span>
+            <RdSwitch
+              checked={marketingConsent === true}
+              onChange={toggleMarketingConsent}
+              label={t.parametres.marketingConsent}
             />
           </div>
         </div>

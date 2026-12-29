@@ -26,8 +26,12 @@ export default function CgvPage() {
       <p>
         OONS propose des packs numériques de questions (jeu conversationnel), vendus à l&apos;unité
         ou sous forme d&apos;accès groupé (« All-Access »), ainsi que des cartes-cadeaux numériques.
-        Chaque pack fait l&apos;objet d&apos;un achat unique (paiement one-time) : OONS ne propose
-        aucun abonnement récurrent.
+        L&apos;édition Entre Nous est accessible par abonnement récurrent (mensuel ou annuel), dont
+        le prix, la périodicité et les modalités de résiliation sont indiqués avant la souscription.
+        L&apos;abonnement se renouvelle automatiquement à chaque échéance au tarif alors en vigueur,
+        sauf résiliation par le Client avant la date de renouvellement ; la résiliation prend effet à
+        la fin de la période déjà payée, sans remboursement au prorata. Le Client peut résilier à
+        tout moment depuis son espace personnel.
       </p>
 
       <h2>4. Prix</h2>

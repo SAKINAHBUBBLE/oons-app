@@ -15,7 +15,7 @@ import { QuestionTimer } from "@/components/entre-nous/QuestionTimer";
 import { CATEGORY_DESIGN } from "@/data/categoryDesign";
 import type { EntreNousCategoryId } from "@/data/entre-nous-questions";
 import { pickRandomQuestion, type NormalizedQuestion } from "@/lib/roulette";
-import { pickQuestionRemote, consumePrefetchedQuestion } from "@/lib/questionProgress";
+import { pickQuestionRemote, consumePrefetchedQuestion, QuotaExceededError } from "@/lib/questionProgress";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { usePurchaseStatus } from "@/lib/purchase";
 import { useFavorites } from "@/lib/favorites";
@@ -64,10 +64,19 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
         setQuestion(picked);
         if (bannerToShow) setShowAllSeenBanner(true);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        if (err instanceof QuotaExceededError) {
+          // Essai gratuit épuisé entre le lancement de la roue et l'arrivée
+          // ici (ou tentative directe) : jamais de tirage local de secours,
+          // ce serait contourner le quota. Retour à /app, qui affiche la
+          // proposition d'abonnement dès que le quota est à zéro.
+          router.replace("/app");
+          return;
+        }
         // Réseau indisponible : on ne bloque pas la partie, tirage local de secours
         // (le suivi "déjà vues" par compte reprendra normalement au prochain succès).
-        if (!cancelled) setQuestion(pickRandomQuestion(categoryId));
+        setQuestion(pickRandomQuestion(categoryId));
       });
     if (!forcedQuestion) {
       // Plus affiché carte par carte (planche 6), mais toujours compté : sert
@@ -78,7 +87,7 @@ export function QuestionScreen({ categoryId, forcedQuestion }: QuestionScreenPro
     return () => {
       cancelled = true;
     };
-  }, [categoryId, forcedQuestion, user]);
+  }, [categoryId, forcedQuestion, user, router]);
 
   // Bouton "Écouter" masqué plutôt que cassé si aucune voix française n'est
   // installée sur l'appareil (voir lib/textToSpeech.ts).

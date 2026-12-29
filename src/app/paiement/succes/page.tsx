@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { connexionUrlWithReturn } from "@/lib/authRedirect";
 import Image from "next/image";
 import { track } from "@vercel/analytics";
@@ -10,8 +10,12 @@ import { RdHighlight } from "@/components/rd/RdHighlight";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { refreshPurchaseStatus } from "@/lib/purchase";
 import { getStoredUtmParams } from "@/lib/utmTracking";
-import { getPricingDisplay } from "@/data/pricing";
+import { planPriceDisplay, planLabel, type SubscriptionPlan } from "@/data/pricing";
 import styles from "./page.module.css";
+
+function readPlan(value: string | null): SubscriptionPlan {
+  return value === "monthly" ? "monthly" : "annual";
+}
 
 const MAX_ATTEMPTS = 13;
 const RETRY_DELAY_MS = 1500;
@@ -19,7 +23,17 @@ const RETRY_DELAY_MS = 1500;
 type Status = "pending" | "confirmed" | "timedOut";
 
 export default function PaiementSuccesPage() {
+  return (
+    <Suspense fallback={null}>
+      <PaiementSuccesContent />
+    </Suspense>
+  );
+}
+
+function PaiementSuccesContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const plan = readPlan(searchParams.get("plan"));
   const user = useAuthUser();
   // Le webhook Stripe pose l'accès quelques instants après cette redirection :
   // on sonde le claim Firebase jusqu'à ce qu'il apparaisse plutôt que de
@@ -60,8 +74,6 @@ export default function PaiementSuccesPage() {
     };
   }, [user, router, retryKey]);
 
-  const pricing = getPricingDisplay();
-
   if (status === "confirmed") {
     return (
       <main className={styles.page}>
@@ -80,10 +92,10 @@ export default function PaiementSuccesPage() {
 
           <div className={styles.card}>
             <div>
-              <p className={styles.cardName}>Entre Nous</p>
+              <p className={styles.cardName}>{planLabel(plan)}</p>
               <p className={styles.cardNote}>Reçu envoyé par e-mail</p>
             </div>
-            <p className={styles.cardPrice}>{pricing.price}</p>
+            <p className={styles.cardPrice}>{planPriceDisplay(plan)}</p>
           </div>
 
           <RdButton fullWidth onClick={() => router.replace("/app")}>

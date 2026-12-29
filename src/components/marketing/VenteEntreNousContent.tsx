@@ -5,6 +5,7 @@ import type { CSSProperties, TouchEvent as ReactTouchEvent } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { getStoredUtmParams } from "@/lib/utmTracking";
+import { planPriceDisplay } from "@/data/pricing";
 import styles from "./VenteEntreNousContent.module.css";
 
 // Reproduction au pixel près de la page de vente de référence validée
@@ -196,7 +197,7 @@ export function VenteEntreNousContent() {
         <a href="#offre">
           Découvrir Entre Nous
           <br />
-          Prix de lancement · 19,90 €
+          Essai gratuit puis dès {planPriceDisplay("monthly")}
         </a>
       </div>
 
@@ -442,17 +443,19 @@ export function VenteEntreNousContent() {
         <small>OONS® / ENTRE NOUS</small>
         <h2>On lance la roue ?</h2>
         <ul>
+          <li>5 tours de roue offerts pour découvrir Oons</li>
           <li>Plus de 450 questions et défis</li>
           <li>5 univers de conversation</li>
-          <li>Accès immédiat sur mobile</li>
         </ul>
         <div className={styles.launch}>
-          <span>PRIX DE LANCEMENT</span>
+          <span>OFFRE DE LANCEMENT</span>
         </div>
-        <strong>19,90 €</strong>
-        <p>Achat unique · Sans abonnement</p>
+        <strong>{planPriceDisplay("monthly")}</strong>
+        <p>
+          ou {planPriceDisplay("annual")} (offre de lancement) · résiliable à tout moment
+        </p>
         <Link className={styles.btn} href="/connexion?mode=inscription" onClick={() => trackCtaClick("offre")}>
-          Acheter Entre Nous →
+          Je commence gratuitement →
         </Link>
       </section>
 
@@ -466,9 +469,9 @@ export function VenteEntreNousContent() {
 
       <aside ref={asideRef} hidden={asideHidden}>
         <div>
-          Prix de lancement · 19,90 €
+          Essai gratuit · 5 tours offerts
           <br />
-          Achat unique · Sans abonnement
+          Puis dès {planPriceDisplay("monthly")}
         </div>
         <Link
           className={styles.btn}
