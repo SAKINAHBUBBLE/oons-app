@@ -244,7 +244,6 @@ export const ENTRE_NOUS_QUESTIONS: Record<EntreNousCategoryId, EntreNousQuestion
     "Quel endroit t’apporte un sentiment de paix ?",
     "Quel son de la nature t’apaise particulièrement ?",
     "À quel moment te sens-tu le plus en paix avec toi-même ?",
-    { text: "Pendant une minute, ne faites rien. Posez vos téléphones, détendez vos épaules, respirez naturellement et appréciez le silence et le fait d’être réunies.", hasTimerSupport: true, defaultTimerSeconds: 60 },
     "Observez autour de vous trois détails que vous n’aviez pas remarqués.",
     "Écoutez simplement les sons qui vous entourent.",
     "Observe un lever de soleil sans le photographier.",
@@ -575,7 +574,7 @@ export const ENTRE_NOUS_QUESTIONS: Record<EntreNousCategoryId, EntreNousQuestion
       hasTimerSupport: true,
       defaultTimerSeconds: 30,
     },
-    "Le doublage muet : Une personne au choix parle en bougeant les lèvres sans son, et tu dois faire sa voix par-dessus en direct.",
+    "Le doublage muet : Une personne au choix parle en bougeant les lèvres sans son, et tu dois faire sa voix par-dessus en direct — scène au choix : cliente mécontente au salon de thé, négociation au marché, maman qui découvre le bulletin de son enfant, ou influenceuse qui présente un produit inutile.",
     "Le traducteur : Une personne au choix parle dans une langue imaginaire et tu dois traduire phrase par phrase en français pour le groupe.",
     "La publicité télé : Crée un jingle ou un slogan amusant pour vanter la qualité de votre amitié/couple.",
     "L'avertissement de sécurité : Fais les démonstrations de sécurité d'un avion en expliquant comment s'installer confortablement sur le canapé.",
@@ -611,9 +610,9 @@ export const ENTRE_NOUS_QUESTIONS: Record<EntreNousCategoryId, EntreNousQuestion
     },
     "Alphabet thématique : Donnez à tour de rôle un prénom commençant par chaque lettre de l'alphabet (A, B, C...) jusqu'à atteindre la lettre J sans bloquer.",
     {
-      text: "Sans dire Oui ni Non : Une personne au choix te pose des questions pièges pendant 45 secondes. Tu ne dois répondre ni par « oui », ni par « non ».",
+      text: "Sans dire Oui ni Non : Une personne au choix te pose des questions pièges pendant 60 secondes. Tu ne dois répondre ni par « oui », ni par « non » — version corsée : bannissez aussi « moi »/« je », « genre »/« en fait », ou un tic de langage qu'elle utilise souvent.",
       hasTimerSupport: true,
-      defaultTimerSeconds: 45,
+      defaultTimerSeconds: 60,
     },
     {
       text: "Cite 5 objets de couleur {couleur} présents dans la pièce en moins de 10 secondes.",
