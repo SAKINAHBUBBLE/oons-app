@@ -244,7 +244,6 @@ export const ENTRE_NOUS_QUESTIONS: Record<EntreNousCategoryId, EntreNousQuestion
     "Quel endroit t’apporte un sentiment de paix ?",
     "Quel son de la nature t’apaise particulièrement ?",
     "À quel moment te sens-tu le plus en paix avec toi-même ?",
-    { text: "Pendant une minute, ne faites rien. Posez vos téléphones, détendez vos épaules, respirez naturellement et appréciez le silence et le fait d’être réunies.", hasTimerSupport: true, defaultTimerSeconds: 60 },
     "Observez autour de vous trois détails que vous n’aviez pas remarqués.",
     "Écoutez simplement les sons qui vous entourent.",
     "Observe un lever de soleil sans le photographier.",
