@@ -153,6 +153,7 @@ const fr = {
       detail: "Détail →",
       manageSubscription: "Gérer mon abonnement",
       manageSubscriptionError: "Impossible d'ouvrir la gestion de l'abonnement pour l'instant.",
+      grantedAccessNote: "Tu as un accès offert à Oons — il n'y a pas d'abonnement à gérer. 🤍",
       helperText:
         "Seuls les packs que tu as achetés apparaissent ici. Une question sur un paiement ? Écris-nous à",
       detailTitle: "Détail de l'achat",
@@ -394,6 +395,7 @@ const en: Dictionary = {
       detail: "Details →",
       manageSubscription: "Manage my subscription",
       manageSubscriptionError: "Couldn't open subscription management right now.",
+      grantedAccessNote: "You have a gifted access to Oons — there's no subscription to manage. 🤍",
       helperText: "Only the packs you've bought show up here. A question about a payment? Write to us at",
       detailTitle: "Purchase details",
       notFound: "Purchase not found.",

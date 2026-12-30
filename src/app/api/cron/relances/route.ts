@@ -86,7 +86,7 @@ export async function GET(request: Request) {
     for (const doc of snapshot.docs) {
       const row = await loadRow(doc);
       if (!row) continue;
-      if (row.subscription.status === "active" || row.subscription.status === "past_due") continue;
+      if (row.subscription.status === "active" || row.subscription.status === "past_due" || row.subscription.status === "granted") continue;
       if (row.trial.relance02SentAt) continue;
       const { subject, html, text } = relancePartieTermineeEmail(row.prenom, row.unsubscribeUrl);
       if (await sendEmail({ to: row.email!, subject, html, text })) {
@@ -108,7 +108,7 @@ export async function GET(request: Request) {
     for (const doc of snapshot.docs) {
       const row = await loadRow(doc);
       if (!row) continue;
-      if (row.subscription.status === "active" || row.subscription.status === "past_due") continue;
+      if (row.subscription.status === "active" || row.subscription.status === "past_due" || row.subscription.status === "granted") continue;
       if (row.trial.relance03SentAt) continue;
       const { subject, html, text } = relancePartieNonCommenceeEmail(row.prenom, row.unsubscribeUrl);
       if (await sendEmail({ to: row.email!, subject, html, text })) {
@@ -133,7 +133,7 @@ export async function GET(request: Request) {
       const row = await loadRow(doc);
       if (!row) continue;
       if (row.trial.spinsUsed < 1 || row.trial.spinsUsed >= TRIAL_SPINS_TOTAL) continue;
-      if (row.subscription.status === "active" || row.subscription.status === "past_due") continue;
+      if (row.subscription.status === "active" || row.subscription.status === "past_due" || row.subscription.status === "granted") continue;
       if (row.trial.relance04SentAt) continue;
       const { subject, html, text } = relancePartieInacheveeEmail(row.prenom, row.unsubscribeUrl);
       if (await sendEmail({ to: row.email!, subject, html, text })) {

@@ -7,7 +7,12 @@ import type { SubscriptionPlan } from "@/data/pricing";
 // lequel un e-mail donné a déjà été envoyé : Stripe peut redélivrer le même
 // événement plusieurs fois, jamais de doublon côté utilisatrice.
 export interface SubscriptionState {
-  status: "active" | "past_due" | "canceled" | "none";
+  // "granted" : accès offert manuellement (testeuse), jamais via Stripe —
+  // voir api/admin/grant-access. Traité comme "a accès" partout où
+  // hasPurchased est vérifié, mais explicitement exclu de toute relance
+  // d'essai/paiement (voir api/cron/relances) et du portail de facturation
+  // Stripe (voir api/billing-portal), qui n'a aucun sens pour ces comptes.
+  status: "active" | "past_due" | "canceled" | "none" | "granted";
   plan: SubscriptionPlan | null;
   stripeCustomerId: string | null;
   stripeSubscriptionId: string | null;
@@ -22,6 +27,10 @@ export interface SubscriptionState {
   // renouvellement.
   activatedAt: Timestamp | null;
   reviewRequestSentAt: Timestamp | null;
+  // Accès offert (status "granted") uniquement : date à laquelle l'admin a
+  // activé l'accès, affichée dans la liste de gestion (voir
+  // app/debug/acces-testeuses).
+  grantedByAdminAt: Timestamp | null;
 }
 
 export function emptySubscriptionState(): SubscriptionState {
@@ -37,6 +46,7 @@ export function emptySubscriptionState(): SubscriptionState {
     renewalReminderSentFor: null,
     activatedAt: null,
     reviewRequestSentAt: null,
+    grantedByAdminAt: null,
   };
 }
 

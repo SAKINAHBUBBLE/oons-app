@@ -423,7 +423,11 @@ export function VenteEntreNousContent() {
           </details>
           <details>
             <summary>Faut-il payer un abonnement ?</summary>
-            <p>Non. Oons s&apos;achète une seule fois. Il n&apos;y a aucun abonnement mensuel.</p>
+            <p>
+              Tu commences avec 5 tours de roue offerts, sans rien payer. Si tu veux continuer
+              ensuite, c&apos;est {planPriceDisplay("monthly")}, ou {planPriceDisplay("annual")} à l&apos;année — résiliable à
+              tout moment, directement depuis ton compte.
+            </p>
           </details>
           <details>
             <summary>À combien peut-on jouer ?</summary>

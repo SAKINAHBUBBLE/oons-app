@@ -30,21 +30,30 @@ export default function AchatsPage() {
   const [purchases, setPurchases] = useState<PurchaseRecord[] | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
   const [portalError, setPortalError] = useState(false);
+  const [grantedAccess, setGrantedAccess] = useState(false);
   const { t } = useTranslations();
 
   async function openBillingPortal() {
     if (!user) return;
     setPortalLoading(true);
     setPortalError(false);
+    setGrantedAccess(false);
     try {
       const idToken = await user.getIdToken();
       const response = await fetch("/api/billing-portal", {
         method: "POST",
         headers: { Authorization: `Bearer ${idToken}` },
       });
-      if (!response.ok) throw new Error();
-      const { url } = await response.json();
-      window.location.href = url;
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        if (data?.code === "granted_access") {
+          setGrantedAccess(true);
+          setPortalLoading(false);
+          return;
+        }
+        throw new Error();
+      }
+      window.location.href = data.url;
     } catch {
       setPortalError(true);
       setPortalLoading(false);
@@ -97,6 +106,7 @@ export default function AchatsPage() {
         <RdButton fullWidth onClick={openBillingPortal} disabled={portalLoading}>
           {t.achats.manageSubscription}
         </RdButton>
+        {grantedAccess && <p className={styles.helperText}>{t.achats.grantedAccessNote}</p>}
         {portalError && <p className={styles.helperText}>{t.achats.manageSubscriptionError}</p>}
 
         {purchases === null ? null : purchases.length === 0 ? (
