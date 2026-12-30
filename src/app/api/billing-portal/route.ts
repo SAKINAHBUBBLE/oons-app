@@ -33,7 +33,10 @@ export async function POST(request: Request) {
   }
 
   const doc = await getFirebaseAdminFirestore().collection("users").doc(uid).get();
-  const { stripeCustomerId } = readSubscriptionState(doc.data());
+  const { stripeCustomerId, status } = readSubscriptionState(doc.data());
+  if (status === "granted") {
+    return NextResponse.json({ error: "Accès offert, pas d'abonnement à gérer.", code: "granted_access" }, { status: 409 });
+  }
   if (!stripeCustomerId) {
     return NextResponse.json({ error: "Aucun abonnement trouvé pour ce compte." }, { status: 404 });
   }
