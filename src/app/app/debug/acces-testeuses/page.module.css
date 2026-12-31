@@ -12,6 +12,26 @@
   margin-bottom: 12px;
 }
 
+.stripeModeOk {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(34, 139, 34, 0.12);
+  color: #1a6b1a;
+  margin-bottom: 20px;
+}
+
+.stripeModeWarning {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(228, 0, 0, 0.1);
+  color: #a30000;
+  margin-bottom: 20px;
+}
+
 .intro {
   font-size: 14px;
   line-height: 1.5;
