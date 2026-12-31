@@ -24,6 +24,7 @@ export default function AccesTesteusesPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [testers, setTesters] = useState<Tester[] | null>(null);
+  const [stripeMode, setStripeMode] = useState<"test" | "live" | "missing" | "unknown" | null>(null);
 
   useEffect(() => {
     if (user === null) {
@@ -49,7 +50,14 @@ export default function AccesTesteusesPage() {
     (async () => {
       const response = await fetch("/api/admin/whoami", { headers: await authHeader() });
       setStatus(response.ok ? "allowed" : "forbidden");
-      if (response.ok) await refreshList();
+      if (response.ok) {
+        await refreshList();
+        const modeResponse = await fetch("/api/admin/stripe-mode", { headers: await authHeader() });
+        if (modeResponse.ok) {
+          const data = await modeResponse.json();
+          setStripeMode(data.mode);
+        }
+      }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
@@ -112,6 +120,15 @@ export default function AccesTesteusesPage() {
 
   return (
     <main className={styles.page}>
+      {stripeMode && (
+        <p className={stripeMode === "test" ? styles.stripeModeOk : styles.stripeModeWarning}>
+          {stripeMode === "test" && "Mode Stripe actuel : TEST — aucun paiement réel possible, tu peux tester sans risque."}
+          {stripeMode === "live" && "⚠️ Mode Stripe actuel : RÉEL — tout paiement sera un vrai paiement, avec une vraie carte."}
+          {stripeMode === "missing" && "⚠️ Aucune clé Stripe configurée — les paiements ne fonctionnent pas du tout."}
+          {stripeMode === "unknown" && "⚠️ Impossible de déterminer le mode Stripe (clé dans un format inattendu)."}
+        </p>
+      )}
+
       <h1 className={styles.title}>Accès offert — testeuses</h1>
       <p className={styles.intro}>
         La personne doit d&apos;abord avoir créé son compte Oons (inscription normale, par e-mail). Saisis ensuite
